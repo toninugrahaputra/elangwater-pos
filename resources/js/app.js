@@ -3,6 +3,7 @@ import './master-data.js';
 import './payables.js';
 import './purchase-returns.js';
 import './exports.js';
+import { showLoading, clearLoading, showEmpty, showFetchError, failPendingLoading } from './ui-states.js';
 
 // State management - will be populated from API
 let state = {
@@ -40,7 +41,16 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Load all initial data for the dashboard
+// Wadah yang menampilkan skeleton selama data dimuat (dilewati bila tidak ada di halaman).
+const LOADING_TARGETS = [
+  'master-produk-table-body', 'realtime-stock-table-body', 'transfer-stock-table-body',
+  'incoming-stock-table-body', 'outgoing-stock-table-body', 'kartu-stok-table-body',
+  'customer-table-body', 'supplier-table-body', 'po-table-body',
+  'dash-min-stock-table-body', 'keu-kas-table-body', 'pos-catalog-grid'
+];
+
 async function loadDashboardData() {
+  LOADING_TARGETS.forEach(id => showLoading(id));
   try {
     // Load all data in parallel using apiFetch
     // Pakai allSettled: user dengan permission terbatas boleh mendapat 403 pada
@@ -73,6 +83,7 @@ async function loadDashboardData() {
 
   } catch (error) {
     console.error('Error loading dashboard data:', error);
+    failPendingLoading(error?.message);
     Swal.fire('Error', 'Failed to load data from server', 'error');
   }
 }
@@ -102,7 +113,12 @@ async function renderProducts() {
     let table = document.getElementById('master-produk-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!state.products.length) {
+      document.getElementById('master-prod-total-count').innerText = 0;
+      showEmpty(table, { icon: 'package', title: 'Belum ada produk', text: 'Produk yang Anda tambahkan akan tampil di sini.' });
+      return;
+    }
     state.products.forEach(p => {
       const productStocks = state.productStocks.filter(ps => ps.product_id === p.id);
       const totalStock = productStocks.reduce((sum, ps) => sum + parseInt(ps.quantity || 0), 0);
@@ -136,6 +152,7 @@ async function renderProducts() {
     document.getElementById('master-prod-total-count').innerText = state.products.length;
   } catch (error) {
     console.error('Error rendering products:', error);
+    showFetchError('master-produk-table-body', error);
   }
 }
 
@@ -146,7 +163,11 @@ async function renderStockTable() {
     const table = document.getElementById('realtime-stock-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!state.productStocks.length) {
+      showEmpty(table, { icon: 'boxes', title: 'Belum ada data stok', text: 'Stok per gudang akan tampil setelah ada barang masuk.' });
+      return;
+    }
     state.productStocks.forEach(ps => {
       const product = state.products.find(p => p.id === ps.product_id) || { name: '-', sku: '-' };
       const warehouse = state.warehouses.find(w => w.id === ps.warehouse_id) || { name: '-' };
@@ -182,6 +203,7 @@ async function renderStockTable() {
     });
   } catch (error) {
     console.error('Error rendering stock table:', error);
+    showFetchError('realtime-stock-table-body', error);
   }
 }
 
@@ -193,7 +215,11 @@ async function renderTransfers() {
     let table = document.getElementById('transfer-stock-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!transfers.length) {
+      showEmpty(table, { icon: 'repeat', title: 'Belum ada transfer gudang', text: 'Permohonan transfer antar gudang akan tampil di sini.' });
+      return;
+    }
     transfers.forEach(tf => {
       const product = state.products.find(p => p.id === tf.product_id) || { name: '-' };
       const fromWarehouse = state.warehouses.find(w => w.id === tf.from_warehouse_id) || { name: '-' };
@@ -218,6 +244,7 @@ async function renderTransfers() {
     });
   } catch (error) {
     console.error('Error rendering transfers:', error);
+    showFetchError('transfer-stock-table-body', error);
   }
 }
 
@@ -228,7 +255,11 @@ async function renderIncomingStock() {
     let table = document.getElementById('incoming-stock-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!incoming.length) {
+      showEmpty(table, { icon: 'package-plus', title: 'Belum ada barang masuk', text: 'Penerimaan barang akan tercatat di sini.' });
+      return;
+    }
     incoming.forEach(item => {
       const product = state.products.find(p => p.id === item.product_id) || { name: '-' };
       const warehouse = state.warehouses.find(w => w.id === item.warehouse_id) || { name: '-' };
@@ -246,6 +277,7 @@ async function renderIncomingStock() {
     });
   } catch (error) {
     console.error('Error rendering incoming stock:', error);
+    showFetchError('incoming-stock-table-body', error);
   }
 }
 
@@ -256,7 +288,11 @@ async function renderOutgoingStock() {
     let table = document.getElementById('outgoing-stock-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!outgoing.length) {
+      showEmpty(table, { icon: 'package-minus', title: 'Belum ada barang keluar', text: 'Pengeluaran barang akan tercatat di sini.' });
+      return;
+    }
     outgoing.forEach(item => {
       const product = state.products.find(p => p.id === item.product_id) || { name: '-' };
       const warehouse = state.warehouses.find(w => w.id === item.warehouse_id) || { name: '-' };
@@ -274,6 +310,7 @@ async function renderOutgoingStock() {
     });
   } catch (error) {
     console.error('Error rendering outgoing stock:', error);
+    showFetchError('outgoing-stock-table-body', error);
   }
 }
 
@@ -284,7 +321,11 @@ async function renderKartuStok() {
     let table = document.getElementById('kartu-stok-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!mutations.length) {
+      showEmpty(table, { icon: 'file-text', title: 'Belum ada mutasi stok', text: 'Riwayat pergerakan stok akan tampil di sini.' });
+      return;
+    }
     // Sort by date descending
     const sortedMutations = [...mutations].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
@@ -309,6 +350,7 @@ async function renderKartuStok() {
     });
   } catch (error) {
     console.error('Error rendering kartu stok:', error);
+    showFetchError('kartu-stok-table-body', error);
   }
 }
 
@@ -321,7 +363,11 @@ async function renderCustomers() {
     let table = document.getElementById('customer-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!state.customers.length) {
+      showEmpty(table, { icon: 'users', title: 'Belum ada pelanggan', text: 'Pelanggan yang Anda tambahkan akan tampil di sini.' });
+      return;
+    }
     state.customers.forEach(c => {
       table.innerHTML += `
         <tr>
@@ -339,6 +385,7 @@ async function renderCustomers() {
     });
   } catch (error) {
     console.error('Error rendering customers:', error);
+    showFetchError('customer-table-body', error);
   }
 }
 
@@ -351,7 +398,11 @@ async function renderSuppliers() {
     let table = document.getElementById('supplier-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!state.suppliers.length) {
+      showEmpty(table, { icon: 'truck', title: 'Belum ada supplier', text: 'Supplier yang Anda tambahkan akan tampil di sini.' });
+      return;
+    }
     state.suppliers.forEach(s => {
       table.innerHTML += `
         <tr>
@@ -369,6 +420,7 @@ async function renderSuppliers() {
     });
   } catch (error) {
     console.error('Error rendering suppliers:', error);
+    showFetchError('supplier-table-body', error);
   }
 }
 
@@ -380,7 +432,11 @@ async function renderPembelian() {
     let table = document.getElementById('po-table-body');
     if (!table) return;
 
-    table.innerHTML = '';
+    clearLoading(table);
+    if (!purchases.length) {
+      showEmpty(table, { icon: 'shopping-bag', title: 'Belum ada pembelian', text: 'Purchase order akan tampil di sini.' });
+      return;
+    }
     purchases.forEach(p => {
       const statusBadge = p.status === 'completed' ? 'bg-green-100 text-green-800' :
                          (p.status === 'pending' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100');
@@ -401,6 +457,7 @@ async function renderPembelian() {
     });
   } catch (error) {
     console.error('Error rendering purchases:', error);
+    showFetchError('po-table-body', error);
   }
 }
 
@@ -432,11 +489,7 @@ async function renderKeuanganKas() {
     let table = document.getElementById('keu-kas-table-body');
     if (!table) return;
 
-    table.innerHTML = `
-      <tr>
-        <td colspan="6" class="py-4 text-center text-zinc-500">Belum ada transaksi kas</td>
-      </tr>
-    `;
+    showEmpty(table, { icon: 'wallet', title: 'Belum ada transaksi kas', text: 'Kas masuk dan kas keluar akan tampil di sini.' });
   } catch (error) {
     console.error('Error rendering kas:', error);
   }
@@ -448,31 +501,38 @@ async function renderDashboard() {
     // Get low stock products
     const lowStockProducts = [];
 
-    state.products.forEach(product => {
-      Object.keys(product.stock || {}).forEach(warehouseId => {
-        const quantity = product.stock[warehouseId] || 0;
-        const warehouse = state.warehouses.find(w => w.id === parseInt(warehouseId)) || { name: 'Unknown' };
-        const safetyLimit = product.category?.name === 'Galon' ? 10 : 30;
-        const reorderPoint = safetyLimit * 1.5;
+    // Sumber data: stok per produk per gudang (API produk tidak mengirim field stock).
+    // Ambang batas sama dengan tabel stok real-time.
+    state.productStocks.forEach(ps => {
+      const product = state.products.find(p => p.id === ps.product_id);
+      if (!product) return;
 
-        if (quantity <= reorderPoint) {
-          lowStockProducts.push({
-            name: product.name,
-            sku: product.sku,
-            warehouse: warehouse.name,
-            qty: quantity,
-            safety: safetyLimit,
-            rop: reorderPoint,
-            status: quantity <= safetyLimit ? 'KRITIS' : 'Reorder Point'
-          });
-        }
-      });
+      const quantity = parseInt(ps.quantity || 0);
+      const warehouse = state.warehouses.find(w => w.id === ps.warehouse_id) || { name: '-' };
+      const safetyLimit = product.category?.name === 'Galon' ? 10 : 30;
+      const reorderPoint = Math.round(safetyLimit * 1.5);
+
+      if (quantity <= reorderPoint) {
+        lowStockProducts.push({
+          name: product.name,
+          sku: product.sku,
+          warehouse: warehouse.name,
+          qty: quantity,
+          safety: safetyLimit,
+          rop: reorderPoint,
+          status: quantity <= safetyLimit ? 'KRITIS' : 'Reorder Point'
+        });
+      }
     });
 
     let tableBody = document.getElementById('dash-min-stock-table-body');
     if (!tableBody) return;
 
-    tableBody.innerHTML = '';
+    clearLoading(tableBody);
+    if (!lowStockProducts.length) {
+      showEmpty(tableBody, { icon: 'check-circle', title: 'Semua stok aman', text: 'Tidak ada produk di bawah batas reorder.' });
+      return;
+    }
     lowStockProducts.forEach(item => {
       const badgeClass = item.status === 'KRITIS' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-800';
       tableBody.innerHTML += `
@@ -491,6 +551,7 @@ async function renderDashboard() {
     });
   } catch (error) {
     console.error('Error rendering dashboard:', error);
+    showFetchError('dash-min-stock-table-body', error);
   }
 }
 
@@ -500,8 +561,13 @@ function renderPOSCatalog() {
     let grid = document.getElementById('pos-catalog-grid');
     if (!grid) return;
 
-    grid.innerHTML = '';
-    state.products.filter(p => p.status === 'active').forEach(p => {
+    clearLoading(grid);
+    const activeProducts = state.products.filter(p => p.status === 'active');
+    if (!activeProducts.length) {
+      showEmpty(grid, { icon: 'package-open', title: 'Belum ada produk aktif', text: 'Tambahkan atau aktifkan produk agar muncul di kasir.' });
+      return;
+    }
+    activeProducts.forEach(p => {
       const productStocks = state.productStocks.filter(ps => ps.product_id === p.id);
       let totalStock = productStocks.reduce((sum, ps) => sum + parseInt(ps.quantity || 0), 0);
       let iconName = 'package';
@@ -533,6 +599,7 @@ function renderPOSCatalog() {
     lucide.createIcons();
   } catch (error) {
     console.error('Error rendering POS catalog:', error);
+    showFetchError('pos-catalog-grid', error);
   }
 }
 

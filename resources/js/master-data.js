@@ -1,6 +1,7 @@
 // CRUD untuk halaman master: kategori, brand, satuan, dan gudang.
 // Satu modul dipakai bersama; tiap halaman menandai elemen akarnya dengan data-master="...".
 import { apiRequest } from './api.js';
+import { showLoading, showEmpty, showError } from './ui-states.js';
 
 const PER_PAGE = 10;
 
@@ -87,19 +88,12 @@ const state = { cfg: null, rows: [], meta: null, page: 1, search: '', editingId:
 
 const el = (id) => document.getElementById(id);
 
-function showMessage(container, html, cfg) {
-  const span = cfg.grid ? 'col-span-full' : '';
-  container.innerHTML = cfg.grid
-    ? `<div class="${span} text-center text-xs text-zinc-500 py-8">${html}</div>`
-    : `<tr><td colspan="${cfg.columns + 1}" class="py-8 px-4 text-center text-xs text-zinc-500">${html}</td></tr>`;
-}
-
 async function load() {
   const { cfg } = state;
   const container = el(cfg.container);
   if (!container) return;
 
-  showMessage(container, 'Memuat data...', cfg);
+  showLoading(container);
 
   try {
     const params = new URLSearchParams({ page: state.page, per_page: PER_PAGE });
@@ -116,7 +110,9 @@ async function load() {
     }
 
     if (state.rows.length === 0) {
-      showMessage(container, state.search ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data.', cfg);
+      showEmpty(container, state.search
+        ? { icon: 'search-x', title: 'Tidak ada hasil', text: `Tidak ada ${cfg.title.toLowerCase()} yang cocok dengan pencarian "${state.search}".` }
+        : { icon: 'inbox', title: `Belum ada ${cfg.title.toLowerCase()}`, text: `Data ${cfg.title.toLowerCase()} yang Anda tambahkan akan tampil di sini.` });
     } else {
       container.innerHTML = state.rows.map((r) => cfg.row(cfg, r)).join('');
     }
@@ -124,9 +120,9 @@ async function load() {
     if (window.lucide) window.lucide.createIcons();
   } catch (error) {
     if (error.status === 403) {
-      showMessage(container, 'Anda tidak memiliki izin untuk melihat data ini.', cfg);
+      showError(container, 'Anda tidak memiliki izin untuk melihat data ini.', { title: 'Akses ditolak' });
     } else {
-      showMessage(container, `Gagal memuat data: ${esc(error.message)}`, cfg);
+      showError(container, error.message);
     }
     renderPagination(true);
   }
