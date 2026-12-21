@@ -1,5 +1,6 @@
 import { apiFetch, API_BASE_URL } from './api.js';
 import './master-data.js';
+import './payables.js';
 
 // State management - will be populated from API
 let state = {
@@ -387,11 +388,11 @@ async function renderPembelian() {
           <td class="py-3 px-4 font-mono font-bold">${p.invoice_number}</td>
           <td class="py-3 px-3 px-4 font-semibold">${p.supplier?.name || '-'}</td>
           <td class="py-3 px-4 text-zinc-500">${p.purchase_date?.split('T')[0] || '-'}</td>
-          <td class="py-3 px-4 text-zinc-600">${p.items?.length > 0 ? p.items.map(i => `${i.product?.name} (${i.quantity})`).join(', ') : '-'}</td>
-          <td class="py-3 px-4 font-extrabold">Rp ${(p.total_amount || 0).toLocaleString('id-ID')}</td>
+          <td class="py-3 px-4 text-zinc-600">${p.items?.length > 0 ? p.items.map(i => `${i.product?.name} (${i.qty})`).join(', ') : '-'}</td>
+          <td class="py-3 px-4 font-extrabold">Rp ${Number(p.total || 0).toLocaleString('id-ID')}</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${statusBadge}">${p.status}</span></td>
           <td class="py-3 px-4 text-right">
-            ${p.status === 'pending' ? `<button onclick="receiveGoodsSim('${p.invoice_number}')" class="bg-primary text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : '<span class="text-zinc-400">Diterima</span>'}
+            ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-primary text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : `<span class="text-zinc-400">${p.status === 'completed' ? 'Diterima' : 'Dibatalkan'}</span>`}
           </td>
         </tr>
       `;
@@ -400,6 +401,26 @@ async function renderPembelian() {
     console.error('Error rendering purchases:', error);
   }
 }
+
+// Terima barang lewat API: status menjadi completed dan stok gudang tujuan bertambah.
+window.receivePurchase = async function (id) {
+  const answer = await window.Swal.fire({
+    icon: 'question',
+    title: 'Terima barang?',
+    text: 'Stok gudang tujuan akan bertambah dan pembelian tidak bisa dibatalkan setelahnya.',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, terima',
+    cancelButtonText: 'Batal',
+  });
+  if (!answer.isConfirmed) return;
+  try {
+    await apiFetch(`/purchases/${id}/receive`, { method: 'POST' });
+    await renderPembelian();
+    window.Swal.fire({ icon: 'success', title: 'Barang diterima', text: 'Stok bertambah dan hutang supplier tercatat.', timer: 1800, showConfirmButton: false });
+  } catch (error) {
+    window.Swal.fire({ icon: 'error', title: 'Gagal menerima barang', text: error.message });
+  }
+};
 
 // Financial Functions
 async function renderKeuanganKas() {
