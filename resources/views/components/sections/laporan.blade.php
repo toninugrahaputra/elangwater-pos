@@ -33,9 +33,12 @@
                     <option value="produk-kurang-laku">Produk Kurang Laku</option>
                 </select>
             </div>
-            <button onclick="Swal.fire('Ekspor Berhasil', 'Laporan berhasil diekspor ke format Excel!', 'success')" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i> Ekspor Excel
-            </button>
+            <div class="text-right">
+                <button type="button" disabled aria-disabled="true" title="Belum tersedia karena belum ada data penjualan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
+                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor belum tersedia
+                </button>
+                <p class="text-[10px] text-zinc-400 mt-1">Belum ada data penjualan untuk diekspor.</p>
+            </div>
         </div>
 
         <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
@@ -68,8 +71,8 @@
                     <option value="perubahan-harga">Perubahan Harga</option>
                 </select>
             </div>
-            <button onclick="Swal.fire('Ekspor Berhasil', 'Laporan berhasil diekspor ke format Excel!', 'success')" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i> Ekspor Excel
+            <button type="button" onclick="exportOpen('inventori')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
         </div>
 
@@ -90,8 +93,8 @@
                     <option value="pembelian-produk">Pembelian Per Produk</option>
                 </select>
             </div>
-            <button onclick="Swal.fire('Ekspor Berhasil', 'Laporan berhasil diekspor ke format Excel!', 'success')" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i> Ekspor Excel
+            <button type="button" onclick="exportOpen('pembelian')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
         </div>
 
@@ -116,9 +119,12 @@
                     <option value="customer-tidak-aktif">Customer Tidak Aktif</option>
                 </select>
             </div>
-            <button onclick="Swal.fire('Ekspor Berhasil', 'Laporan berhasil diekspor ke format Excel!', 'success')" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i> Ekspor Excel
-            </button>
+            <div class="text-right">
+                <button type="button" disabled aria-disabled="true" title="Belum tersedia karena belum ada data penjualan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
+                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor belum tersedia
+                </button>
+                <p class="text-[10px] text-zinc-400 mt-1">Belum ada data penjualan untuk diekspor.</p>
+            </div>
         </div>
 
         <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
@@ -140,9 +146,12 @@
                     <option value="laba-rugi">Laba Rugi</option>
                 </select>
             </div>
-            <button onclick="Swal.fire('Ekspor Berhasil', 'Laporan berhasil diekspor ke format Excel!', 'success')" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i> Ekspor Excel
-            </button>
+            <div class="text-right">
+                <button type="button" disabled aria-disabled="true" title="Belum tersedia karena belum ada data penjualan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
+                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor belum tersedia
+                </button>
+                <p class="text-[10px] text-zinc-400 mt-1">Belum ada data penjualan untuk diekspor.</p>
+            </div>
         </div>
 
         <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
@@ -152,3 +161,4 @@
         </div>
     </div>
 </div>
+<x-export-modal />

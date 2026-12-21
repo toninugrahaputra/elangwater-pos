@@ -2,6 +2,7 @@ import { apiFetch, API_BASE_URL } from './api.js';
 import './master-data.js';
 import './payables.js';
 import './purchase-returns.js';
+import './exports.js';
 
 // State management - will be populated from API
 let state = {
