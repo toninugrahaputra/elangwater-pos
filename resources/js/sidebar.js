@@ -92,7 +92,7 @@ function openFlyout(button, { focusFirst = false } = {}) {
     a.href = source.getAttribute('href');
     a.textContent = source.textContent.trim();
     a.setAttribute('role', 'menuitem');
-    if (source.classList.contains('bg-primary/10')) a.setAttribute('aria-current', 'page');
+    if (source.getAttribute('aria-current') === 'page') a.setAttribute('aria-current', 'page');
     panel.appendChild(a);
   });
   flyoutEl.appendChild(panel);

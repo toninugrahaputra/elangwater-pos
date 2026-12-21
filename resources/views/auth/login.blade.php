@@ -18,7 +18,7 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #FCFAF6;
+            background-color: var(--color-cream);
             background-image: radial-gradient(at top left, rgba(255,255,255,0.6) 0%, transparent 25%);
         }
         @media (prefers-color-scheme: dark) {

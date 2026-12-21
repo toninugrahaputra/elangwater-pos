@@ -219,8 +219,8 @@
     }
 
     function pageInit() {
-        renderPOSCatalog();
-        populateSelects();
+        // Katalog dan dropdown pelanggan dirender app.js setelah data API tiba
+        // (renderAllComponents). Di sini cukup keranjang, yang tidak butuh data.
         renderPOSCart();
     }
 </script>
