@@ -139,19 +139,29 @@
         const result = await Dialog.form({
             title: 'Scan Barcode',
             description: 'Masukkan atau pindai kode barcode produk.',
-            submitLabel: 'Tambahkan',
-            values: { barcode: '8991234560012' },
+            submitLabel: 'Cari',
             fields: [
-                { name: 'barcode', label: 'Kode Barcode', type: 'text', required: true, placeholder: '8991234560012' },
+                { name: 'barcode', label: 'Kode Barcode', type: 'text', required: true, placeholder: 'Masukkan kode barcode' },
             ],
         });
         if (!result) return;
-        const product = products.find(p => p.barcode === result.barcode);
-        if (product) {
-            addToPOSCart(product.id);
-            toast.success(`${product.name} ditambahkan ke keranjang.`, 'Barcode ditemukan');
-        } else {
-            toast.warning(`Produk dengan barcode "${result.barcode}" tidak ditemukan.`, 'Tidak ditemukan');
+        try {
+            const response = await fetch(`/api/products/barcode/${encodeURIComponent(result.barcode)}`, {
+                credentials: 'include',
+                headers: { Accept: 'application/json' },
+            });
+            if (!response.ok) {
+                toast.warning(`Produk dengan barcode "${result.barcode}" tidak ditemukan.`, 'Tidak ditemukan');
+                return;
+            }
+            const json = await response.json();
+            const product = json.data || json;
+            if (product && product.id) {
+                addToPOSCart(product.id);
+                toast.success(`${product.name} ditambahkan ke keranjang.`, 'Barcode ditemukan');
+            }
+        } catch (err) {
+            toast.error(err.message);
         }
     }
 

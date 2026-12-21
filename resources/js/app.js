@@ -947,36 +947,30 @@ async function approveTransfer(id) {
   }
 }
 
-// Utility Functions (keeping existing simulations where API endpoints don't exist)
-async function adjustStockSim(sku, warehouse) {
+async function adjustStock(productId, warehouseId, sku, warehouse, currentQty) {
   const result = await Dialog.form({
-    title: 'Stock Adjustment',
+    title: 'Sesuaikan Stok',
     description: `Masukkan jumlah stok fisik aktual untuk ${sku} di ${warehouse}.`,
     size: 'form',
-    submitLabel: 'Sesuaikan',
+    submitLabel: 'Simpan',
+    values: { quantity: currentQty ?? 0 },
     fields: [
-      { name: 'qty', label: 'Jumlah Stok Fisik', type: 'number', min: 0, step: 1, required: true, placeholder: '0' },
+      { name: 'quantity', label: 'Jumlah Stok Fisik', type: 'number', min: 0, step: 1, required: true, placeholder: '0' },
     ],
+    onSubmit: async (values) => {
+      await apiFetch(`/products/${productId}/stock/${warehouseId}`, {
+        method: 'POST',
+        body: JSON.stringify({ quantity: parseInt(values.quantity, 10) }),
+      });
+    },
   });
-  if (result && result.qty !== null) {
-    // In a real app, this would call an API to adjust stock
+  if (result) {
     toast.success('Stok berhasil disesuaikan.');
-    // Refresh data to reflect changes
-    loadDashboardData();
+    await renderStockTable();
   }
 }
 
-async function orderStockSim(name) {
-  const confirmed = await Dialog.confirm({
-    title: 'Buat PO Otomatis?',
-    text: `Ingin membuat Pre-Order otomatis untuk ${name}?`,
-    confirmLabel: 'Ya, Buat PO',
-    cancelLabel: 'Batal',
-  });
-  if (confirmed) {
-    toast.success('Pre-Order berhasil dibuat dan masuk di modul Pembelian.');
-  }
-}
+window.adjustStock = adjustStock;
 
 // Payment Functions (keeping existing simulations)
 function openPaymentModal() {
@@ -1113,10 +1107,9 @@ function updateLiveReceiptPreview() {
   document.getElementById('preview-logo-icon').style.display = showLogo ? 'block' : 'none';
 }
 
-function saveReceiptSettingsSim() {
-  updateLiveReceiptPreview();
-  toast.success('Pengaturan struk dan notifikasi berhasil disimpan.');
-}
+window.saveReceiptSettingsSim = function () {
+  toast.info('Endpoint API pengaturan struk belum tersedia di backend.', 'Belum Tersedia');
+};
 
 // Set up workspace tab switching (copied from original)
 window.switchTab = function(tabId) {

@@ -8,7 +8,7 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Manajemen Pelanggan</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Kelola data pelanggan Retail, Agen, Distributor, Toko, dan Kantor.</p>
         </div>
-        <button onclick="openAddCustomerModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="customers.create">
+        <button type="button" onclick="openAddCustomerModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="customers.create">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Pelanggan
         </button>
     </div>
@@ -37,29 +37,13 @@
 
 @push('scripts')
 <script>
-    function renderCustomers() {
-        let table = document.getElementById('customer-table-body');
-        if (!table) return;
-        table.innerHTML = '';
-        customers.forEach((c, idx) => {
-            table.innerHTML += `
-                <tr>
-                    <td class="py-3 px-4 font-bold">${c.name}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded font-semibold text-[10px]">${c.type}</span></td>
-                    <td class="py-3 px-4 font-mono">${c.phone}</td>
-                    <td class="py-3 px-4 text-zinc-500">${c.address}</td>
-                    <td class="py-3 px-4 font-semibold">Rp ${c.spend.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 font-bold ${c.debt > 0 ? 'text-red-500' : 'text-green-600'}">Rp ${c.debt.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 text-right">
-                        <button type="button" onclick="Dialog.show({ title: 'Riwayat Belanja', html: '<p class=&quot;text-sm text-zinc-600&quot;>Riwayat pembelian customer ini akan ditarik dari database di backend.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
-                    </td>
-                </tr>
-            `;
-        });
+    function getXsrfToken() {
+        const match = document.cookie.match(/(^| )XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[2]) : '';
     }
 
     async function openAddCustomerModal() {
-        const values = await Dialog.form({
+        const saved = await Dialog.form({
             title: 'Tambah Pelanggan Baru',
             submitLabel: 'Simpan Pelanggan',
             fields: [
@@ -68,23 +52,29 @@
                 { name: 'phone', label: 'No. Telepon', type: 'tel', placeholder: '08xxxxxxxxxx' },
                 { name: 'address', label: 'Alamat / Wilayah', type: 'textarea', placeholder: 'Alamat / Wilayah' },
             ],
+            onSubmit: async (payload) => {
+                const response = await fetch('/api/customers', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-XSRF-TOKEN': getXsrfToken(),
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    const err = new Error(body.message || 'Gagal menyimpan pelanggan.');
+                    err.status = response.status;
+                    err.errors = body.errors || null;
+                    throw err;
+                }
+                return body;
+            },
         });
-        if (values) {
-            customers.unshift({
-                name: values.name,
-                type: values.type,
-                phone: values.phone || '-',
-                address: values.address || '-',
-                spend: 0,
-                debt: 0
-            });
-            renderCustomers();
-            toast.success('Pelanggan baru terdaftar.');
-        }
-    }
-
-        if (res.isConfirmed) {
-            Swal.fire('Berhasil', 'Pelanggan baru berhasil disimpan!', 'success');
+        if (saved) {
+            toast.success('Pelanggan baru berhasil disimpan.');
             if (typeof loadDashboardData === 'function') {
                 loadDashboardData();
             }

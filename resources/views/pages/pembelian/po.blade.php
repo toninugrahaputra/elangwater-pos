@@ -8,7 +8,7 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Pre-Order Pembelian &amp; Receive Barang</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Kelola PO barang ke supplier, persetujuan admin, dan pencatatan penerimaan gudang.</p>
         </div>
-        <button onclick="openPOModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="purchases.create">
+        <button type="button" onclick="openPOModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="purchases.create">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i> Buat Pre-Order
         </button>
     </div>
@@ -50,43 +50,73 @@
     }
 
     async function openPOModal() {
-        const values = await Dialog.form({
-            title: 'Buat Pre-Order Pembelian',
-            submitLabel: 'Ajukan PO',
-            fields: [
-                { name: 'supplier', label: 'Supplier', type: 'select', required: true, options: suppliers.map(s => s.name) },
-                { name: 'item', label: 'Item / Deskripsi', type: 'text', required: true, placeholder: 'e.g. 5.000 Pcs Tutup Galon' },
-                { name: 'cost', label: 'Estimasi Total Biaya (Rupiah)', type: 'number', min: 1, step: 1, required: true, placeholder: '0' },
-            ],
-        });
-        if (values) {
-            purchasing.unshift({
-                poNo: 'PO-2026-0' + (14 + purchasing.length),
-                supplier: values.supplier,
-                date: new Date().toISOString().slice(0, 10),
-                item: values.item,
-                totalCost: parseInt(values.cost, 10) || 0,
-                status: 'Approved'
-            });
-            renderPembelian();
-            toast.success('PO berhasil dibuat & menunggu barang datang dari supplier.', 'PO Diajukan');
+        let suppliers = [], warehouses = [], products = [];
+        try {
+            [suppliers, warehouses, products] = await Promise.all([
+                fetchList('/api/suppliers?per_page=100'),
+                fetchList('/api/warehouses?per_page=100'),
+                fetchList('/api/products?per_page=100'),
+            ]);
+        } catch (err) {
+            toast.error(err.message, 'Gagal Memuat Data');
+            return;
         }
-    }
 
-    function receiveGoodsSim(poNo) {
-        let po = purchasing.find(p => p.poNo === poNo);
-        po.status = 'Received';
-        renderPembelian();
+        if (!suppliers.length || !warehouses.length || !products.length) {
+            toast.warning('Pastikan data supplier, gudang, dan produk sudah tersedia terlebih dahulu.', 'Data Belum Lengkap');
+            return;
+        }
 
-        // Add to debts
-        let sup = suppliers.find(s => s.name === po.supplier);
-        if (sup) sup.debt += po.totalCost;
+        const today = new Date().toISOString().slice(0, 10);
+        const saved = await Dialog.form({
+            title: 'Buat Pre-Order Pembelian',
+            submitLabel: 'Simpan PO',
+            fields: [
+                { name: 'supplier_id', label: 'Supplier', type: 'select', required: true, options: suppliers.map(s => ({ value: s.id, label: s.name })) },
+                { name: 'warehouse_id', label: 'Gudang Tujuan', type: 'select', required: true, options: warehouses.map(w => ({ value: w.id, label: w.name })) },
+                { name: 'purchase_date', label: 'Tanggal PO', type: 'date', required: true, default: today },
+                { name: 'product_id', label: 'Produk', type: 'select', required: true, options: products.map(p => ({ value: p.id, label: `${p.name} (${p.sku})` })) },
+                { name: 'qty', label: 'Qty', type: 'number', min: 1, step: 1, required: true, placeholder: '1' },
+                { name: 'cost_price', label: 'Harga Beli Satuan (Rp)', type: 'number', min: 0, step: '0.01', required: true, placeholder: '0' },
+            ],
+            onSubmit: async (values) => {
+                const payload = {
+                    supplier_id: parseInt(values.supplier_id, 10),
+                    warehouse_id: parseInt(values.warehouse_id, 10),
+                    purchase_date: values.purchase_date,
+                    items: [{
+                        product_id: parseInt(values.product_id, 10),
+                        qty: parseInt(values.qty, 10),
+                        cost_price: parseFloat(values.cost_price),
+                    }],
+                };
+                const response = await fetch('/api/purchases', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-XSRF-TOKEN': getXsrfToken(),
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    const err = new Error(body.message || 'Gagal membuat pembelian.');
+                    err.status = response.status;
+                    err.errors = body.errors || null;
+                    throw err;
+                }
+                return body;
+            },
+        });
 
-        toast.success('Persediaan gudang ter-update dan hutang outstanding supplier dicatat.', 'Barang Diterima');
-    }
-
-    function pageInit() {
-        renderPembelian();
+        if (saved) {
+            toast.success('Pre-Order berhasil disimpan.');
+            if (typeof loadDashboardData === 'function') {
+                loadDashboardData();
+            }
+        }
     }
 </script>
 @endpush

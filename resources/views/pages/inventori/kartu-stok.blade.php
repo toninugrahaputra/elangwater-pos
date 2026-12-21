@@ -43,10 +43,10 @@
 @push('scripts')
 <script>
     function filterKartuStok() {
-        let sku = document.getElementById('kartu-stok-sku-filter').value;
-        let wh = document.getElementById('kartu-stok-gudang-filter').value;
-        toast.info(`Memfilter log pergerakan stok untuk SKU: ${sku || 'Semua'} di ${wh || 'Semua Gudang'}`, 'Filter Diterapkan');
-    }
+        const sku = (document.getElementById('kartu-stok-sku-filter').value || '').toLowerCase();
+        const whSel = document.getElementById('kartu-stok-gudang-filter');
+        const whText = (whSel.options[whSel.selectedIndex]?.text || '').toLowerCase();
+        const whVal = whSel.value;
 
         document.querySelectorAll('#kartu-stok-table-body tr').forEach(row => {
             if (row.cells.length < 3) return;
