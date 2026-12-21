@@ -212,3 +212,110 @@
         </div>
     </div>
 </div>
+
+<!-- MODAL: TAMBAH KATEGORI -->
+<div id="add-category-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
+            <span class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="tags" class="w-5 h-5"></i> <span data-modal-title>Tambah Kategori</span>
+            </span>
+            <button type="button" onclick="document.getElementById('add-category-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-primary-dark transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <form id="add-category-form" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-bold text-zinc-500 block mb-1">Nama Kategori</label>
+                    <input type="text" name="name" required placeholder="Contoh: Galon" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                </div>
+                <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-zinc-900 font-bold py-2.5 rounded-xl transition-all">Simpan Kategori</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: TAMBAH BRAND -->
+<div id="add-brand-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
+            <span class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="award" class="w-5 h-5"></i> <span data-modal-title>Tambah Brand</span>
+            </span>
+            <button type="button" onclick="document.getElementById('add-brand-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-primary-dark transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <form id="add-brand-form" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-bold text-zinc-500 block mb-1">Nama Brand</label>
+                    <input type="text" name="name" required placeholder="Contoh: Elangwater" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                </div>
+                <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-zinc-900 font-bold py-2.5 rounded-xl transition-all">Simpan Brand</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: TAMBAH SATUAN -->
+<div id="add-unit-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
+            <span class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="ruler" class="w-5 h-5"></i> <span data-modal-title>Tambah Satuan</span>
+            </span>
+            <button type="button" onclick="document.getElementById('add-unit-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-primary-dark transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <form id="add-unit-form" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-bold text-zinc-500 block mb-1">Nama Satuan</label>
+                    <input type="text" name="name" required placeholder="Contoh: Galon, Box, Pcs" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                </div>
+                <div>
+                    <label class="font-bold text-zinc-500 block mb-1">Simbol</label>
+                    <input type="text" name="symbol" required placeholder="Contoh: gl, box, pcs" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                </div>
+                <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-zinc-900 font-bold py-2.5 rounded-xl transition-all">Simpan Satuan</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: TAMBAH GUDANG -->
+<div id="add-warehouse-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
+            <span class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="warehouse" class="w-5 h-5"></i> <span data-modal-title>Tambah Gudang</span>
+            </span>
+            <button type="button" onclick="document.getElementById('add-warehouse-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-primary-dark transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <form id="add-warehouse-form" class="space-y-3 text-xs">
+                <div>
+                    <label class="font-bold text-zinc-500 block mb-1">Nama Gudang</label>
+                    <input type="text" name="name" required placeholder="Contoh: Gudang Utama" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                </div>
+                <div>
+                    <label class="font-bold text-zinc-500 block mb-1">Kode Gudang</label>
+                    <input type="text" name="code" required placeholder="GD-XXXX" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                </div>
+                <div>
+                    <label class="font-bold text-zinc-500 block mb-1">Alamat</label>
+                    <textarea name="address" rows="2" required placeholder="Alamat lengkap gudang" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white"></textarea>
+                </div>
+                <label class="flex items-center gap-2 font-bold text-zinc-500">
+                    <input type="checkbox" name="is_active" checked class="rounded border-cream-dark accent-primary"> Gudang aktif
+                </label>
+                <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-zinc-900 font-bold py-2.5 rounded-xl transition-all">Simpan Gudang</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -889,265 +889,115 @@ async function deleteProduct(id) {
   }
 }
 
-// Category CRUD Functions
-async function saveCategory(e) {
+// Master data CRUD (kategori, brand, satuan, gudang)
+// Semua request lewat apiFetch agar membawa cookie sesi + token XSRF (Sanctum).
+const MASTER = {
+  category: {
+    endpoint: '/categories', modal: 'add-category-modal', form: 'add-category-form', list: 'categories',
+    label: 'Kategori', fields: ['name'], render: () => renderCategories()
+  },
+  brand: {
+    endpoint: '/brands', modal: 'add-brand-modal', form: 'add-brand-form', list: 'brands',
+    label: 'Brand', fields: ['name'], render: () => renderBrands()
+  },
+  unit: {
+    endpoint: '/units', modal: 'add-unit-modal', form: 'add-unit-form', list: 'units',
+    label: 'Satuan', fields: ['name', 'symbol'], render: () => renderUnits()
+  },
+  warehouse: {
+    endpoint: '/warehouses', modal: 'add-warehouse-modal', form: 'add-warehouse-form', list: 'warehouses',
+    label: 'Gudang', fields: ['name', 'code', 'address'], render: () => renderWarehouses()
+  }
+};
+
+// Buka modal dalam mode tambah (item kosong) atau edit (item berisi data).
+function openMasterModal(kind, item = null) {
+  const cfg = MASTER[kind];
+  const modal = document.getElementById(cfg.modal);
+  const form = document.getElementById(cfg.form);
+  if (!modal || !form) return;
+
+  form.reset();
+  form.dataset.editId = item ? item.id : '';
+  cfg.fields.forEach(f => {
+    if (form.elements[f]) form.elements[f].value = item ? (item[f] ?? '') : '';
+  });
+
+  const title = modal.querySelector('[data-modal-title]');
+  if (title) title.textContent = `${item ? 'Edit' : 'Tambah'} ${cfg.label}`;
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit) submit.textContent = item ? `Perbarui ${cfg.label}` : `Simpan ${cfg.label}`;
+
+  modal.classList.remove('hidden');
+}
+
+function openEditMasterModal(kind, id) {
+  const item = state[MASTER[kind].list].find(x => x.id === id);
+  if (!item) {
+    Swal.fire('Error', 'Data tidak ditemukan, muat ulang halaman', 'error');
+    return;
+  }
+  openMasterModal(kind, item);
+}
+
+async function saveMaster(kind, e) {
   e.preventDefault();
+  const cfg = MASTER[kind];
+  const form = e.target;
+  const editId = form.dataset.editId;
+
+  const data = {};
+  cfg.fields.forEach(f => { data[f] = form.elements[f].value; });
+  if (kind === 'warehouse') {
+    data.is_active = form.elements['is_active'] ? form.elements['is_active'].checked : true;
+  }
 
   try {
-    const formData = new FormData(e.target);
-    const data = {
-      name: formData.get('name')
-    };
-
-    const response = await fetch(`${API_BASE_URL}/categories`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
+    await apiFetch(editId ? `${cfg.endpoint}/${editId}` : cfg.endpoint, {
+      method: editId ? 'PUT' : 'POST',
       body: JSON.stringify(data)
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    document.getElementById(cfg.modal).classList.add('hidden');
+    form.reset();
+    form.dataset.editId = '';
 
-    // Close modal (assuming there's a category modal)
-    const modal = document.getElementById('add-category-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-    }
-
-    // Reset form
-    e.target.reset();
-
-    // Refresh data
     await loadDashboardData();
-
-    Swal.fire('Berhasil', 'Kategori berhasil disimpan!', 'success');
+    Swal.fire('Berhasil', `${cfg.label} berhasil ${editId ? 'diperbarui' : 'disimpan'}!`, 'success');
   } catch (error) {
-    console.error('Error saving category:', error);
-    Swal.fire('Error', 'Gagal menyimpan kategori', 'error');
+    console.error(`Error saving ${kind}:`, error);
+    Swal.fire('Error', error.message || `Gagal menyimpan ${cfg.label.toLowerCase()}`, 'error');
   }
 }
 
-async function deleteCategory(id) {
-  if (!confirm('Apakah Anda yakin ingin menghapus kategori ini?')) {
+async function deleteMaster(kind, id) {
+  const cfg = MASTER[kind];
+  if (!confirm(`Apakah Anda yakin ingin menghapus ${cfg.label.toLowerCase()} ini?`)) {
     return;
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/categories/${id}`, {
-      method: 'DELETE'
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
+    await apiFetch(`${cfg.endpoint}/${id}`, { method: 'DELETE' });
     await loadDashboardData();
-    Swal.fire('Berhasil', 'Kategori berhasil dihapus!', 'success');
+    Swal.fire('Berhasil', `${cfg.label} berhasil dihapus!`, 'success');
   } catch (error) {
-    console.error('Error deleting category:', error);
-    Swal.fire('Error', 'Gagal menghapus kategori', 'error');
+    console.error(`Error deleting ${kind}:`, error);
+    Swal.fire('Error', error.message || `Gagal menghapus ${cfg.label.toLowerCase()}`, 'error');
   }
 }
 
-// Brand CRUD Functions
-async function saveBrand(e) {
-  e.preventDefault();
-
-  try {
-    const formData = new FormData(e.target);
-    const data = {
-      name: formData.get('name')
-    };
-
-    const response = await fetch(`${API_BASE_URL}/brands`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(data)
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    // Close modal
-    const modal = document.getElementById('add-brand-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-    }
-
-    // Reset form
-    e.target.reset();
-
-    // Refresh data
-    await loadDashboardData();
-
-    Swal.fire('Berhasil', 'Brand berhasil disimpan!', 'success');
-  } catch (error) {
-    console.error('Error saving brand:', error);
-    Swal.fire('Error', 'Gagal menyimpan brand', 'error');
-  }
-}
-
-async function deleteBrand(id) {
-  if (!confirm('Apakah Anda yakin ingin menghapus brand ini?')) {
-    return;
-  }
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/brands/${id}`, {
-      method: 'DELETE'
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    await loadDashboardData();
-    Swal.fire('Berhasil', 'Brand berhasil dihapus!', 'success');
-  } catch (error) {
-    console.error('Error deleting brand:', error);
-    Swal.fire('Error', 'Gagal menghapus brand', 'error');
-  }
-}
-
-// Unit CRUD Functions
-async function saveUnit(e) {
-  e.preventDefault();
-
-  try {
-    const formData = new FormData(e.target);
-    const data = {
-      name: formData.get('name'),
-      symbol: formData.get('symbol')
-    };
-
-    const response = await fetch(`${API_BASE_URL}/units`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(data)
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    // Close modal
-    const modal = document.getElementById('add-unit-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-    }
-
-    // Reset form
-    e.target.reset();
-
-    // Refresh data
-    await loadDashboardData();
-
-    Swal.fire('Berhasil', 'Satuan berhasil disimpan!', 'success');
-  } catch (error) {
-    console.error('Error saving unit:', error);
-    Swal.fire('Error', 'Gagal menyimpan satuan', 'error');
-  }
-}
-
-async function deleteUnit(id) {
-  if (!confirm('Apakah Anda yakin ingin menghapus satuan ini?')) {
-    return;
-  }
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/units/${id}`, {
-      method: 'DELETE'
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    await loadDashboardData();
-    Swal.fire('Berhasil', 'Satuan berhasil dihapus!', 'success');
-  } catch (error) {
-    console.error('Error deleting unit:', error);
-    Swal.fire('Error', 'Gagal menyimpan satuan', 'error');
-  }
-}
-
-// Warehouse CRUD Functions
-async function saveWarehouse(e) {
-  e.preventDefault();
-
-  try {
-    const formData = new FormData(e.target);
-    const data = {
-      name: formData.get('name'),
-      code: formData.get('code'),
-      address: formData.get('address'),
-      is_active: formData.get('is_active') === 'on'
-    };
-
-    const response = await fetch(`${API_BASE_URL}/warehouses`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(data)
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    // Close modal
-    const modal = document.getElementById('add-warehouse-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-    }
-
-    // Reset form
-    e.target.reset();
-
-    // Refresh data
-    await loadDashboardData();
-
-    Swal.fire('Berhasil', 'Gudang berhasil disimpan!', 'success');
-  } catch (error) {
-    console.error('Error saving warehouse:', error);
-    Swal.fire('Error', 'Gagal menyimpan gudang', 'error');
-  }
-}
-
-async function deleteWarehouse(id) {
-  if (!confirm('Apakah Anda yakin ingin menghapus gudang ini?')) {
-    return;
-  }
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/warehouses/${id}`, {
-      method: 'DELETE'
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    await loadDashboardData();
-    Swal.fire('Berhasil', 'Gudang berhasil dihapus!', 'success');
-  } catch (error) {
-    console.error('Error deleting warehouse:', error);
-    Swal.fire('Error', 'Gagal menghapus gudang', 'error');
-  }
-}
+const saveCategory = e => saveMaster('category', e);
+const saveBrand = e => saveMaster('brand', e);
+const saveUnit = e => saveMaster('unit', e);
+const saveWarehouse = e => saveMaster('warehouse', e);
+const deleteCategory = id => deleteMaster('category', id);
+const deleteBrand = id => deleteMaster('brand', id);
+const deleteUnit = id => deleteMaster('unit', id);
+const deleteWarehouse = id => deleteMaster('warehouse', id);
+const editCategory = id => openEditMasterModal('category', id);
+const editBrand = id => openEditMasterModal('brand', id);
+const editUnit = id => openEditMasterModal('unit', id);
+const editWarehouse = id => openEditMasterModal('warehouse', id);
 
 // Stock Mutation Functions
 async function openTransferModal() {
@@ -1617,6 +1467,11 @@ window.saveUnit = saveUnit;
 window.deleteUnit = deleteUnit;
 window.saveWarehouse = saveWarehouse;
 window.deleteWarehouse = deleteWarehouse;
+window.openMasterModal = openMasterModal;
+window.editCategory = editCategory;
+window.editBrand = editBrand;
+window.editUnit = editUnit;
+window.editWarehouse = editWarehouse;
 window.openTransferModal = openTransferModal;
 window.closeTransferModal = closeTransferModal;
 window.saveTransfer = saveTransfer;

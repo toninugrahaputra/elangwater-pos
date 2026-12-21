@@ -34,8 +34,7 @@
 @push('scripts')
 <script>
     function addNewBrand() {
-        const modal = document.getElementById('add-brand-modal');
-        if (modal) modal.classList.remove('hidden');
+        openMasterModal('brand');
     }
 </script>
 @endpush
