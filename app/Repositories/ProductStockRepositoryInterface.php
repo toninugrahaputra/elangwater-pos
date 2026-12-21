@@ -21,4 +21,6 @@ interface ProductStockRepositoryInterface
     public function updateStockByProductAndWarehouse($productId, $warehouseId, $quantity);
 
     public function getQuery();
+
+    public function lockForAdjustment($productId, $warehouseId);
 }

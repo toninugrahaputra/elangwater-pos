@@ -18,4 +18,12 @@ interface PurchaseRepositoryInterface
     public function delete($id);
 
     public function getQuery(): Builder;
+
+    public function findForUpdate($id);
+
+    public function openPayablesQuery(): Builder;
+
+    public function withDetails(Builder $query): Builder;
+
+    public function lastInvoiceNumberWithPrefix(string $prefix): ?string;
 }

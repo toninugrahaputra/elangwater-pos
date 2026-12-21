@@ -14,6 +14,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\PayableController;
 
 /*
 |--------------------------------------------------------------------------
@@ -124,6 +125,16 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::put('purchases/{id}', [PurchaseController::class, 'update'])->middleware('permission:purchases.edit');
     Route::patch('purchases/{id}', [PurchaseController::class, 'update'])->middleware('permission:purchases.edit');
     Route::delete('purchases/{id}', [PurchaseController::class, 'destroy'])->middleware('permission:purchases.delete');
+
+    // Aksi pembelian di luar CRUD: status hanya berubah lewat endpoint ini.
+    Route::post('purchases/{id}/receive', [PurchaseController::class, 'receive'])->middleware('permission:purchases.receive');
+    Route::post('purchases/{id}/cancel', [PurchaseController::class, 'cancel'])->middleware('permission:purchases.edit');
+
+    // Hutang ke supplier. Pembayaran sengaja tanpa rute PUT atau DELETE: tidak boleh diubah atau dihapus.
+    Route::get('payables/summary', [PayableController::class, 'summary'])->middleware('permission:payables.index');
+    Route::get('payables', [PayableController::class, 'index'])->middleware('permission:payables.index');
+    Route::get('purchases/{id}/payments', [PayableController::class, 'payments'])->middleware('permission:payables.index');
+    Route::post('purchases/{id}/payments', [PayableController::class, 'pay'])->middleware('permission:payables.pay');
 
     // cash-transactions
     Route::get('cash-transactions', [CashTransactionController::class, 'index'])->middleware('permission:cash-transactions.index');

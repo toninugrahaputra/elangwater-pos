@@ -65,6 +65,25 @@ class ProductStockRepository implements ProductStockRepositoryInterface
         return $stock;
     }
 
+    /**
+     * Ambil baris stok (dibuat bila belum ada) dengan kunci tulis, untuk dipakai di dalam
+     * transaksi sebelum stok diubah. Di MySQL ini mencegah dua proses mengubah stok yang sama
+     * bersamaan; SQLite sudah menyerialkan penulisan.
+     */
+    public function lockForAdjustment($productId, $warehouseId)
+    {
+        $stock = $this->model->where('product_id', $productId)
+            ->where('warehouse_id', $warehouseId)
+            ->lockForUpdate()
+            ->first();
+
+        return $stock ?? $this->model->create([
+            'product_id' => $productId,
+            'warehouse_id' => $warehouseId,
+            'quantity' => 0,
+        ]);
+    }
+
     public function getQuery()
     {
         return $this->model->newQuery();
