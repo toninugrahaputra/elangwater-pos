@@ -43,7 +43,7 @@ Cara audit: `composer dump-autoload`, `php artisan migrate:fresh --seed` pada SQ
 | 27 | `resources/views/pages/laporan.blade.php`, `components/sections/laporan.blade.php` | Tombol "Ekspor Excel" memanggil `Swal.fire('Ekspor Berhasil', ...)` di 5 tempat per file tanpa membuat file. | terbukti |
 | 28 | `test_write.php` (root) | Berisi `echo "Test successful";`, terlacak git. Sisa uji coba. Tidak dihapus, menunggu keputusan pemilik. | terbukti |
 | 29 | `tests/Feature/ExampleTest.php` | Gagal (302). Perlu diganti dengan tes yang memakai login agar `php artisan test` hijau. | terbukti |
-| 30 | `database/seeders/UserSeeder.php` | Tiga user dengan kata sandi `password` (nilai dummy, sudah ada komentar "Change this in production"). Tidak diubah. | terbukti |
+| 30 | `database/seeders/UserSeeder.php` | Tiga user dengan kata sandi `password`, ikut terbuat oleh `db:seed` di produksi. Diperbaiki: akun demo dipindah ke `DemoUserSeeder` yang menolak jalan saat `APP_ENV=production`, dan produksi memakai `InitialAdminSeeder` (variabel `INITIAL_ADMIN_*`). | terbukti |
 
 ## Pemblokir untuk delapan item
 
