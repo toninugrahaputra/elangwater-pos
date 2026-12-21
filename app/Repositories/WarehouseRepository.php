@@ -48,4 +48,14 @@ class WarehouseRepository implements WarehouseRepositoryInterface
     {
         return $this->model->newQuery();
     }
+
+    /**
+     * Gudang dipakai bila masih ada stok bukan nol atau riwayat mutasi stok.
+     * Riwayat dipertahankan karena FK memakai cascade dan akan menghapusnya diam-diam.
+     */
+    public function usageCount($id): int
+    {
+        return \App\Models\ProductStock::where('warehouse_id', $id)->where('quantity', '!=', 0)->count()
+            + \App\Models\StockMutation::where('warehouse_id', $id)->count();
+    }
 }

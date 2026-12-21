@@ -24,18 +24,21 @@ class WarehouseController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $perPage = $request->query('per_page', 15);
+        $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
         $search = $request->query('search');
 
         $query = $this->warehouseService->getQuery()
             ->when($search, function ($query, $search) {
-                return $query->where('name', 'like', "%{$search}%")
+                // Dikelompokkan agar kondisi OR tidak merusak filter lain.
+                return $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
                     ->orWhere('code', 'like', "%{$search}%")
                     ->orWhere('address', 'like', "%{$search}%")
                     ->orWhere('pic', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%");
+                });
             })
-            ->orderBy('created_at', 'desc');
+            ->orderBy('name');
 
         $warehouses = $query->paginate($perPage);
 

@@ -15,4 +15,7 @@ interface CategoryRepositoryInterface
     public function delete($id);
 
     public function getQuery();
+
+    /** Jumlah data lain yang masih memakai record ini (0 berarti aman dihapus). */
+    public function usageCount($id): int;
 }

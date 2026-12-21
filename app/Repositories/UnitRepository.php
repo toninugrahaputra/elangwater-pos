@@ -48,4 +48,25 @@ class UnitRepository implements UnitRepositoryInterface
     {
         return $this->model->newQuery();
     }
+
+    /**
+     * products.unit adalah teks bebas, jadi produk dianggap memakai satuan ini
+     * bila isinya sama dengan nama atau singkatan satuan (tanpa beda huruf besar kecil).
+     */
+    public function usageCount($id): int
+    {
+        $unit = $this->model->find($id);
+        if (! $unit) {
+            return 0;
+        }
+
+        return \App\Models\Product::whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(unit)'), [
+            mb_strtolower($unit->name), mb_strtolower($unit->symbol),
+        ])->count();
+    }
+
+    public function renameInProducts(string $oldName, string $newName): int
+    {
+        return \App\Models\Product::where('unit', $oldName)->update(['unit' => $newName]);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\BusinessRuleException;
 use App\Repositories\BrandRepositoryInterface;
 
 class BrandService
@@ -33,8 +34,21 @@ class BrandService
         return $this->brandRepository->update($id, $data);
     }
 
+    /**
+     * Hapus hanya bila tidak dipakai. Aturan ini sengaja ada di aplikasi karena
+     * FK di database memakai cascade dan akan menghapus produk atau stok diam-diam.
+     */
     public function delete($id)
     {
+        if (! $this->brandRepository->find($id)) {
+            return 0;
+        }
+
+        $used = $this->brandRepository->usageCount($id);
+        if ($used > 0) {
+            throw new BusinessRuleException("Brand tidak dapat dihapus karena masih dipakai oleh {$used} produk.");
+        }
+
         return $this->brandRepository->delete($id);
     }
 

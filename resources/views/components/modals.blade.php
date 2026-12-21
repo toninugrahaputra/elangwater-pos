@@ -1,3 +1,23 @@
+<!-- MODAL: FORM MASTER DATA (kategori, brand, satuan, gudang), diisi oleh resources/js/master-data.js -->
+<div id="master-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
+            <span id="master-modal-title" class="font-bold text-base">Form</span>
+            <button type="button" onclick="masterCloseModal()" class="p-1 rounded-lg hover:bg-primary-dark transition-colors" aria-label="Tutup">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <form id="master-form" class="p-6 space-y-4" novalidate>
+            <div id="master-form-fields" class="space-y-4"></div>
+            <p id="master-form-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2" role="alert"></p>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="masterCloseModal()" class="flex-1 py-2.5 rounded-xl border border-cream-dark text-sm font-bold hover:bg-cream">Batal</button>
+                <button type="submit" id="master-submit" class="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-zinc-900 text-sm font-bold disabled:opacity-60">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- MODAL 1: CHECKOUT POS PAYMENT -->
 <div id="payment-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">

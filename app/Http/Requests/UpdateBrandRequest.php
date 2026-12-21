@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateBrandRequest extends FormRequest
 {
@@ -23,7 +24,7 @@ class UpdateBrandRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255|unique:brands,name,'.$this->route('brand'),
+            'name' => ['required', 'string', 'max:255', Rule::unique('brands', 'name')->ignore($this->route('id'))],
             'description' => 'nullable|string',
         ];
     }

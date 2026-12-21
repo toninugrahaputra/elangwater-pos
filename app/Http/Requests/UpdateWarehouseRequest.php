@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateWarehouseRequest extends FormRequest
 {
@@ -24,7 +25,7 @@ class UpdateWarehouseRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:50|unique:warehouses,code,'.$this->route('warehouse'),
+            'code' => ['required', 'string', 'max:50', Rule::unique('warehouses', 'code')->ignore($this->route('id'))],
             'address' => 'nullable|string',
             'pic' => 'nullable|string|max:100',
             'phone' => 'nullable|string|max:20',

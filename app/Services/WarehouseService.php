@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\BusinessRuleException;
 use App\Repositories\WarehouseRepositoryInterface;
 
 class WarehouseService
@@ -33,8 +34,21 @@ class WarehouseService
         return $this->warehouseRepository->update($id, $data);
     }
 
+    /**
+     * Hapus hanya bila tidak dipakai. Aturan ini sengaja ada di aplikasi karena
+     * FK di database memakai cascade dan akan menghapus produk atau stok diam-diam.
+     */
     public function delete($id)
     {
+        if (! $this->warehouseRepository->find($id)) {
+            return 0;
+        }
+
+        $used = $this->warehouseRepository->usageCount($id);
+        if ($used > 0) {
+            throw new BusinessRuleException("Gudang tidak dapat dihapus karena masih memiliki stok atau riwayat mutasi stok ({$used} catatan).");
+        }
+
         return $this->warehouseRepository->delete($id);
     }
 

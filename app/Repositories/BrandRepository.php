@@ -48,4 +48,9 @@ class BrandRepository implements BrandRepositoryInterface
     {
         return $this->model->newQuery();
     }
+
+    public function usageCount($id): int
+    {
+        return \App\Models\Product::where('brand_id', $id)->count();
+    }
 }

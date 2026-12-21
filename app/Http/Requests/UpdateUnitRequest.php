@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateUnitRequest extends FormRequest
 {
@@ -23,8 +24,8 @@ class UpdateUnitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:50|unique:units,name,'.$this->route('unit'),
-            'symbol' => 'required|string|max:10|unique:units,symbol,'.$this->route('unit'),
+            'name' => ['required', 'string', 'max:50', Rule::unique('units', 'name')->ignore($this->route('id'))],
+            'symbol' => ['required', 'string', 'max:10', Rule::unique('units', 'symbol')->ignore($this->route('id'))],
         ];
     }
 }

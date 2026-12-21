@@ -48,4 +48,9 @@ class CategoryRepository implements CategoryRepositoryInterface
     {
         return $this->model->newQuery();
     }
+
+    public function usageCount($id): int
+    {
+        return \App\Models\Product::where('category_id', $id)->count();
+    }
 }
