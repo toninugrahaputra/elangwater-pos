@@ -23,6 +23,11 @@
         window.userRoles = @json($user->getRoleNames()->toArray());
     </script>
 
+    <script>
+        // Terapkan status sidebar sebelum halaman digambar agar tidak berkedip.
+        try { document.documentElement.dataset.sidebar = localStorage.getItem('elang.sidebar') === 'collapsed' ? 'collapsed' : 'expanded'; } catch (e) {}
+    </script>
+
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -70,18 +75,18 @@
         }
     </style>
 </head>
-<body class="h-screen bg-cream text-zinc-800 flex flex-col overflow-hidden">
+<body class="h-screen bg-cream text-zinc-800 flex overflow-hidden">
 
-    <!-- Top Navbar -->
-    <x-navbar />
+    <!-- Sidebar Navigation (brand ada di sini, setinggi layar penuh) -->
+    <x-sidebar />
 
-    <!-- Main Workspace Container -->
-    <div class="flex flex-1 min-h-0 overflow-hidden relative">
-        <!-- Sidebar Navigation -->
-        <x-sidebar />
+    <!-- Kolom kanan: header + area kerja. Lebarnya mengikuti sidebar (flex-1). -->
+    <div class="flex-1 min-w-0 min-h-0 flex flex-col">
+        <!-- Top Navbar -->
+        <x-navbar />
 
         <!-- Main Workspace Area -->
-        <main class="flex-1 min-w-0 bg-cream p-4 md:p-6 overflow-y-auto h-full" id="workspace-content">
+        <main class="flex-1 min-w-0 min-h-0 bg-cream p-4 md:p-6 overflow-y-auto" id="workspace-content">
             @yield('content')
         </main>
     </div>
