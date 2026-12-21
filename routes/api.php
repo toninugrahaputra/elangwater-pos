@@ -14,6 +14,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PurchaseReturnController;
 
@@ -142,6 +143,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('purchase-returns/{id}', [PurchaseReturnController::class, 'show'])->middleware('permission:purchase-returns.index');
     Route::post('purchase-returns', [PurchaseReturnController::class, 'store'])->middleware('permission:purchase-returns.create');
     Route::get('purchases/{id}/returnable', [PurchaseReturnController::class, 'returnable'])->middleware('permission:purchase-returns.create');
+
+    // Ekspor CSV (stream). Permission khusus reports.export, bukan sekadar login.
+    Route::get('exports/{dataset}', ExportController::class)
+        ->where('dataset', 'products|stocks|purchases|payables|purchase-returns')
+        ->middleware('permission:reports.export');
 
     // cash-transactions
     Route::get('cash-transactions', [CashTransactionController::class, 'index'])->middleware('permission:cash-transactions.index');
