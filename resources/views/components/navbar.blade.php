@@ -10,23 +10,20 @@
 @endphp
 <!-- Top Navbar -->
 <header class="bg-white border-b border-cream-dark h-16 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-30">
-    <!-- Left: Menu toggle (mobile) + Logo + Title/Tagline (desktop) -->
+    <!-- Left: tombol sidebar (desktop: ciutkan/lebarkan, mobile: buka drawer) -->
     <div class="flex items-center gap-3 min-w-0">
         <button
             type="button"
-            onclick="toggleMobileSidebar()"
-            class="md:hidden w-10 h-10 inline-flex items-center justify-center rounded-xl bg-cream hover:bg-cream-dark text-zinc-700 transition-colors shrink-0"
-            aria-label="Buka menu navigasi"
+            id="sidebar-toggle"
+            data-sidebar-toggle
+            aria-controls="main-sidebar"
+            aria-expanded="true"
+            aria-label="Ciutkan menu samping"
+            title="Ciutkan menu samping"
+            class="w-10 h-10 inline-flex items-center justify-center rounded-lg text-zinc-600 hover:bg-cream hover:text-zinc-900 transition-colors shrink-0"
         >
-            <i data-lucide="menu" class="w-5 h-5"></i>
+            <i data-lucide="panel-left" class="w-5 h-5"></i>
         </button>
-        <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-primary flex items-center justify-center font-bold text-zinc-900 shadow-sm shrink-0">
-            <i data-lucide="droplet" class="w-5 h-5 md:w-6 md:h-6 text-white"></i>
-        </div>
-        <div class="hidden md:block min-w-0">
-            <h1 class="font-bold text-lg leading-tight tracking-tight truncate">Elang Water POS &amp; ERP</h1>
-            <span class="text-xs text-zinc-500 font-medium block truncate">Sistem Informasi Penjualan &amp; Distribusi Air</span>
-        </div>
     </div>
 
     <!-- Right: Profile Popover -->
