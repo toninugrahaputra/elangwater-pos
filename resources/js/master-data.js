@@ -189,9 +189,9 @@ async function remove(id) {
 
   const confirmed = await Dialog.confirm({
     title: `Hapus ${cfg.title.toLowerCase()}?`,
-    text: label ? `"${label}" akan dihapus permanen.` : '',
-    confirmLabel: 'Hapus',
-    cancelLabel: 'Batal',
+    text: label ? `Anda akan menghapus "${label}" secara permanen.` : `Anda akan menghapus ${cfg.title.toLowerCase()} ini secara permanen.`,
+    cancelLabel: 'Tidak, simpan',
+    confirmLabel: 'Ya, Hapus!',
     tone: 'danger',
   });
   if (!confirmed) return;

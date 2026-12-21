@@ -471,8 +471,8 @@ window.receivePurchase = async function (id) {
   const confirmed = await Dialog.confirm({
     title: 'Terima barang?',
     text: 'Stok gudang tujuan akan bertambah dan pembelian tidak bisa dibatalkan setelahnya.',
-    confirmLabel: 'Ya, terima',
-    cancelLabel: 'Batal',
+    cancelLabel: 'Tidak, kembali',
+    confirmLabel: 'Ya, Terima!',
   });
   if (!confirmed) return;
   try {
@@ -819,9 +819,9 @@ async function deleteProduct(id) {
   const label = product?.name;
   const confirmed = await Dialog.confirm({
     title: 'Hapus produk?',
-    text: label ? `"${label}" akan dihapus permanen.` : 'Produk ini akan dihapus permanen.',
-    confirmLabel: 'Hapus',
-    cancelLabel: 'Batal',
+    text: label ? `Anda akan menghapus "${label}" secara permanen.` : 'Anda akan menghapus produk ini secara permanen.',
+    cancelLabel: 'Tidak, simpan',
+    confirmLabel: 'Ya, Hapus!',
     tone: 'danger',
   });
   if (!confirmed) {
@@ -852,22 +852,19 @@ async function openTransferModal() {
 
     // Populate form selects
     const productSelect = document.getElementById('tf-product');
-    const fromSelect = document.getElementById('tf-source');
-    const toSelect = document.getElementById('tf-dest');
+    const warehouseSelect = document.getElementById('tf-warehouse');
 
     if (productSelect) {
       productSelect.innerHTML = '<option value="">Pilih Produk</option>';
       products.forEach(p => {
-        productSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+        productSelect.innerHTML += `<option value="${p.id}">${escHtml(p.name)}</option>`;
       });
     }
 
-    if (fromSelect && toSelect) {
-      fromSelect.innerHTML = '<option value="">Pilih Gudang Asal</option>';
-      toSelect.innerHTML = '<option value="">Pilih Gudang Tujuan</option>';
+    if (warehouseSelect) {
+      warehouseSelect.innerHTML = '<option value="">Pilih Gudang</option>';
       warehouses.forEach(w => {
-        fromSelect.innerHTML += `<option value="${w.id}">${w.name}</option>`;
-        toSelect.innerHTML += `<option value="${w.id}">${w.name}</option>`;
+        warehouseSelect.innerHTML += `<option value="${w.id}">${escHtml(w.name)}</option>`;
       });
     }
 
@@ -894,14 +891,14 @@ async function saveTransfer(e) {
 
   try {
     const formData = new FormData(e.target);
+    const refInput = (formData.get('reference_number') || '').toString().trim();
     const data = {
-      product_id: parseInt(formData.get('product_id')),
-      from_warehouse_id: parseInt(formData.get('from_warehouse_id')),
-      to_warehouse_id: parseInt(formData.get('to_warehouse_id')),
-      quantity: parseFloat(formData.get('quantity')),
+      product_id: parseInt(formData.get('product_id'), 10),
+      warehouse_id: parseInt(formData.get('warehouse_id'), 10),
+      quantity: parseInt(formData.get('quantity'), 10),
       reference_type: 'transfer',
-      reference_number: `TF-${Date.now()}`,
-      notes: formData.get('notes') || ''
+      reference_number: refInput || `TF-${Date.now()}`,
+      notes: (formData.get('notes') || '').toString().trim() || null
     };
 
     await apiFetch('/stock-mutations', {
@@ -909,19 +906,15 @@ async function saveTransfer(e) {
       body: JSON.stringify(data)
     });
 
-    // Close modal
     closeTransferModal();
-
-    // Reset form
     e.target.reset();
-
-    // Refresh data
     await loadDashboardData();
 
-    toast.success('Permintaan transfer berhasil dibuat.');
+    toast.success('Permintaan mutasi / transfer berhasil dibuat.');
   } catch (error) {
     console.error('Error saving transfer:', error);
-    toast.error('Gagal membuat permintaan transfer.');
+    const firstErr = error?.errors ? Object.values(error.errors)[0]?.[0] : null;
+    toast.error(firstErr || error?.message || 'Gagal membuat permintaan transfer.');
   }
 }
 
@@ -929,8 +922,8 @@ async function approveTransfer(id) {
   const confirmed = await Dialog.confirm({
     title: 'Setujui transfer?',
     text: 'Apakah Anda yakin ingin menyetujui transfer gudang ini?',
-    confirmLabel: 'Setujui',
-    cancelLabel: 'Batal',
+    cancelLabel: 'Tidak, batalkan',
+    confirmLabel: 'Ya, Setujui!',
   });
   if (!confirmed) {
     return;

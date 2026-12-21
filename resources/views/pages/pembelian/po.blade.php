@@ -72,18 +72,28 @@
             title: 'Buat Pre-Order Pembelian',
             submitLabel: 'Simpan PO',
             fields: [
+                { name: 'invoice_number', label: 'No. Faktur (opsional)', type: 'text', maxlength: 50, placeholder: 'Kosongkan untuk dibuat otomatis' },
                 { name: 'supplier_id', label: 'Supplier', type: 'select', required: true, options: suppliers.map(s => ({ value: s.id, label: s.name })) },
                 { name: 'warehouse_id', label: 'Gudang Tujuan', type: 'select', required: true, options: warehouses.map(w => ({ value: w.id, label: w.name })) },
                 { name: 'purchase_date', label: 'Tanggal PO', type: 'date', required: true, default: today },
+                { name: 'due_date', label: 'Tanggal Jatuh Tempo (opsional)', type: 'date' },
+                { name: 'status', label: 'Status', type: 'select', default: 'pending', options: [{ value: 'pending', label: 'Menunggu (Pending)' }, { value: 'completed', label: 'Diterima (Completed)' }] },
                 { name: 'product_id', label: 'Produk', type: 'select', required: true, options: products.map(p => ({ value: p.id, label: `${p.name} (${p.sku})` })) },
                 { name: 'qty', label: 'Qty', type: 'number', min: 1, step: 1, required: true, placeholder: '1' },
                 { name: 'cost_price', label: 'Harga Beli Satuan (Rp)', type: 'number', min: 0, step: '0.01', required: true, placeholder: '0' },
+                { name: 'discount', label: 'Diskon (Rp, opsional)', type: 'number', min: 0, step: '0.01', placeholder: '0' },
+                { name: 'tax', label: 'Pajak (Rp, opsional)', type: 'number', min: 0, step: '0.01', placeholder: '0' },
             ],
             onSubmit: async (values) => {
                 const payload = {
+                    invoice_number: values.invoice_number || null,
                     supplier_id: parseInt(values.supplier_id, 10),
                     warehouse_id: parseInt(values.warehouse_id, 10),
                     purchase_date: values.purchase_date,
+                    due_date: values.due_date || null,
+                    status: values.status || 'pending',
+                    discount: values.discount !== null ? parseFloat(values.discount) : 0,
+                    tax: values.tax !== null ? parseFloat(values.tax) : 0,
                     items: [{
                         product_id: parseInt(values.product_id, 10),
                         qty: parseInt(values.qty, 10),

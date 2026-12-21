@@ -358,6 +358,7 @@
     .btn-danger {
         background-color: #dc2626;
         color: #fff;
+        box-shadow: 0 6px 14px -4px rgb(220 38 38 / 0.35);
     }
 
     .btn-danger:hover:enabled {
@@ -366,6 +367,21 @@
 
     .btn-danger:focus-visible {
         box-shadow: 0 0 0 4px rgb(220 38 38 / 0.3);
+    }
+
+    .dlg-confirm-footer {
+        border-top-color: transparent;
+        padding-top: 0.25rem;
+    }
+
+    .dlg-confirm-footer .btn-secondary {
+        background-color: #f4f4f5;
+        color: #18181b;
+        border-color: transparent;
+    }
+
+    .dlg-confirm-footer .btn-secondary:hover:enabled {
+        background-color: #e4e4e7;
     }
 
     /* ── Toast Notifications ────────────────────────────────── */

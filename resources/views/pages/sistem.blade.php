@@ -138,8 +138,8 @@
         const confirmed = await Dialog.confirm({
             title: activate ? 'Aktifkan user?' : 'Nonaktifkan user?',
             text: activate ? 'User akan kembali dapat masuk ke aplikasi.' : 'User tidak dapat login dan semua token API-nya akan dicabut.',
-            confirmLabel: activate ? 'Aktifkan' : 'Nonaktifkan',
-            cancelLabel: 'Batal',
+            cancelLabel: activate ? 'Tidak, batalkan' : 'Tidak, tetap aktif',
+            confirmLabel: activate ? 'Ya, Aktifkan!' : 'Ya, Nonaktifkan!',
             tone: activate ? 'default' : 'danger',
         });
         if (!confirmed) return;
