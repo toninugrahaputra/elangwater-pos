@@ -14,9 +14,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Produksi: hanya permission dan superadmin awal (dari env). Tanpa akun demo
+        // dan tanpa data contoh. InitialAdminSeeder berhenti bila INITIAL_ADMIN_* kosong.
+        if (app()->environment('production')) {
+            $this->call([
+                PermissionSeeder::class,
+                InitialAdminSeeder::class,
+            ]);
+
+            return;
+        }
+
         $this->call([
             PermissionSeeder::class,
-            UserSeeder::class,
+            DemoUserSeeder::class,
             BrandSeeder::class,
             CategorySeeder::class,
             WarehouseSeeder::class,

@@ -13,6 +13,23 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Superadmin awal
+    |--------------------------------------------------------------------------
+    |
+    | Dipakai oleh Database\Seeders\InitialAdminSeeder saat deploy pertama.
+    | Dibaca lewat config agar tetap berfungsi setelah `php artisan config:cache`.
+    | Hapus INITIAL_ADMIN_PASSWORD dari .env setelah akun dibuat.
+    |
+    */
+
+    'initial_admin' => [
+        'name' => env('INITIAL_ADMIN_NAME'),
+        'email' => env('INITIAL_ADMIN_EMAIL'),
+        'password' => env('INITIAL_ADMIN_PASSWORD'),
+    ],
+
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
