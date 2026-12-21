@@ -62,53 +62,40 @@
         });
     }
 
-    function openOpnameModal() {
-        Swal.fire({
+    async function openOpnameModal() {
+        const val = await Dialog.form({
             title: 'Buat Opname Gudang',
-            html: `
-                <select id="opname-wh" class="swal2-input">
-                    <option>Gudang Utama</option>
-                    <option>Depo Elang Utara</option>
-                </select>
-                <select id="opname-prod" class="swal2-input">
-                    ${products.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
-                </select>
-                <input id="opname-phys" class="swal2-input" type="number" placeholder="Jumlah Fisik Aktual">
-                <input id="opname-desc" class="swal2-input" type="text" placeholder="Keterangan / Alasan Selisih">
-            `,
-            preConfirm: () => {
-                return {
-                    wh: document.getElementById('opname-wh').value,
-                    prodId: document.getElementById('opname-prod').value,
-                    phys: parseInt(document.getElementById('opname-phys').value),
-                    desc: document.getElementById('opname-desc').value
-                }
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                let val = result.value;
-                let p = products.find(prod => prod.id == val.prodId);
-                let bookVal = p.stock[val.wh] || 0;
-                let diff = val.phys - bookVal;
-
-                opnames.unshift({
-                    code: 'OP-00' + (6 + opnames.length),
-                    warehouse: val.wh,
-                    item: p.name,
-                    bookStock: bookVal,
-                    physicalStock: val.phys,
-                    diff: diff,
-                    remark: val.desc || 'Stock Opname Bulanan',
-                    status: 'Approved'
-                });
-
-                // Update stock
-                p.stock[val.wh] = val.phys;
-
-                renderOpnameTable();
-                Swal.fire('Opname Berhasil', 'Stok buku telah disesuaikan dengan stok fisik!', 'success');
-            }
+            submitLabel: 'Simpan Opname',
+            fields: [
+                { name: 'wh', label: 'Gudang', type: 'select', required: true, options: ['Gudang Utama', 'Depo Elang Utara'] },
+                { name: 'prodId', label: 'Produk', type: 'select', required: true, options: products.map(p => ({ value: p.id, label: p.name })) },
+                { name: 'phys', label: 'Jumlah Fisik Aktual', type: 'number', min: 0, step: 1, required: true, placeholder: '0' },
+                { name: 'desc', label: 'Keterangan / Alasan Selisih', type: 'textarea', placeholder: 'Keterangan / Alasan Selisih' },
+            ],
         });
+        if (!val) return;
+        let phys = parseInt(val.phys, 10);
+        let p = products.find(prod => prod.id == val.prodId);
+        if (!p) return;
+        let bookVal = p.stock[val.wh] || 0;
+        let diff = phys - bookVal;
+
+        opnames.unshift({
+            code: 'OP-00' + (6 + opnames.length),
+            warehouse: val.wh,
+            item: p.name,
+            bookStock: bookVal,
+            physicalStock: phys,
+            diff: diff,
+            remark: val.desc || 'Stock Opname Bulanan',
+            status: 'Approved'
+        });
+
+        // Update stock
+        p.stock[val.wh] = phys;
+
+        renderOpnameTable();
+        toast.success('Stok buku telah disesuaikan dengan stok fisik.', 'Opname Berhasil');
     }
 
     function pageInit() {

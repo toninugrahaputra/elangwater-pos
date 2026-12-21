@@ -1,13 +1,10 @@
 // CRUD untuk halaman master: kategori, brand, satuan, dan gudang.
 // Satu modul dipakai bersama; tiap halaman menandai elemen akarnya dengan data-master="...".
 import { apiRequest } from './api.js';
+import { Dialog, toast, esc } from './dialog.js';
 import { showLoading, showEmpty, showError } from './ui-states.js';
 
 const PER_PAGE = 10;
-
-const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-));
 
 const can = (permission) => Array.isArray(window.userPermissions) && window.userPermissions.includes(permission);
 
@@ -84,7 +81,7 @@ const ENTITIES = {
   },
 };
 
-const state = { cfg: null, rows: [], meta: null, page: 1, search: '', editingId: null };
+const state = { cfg: null, rows: [], meta: null, page: 1, search: '' };
 
 const el = (id) => document.getElementById(id);
 
@@ -148,90 +145,40 @@ function renderPagination(hide = false) {
     </div>`;
 }
 
-const INPUT_CLASS = 'bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white';
-
-function buildForm(values = {}) {
-  el('master-form-fields').innerHTML = state.cfg.fields.map((f) => {
-    const value = esc(values[f.name] ?? '');
-    const input = f.type === 'textarea'
-      ? `<textarea name="${f.name}" rows="3" class="${INPUT_CLASS}">${value}</textarea>`
-      : `<input type="text" name="${f.name}" value="${value}" ${f.max ? `maxlength="${f.max}"` : ''} ${f.required ? 'required' : ''} class="${INPUT_CLASS}">`;
-    return `
-      <div>
-        <label class="text-xs font-bold text-zinc-500 block mb-1">${esc(f.label)}${f.required ? ' <span class="text-red-500">*</span>' : ''}</label>
-        ${input}
-        <p data-error-for="${f.name}" class="text-[11px] text-red-600 mt-1 hidden"></p>
-      </div>`;
-  }).join('');
-}
-
-function clearErrors() {
-  const summary = el('master-form-error');
-  summary.classList.add('hidden');
-  summary.textContent = '';
-  document.querySelectorAll('#master-form [data-error-for]').forEach((p) => {
-    p.classList.add('hidden');
-    p.textContent = '';
-  });
-}
-
-function showErrors(error) {
-  const summary = el('master-form-error');
-  summary.textContent = error.message;
-  summary.classList.remove('hidden');
-  Object.entries(error.errors || {}).forEach(([field, messages]) => {
-    const p = document.querySelector(`#master-form [data-error-for="${field}"]`);
-    if (p) {
-      p.textContent = messages[0];
-      p.classList.remove('hidden');
-    }
-  });
-}
-
-function openModal(title, values) {
-  clearErrors();
-  buildForm(values);
-  el('master-modal-title').textContent = title;
-  el('master-modal').classList.remove('hidden');
-  el('master-form').querySelector('input, textarea')?.focus();
-}
-
-function closeModal() {
-  el('master-modal')?.classList.add('hidden');
-  state.editingId = null;
-}
-
-async function submitForm(event) {
-  event.preventDefault();
-  clearErrors();
-
+async function openForm(title, values = {}, editingId = null) {
   const { cfg } = state;
-  const form = new FormData(event.target);
-  const body = {};
-  cfg.fields.forEach((f) => {
-    const value = (form.get(f.name) ?? '').toString().trim();
-    body[f.name] = value === '' && !f.required ? null : value;
+  const fields = cfg.fields.map((f) => ({
+    name: f.name,
+    label: f.label,
+    type: f.type,
+    required: f.required,
+    maxlength: f.max,
+  }));
+
+  const saved = await Dialog.form({
+    title,
+    size: 'form',
+    fields,
+    values,
+    submitLabel: 'Simpan',
+    onSubmit: async (body) => {
+      try {
+        await apiRequest(editingId !== null ? `${cfg.path}/${editingId}` : cfg.path, {
+          method: editingId !== null ? 'PUT' : 'POST',
+          body: JSON.stringify(body),
+        });
+      } catch (error) {
+        if (error.status === 422) {
+          throw error;
+        }
+        throw new Error(error.status === 403 ? 'Anda tidak memiliki izin untuk aksi ini.' : error.message);
+      }
+    },
   });
 
-  const submit = el('master-submit');
-  submit.disabled = true;
-  try {
-    const editing = state.editingId !== null;
-    await apiRequest(editing ? `${cfg.path}/${state.editingId}` : cfg.path, {
-      method: editing ? 'PUT' : 'POST',
-      body: JSON.stringify(body),
-    });
-    closeModal();
+  if (saved) {
     await load();
-    window.Swal?.fire({ icon: 'success', title: 'Berhasil', text: `${cfg.title} berhasil disimpan.`, timer: 1600, showConfirmButton: false });
-  } catch (error) {
-    if (error.status === 422) {
-      showErrors(error);
-    } else {
-      showErrors(new Error(error.status === 403 ? 'Anda tidak memiliki izin untuk aksi ini.' : error.message));
-    }
-  } finally {
-    submit.disabled = false;
+    toast.success(`${cfg.title} berhasil disimpan.`);
   }
 }
 
@@ -240,24 +187,22 @@ async function remove(id) {
   const row = state.rows.find((r) => r.id === id);
   const label = row ? (row.name || row.code) : '';
 
-  const answer = await window.Swal.fire({
-    icon: 'warning',
+  const confirmed = await Dialog.confirm({
     title: `Hapus ${cfg.title.toLowerCase()}?`,
-    text: label ? `"${label}" akan dihapus permanen.` : undefined,
-    showCancelButton: true,
-    confirmButtonText: 'Hapus',
-    cancelButtonText: 'Batal',
-    confirmButtonColor: '#dc2626',
+    text: label ? `"${label}" akan dihapus permanen.` : '',
+    confirmLabel: 'Hapus',
+    cancelLabel: 'Batal',
+    tone: 'danger',
   });
-  if (!answer.isConfirmed) return;
+  if (!confirmed) return;
 
   try {
     await apiRequest(`${cfg.path}/${id}`, { method: 'DELETE' });
     await load();
-    window.Swal.fire({ icon: 'success', title: 'Berhasil', text: `${cfg.title} berhasil dihapus.`, timer: 1600, showConfirmButton: false });
+    toast.success(`${cfg.title} berhasil dihapus.`);
   } catch (error) {
     // 422: pesan dari API menjelaskan data masih dipakai.
-    window.Swal.fire({ icon: 'error', title: `${cfg.title} tidak dapat dihapus`, text: error.message });
+    toast.error(error.message, `${cfg.title} tidak dapat dihapus`);
   }
 }
 
@@ -278,20 +223,14 @@ function init() {
     }, 300);
   });
 
-  el('master-form')?.addEventListener('submit', submitForm);
-
-  window.masterOpenCreate = () => {
-    state.editingId = null;
-    openModal(`Tambah ${cfg.title}`);
-  };
+  window.masterOpenCreate = () => openForm(`Tambah ${cfg.title}`, {}, null);
   window.masterEdit = (id) => {
     const row = state.rows.find((r) => r.id === id);
     if (!row) return;
-    state.editingId = id;
-    openModal(`Ubah ${cfg.title}`, row);
+    openForm(`Ubah ${cfg.title}`, row, id);
   };
   window.masterDelete = remove;
-  window.masterCloseModal = closeModal;
+  window.masterCloseModal = () => Dialog.close();
   window.masterGoto = (page) => {
     state.page = Math.max(1, page);
     load();

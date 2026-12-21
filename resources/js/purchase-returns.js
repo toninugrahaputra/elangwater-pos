@@ -213,7 +213,7 @@ async function submit(event) {
     closeModal();
     state.page = 1;
     await load();
-    window.Swal?.fire({ icon: 'success', title: 'Retur dicatat', text: `${json.data.return_number}: nilai ${rupiah(json.data.total_amount)} mengurangi hutang supplier.` });
+    window.toast?.success(`${json.data.return_number}: nilai ${rupiah(json.data.total_amount)} mengurangi hutang supplier.`, 'Retur dicatat');
   } catch (error) {
     // Galat per baris dikirim server sebagai items.N.*; N menunjuk posisi di payload, bukan di form.
     const mapped = {};

@@ -36,7 +36,7 @@ const SOURCES = {
 };
 
 const state = { group: null, options: {} };
-const INPUT = 'bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm';
+const INPUT = 'field-input';
 
 async function loadOptions(field) {
   if (state.options[field]) return state.options[field];
@@ -57,18 +57,18 @@ async function renderFilters() {
   for (const field of dataset.filters) {
     if (field === 'date') {
       parts.push(`
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="text-xs font-bold text-zinc-500 block mb-1">Dari tanggal</label><input type="date" name="date_from" class="${INPUT}"></div>
-          <div><label class="text-xs font-bold text-zinc-500 block mb-1">Sampai tanggal</label><input type="date" name="date_to" class="${INPUT}"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+          <div class="field"><label class="field-label">Dari tanggal</label><input type="date" name="date_from" class="${INPUT}"></div>
+          <div class="field"><label class="field-label">Sampai tanggal</label><input type="date" name="date_to" class="${INPUT}"></div>
         </div>`);
     } else if (field === 'status') {
       parts.push(`
-        <div><label class="text-xs font-bold text-zinc-500 block mb-1">Status</label>
+        <div class="field"><label class="field-label">Status</label>
           <select name="status" class="${INPUT}">${dataset.statuses.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>`);
     } else {
       const options = await loadOptions(field);
       parts.push(`
-        <div><label class="text-xs font-bold text-zinc-500 block mb-1">${SOURCES[field].label}</label>
+        <div class="field"><label class="field-label">${SOURCES[field].label}</label>
           <select name="${field}" class="${INPUT}"><option value="">${SOURCES[field].all}</option>
             ${options.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select></div>`);
     }
@@ -141,7 +141,7 @@ async function submit(event) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     closeModal();
-    window.Swal?.fire({ icon: 'success', title: 'Berkas diunduh', text: filename, timer: 2000, showConfirmButton: false });
+    window.toast?.success(filename, 'Berkas diunduh');
   } catch (error) {
     showError(`Ekspor gagal: ${error.message}`);
   } finally {

@@ -36,8 +36,8 @@
                     </thead>
                     <tbody>
                         <tr class="border-b border-cream/50"><td class="py-2 font-semibold">admin.elang</td><td class="py-2">Super Admin</td><td class="py-2">Semua Fitur</td><td class="py-2 text-right text-zinc-400">Default</td></tr>
-                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">lia.kasir</td><td class="py-2">Kasir</td><td class="py-2">POS, Kas Kecil</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="Swal.fire('Info', 'User default tidak bisa dihapus', 'info')">Hapus</td></tr>
-                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">budi.driver</td><td class="py-2">Distributor / Driver</td><td class="py-2">DO, Upload Bukti</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="Swal.fire('Info', 'User default tidak bisa dihapus', 'info')">Hapus</td></tr>
+                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">lia.kasir</td><td class="py-2">Kasir</td><td class="py-2">POS, Kas Kecil</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="toast.info('User default tidak bisa dihapus.')">Hapus</td></tr>
+                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">budi.driver</td><td class="py-2">Distributor / Driver</td><td class="py-2">DO, Upload Bukti</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="toast.info('User default tidak bisa dihapus.')">Hapus</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -97,7 +97,7 @@
                     </div>
                     <div>
                         <label class="font-bold text-zinc-500 block mb-1">Upload File Logo Struk</label>
-                        <button onclick="Swal.fire('Upload File', 'Pilih file logo untuk struk belanja Anda', 'info')" class="bg-cream border border-cream-dark text-zinc-700 font-bold px-4 py-2 rounded-xl w-full flex items-center justify-center gap-1">
+                        <button type="button" onclick="toast.info('Pilih file logo untuk struk belanja Anda.', 'Upload File')" class="bg-cream border border-cream-dark text-zinc-700 font-bold px-4 py-2 rounded-xl w-full flex items-center justify-center gap-1">
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pilih Gambar Logo
                         </button>
                     </div>
@@ -231,31 +231,31 @@
         }
     }
 
-    function addNewUser() {
-        Swal.fire({
+    async function addNewUser() {
+        const values = await Dialog.form({
             title: 'Tambah User Baru',
-            html: `
-                <input id="u-username" class="swal2-input" placeholder="Username">
-                <select id="u-role" class="swal2-input">
-                    <option value="superadmin">Super Admin</option>
-                    <option value="admin_toko">Admin Toko</option>
-                    <option value="kasir">Kasir</option>
-                    <option value="gudang">Staf Gudang</option>
-                    <option value="distributor">Driver / Distribusi</option>
-                </select>
-                <input id="u-password" type="password" class="swal2-input" placeholder="Password">
-            `,
-            preConfirm: () => {
-                return {
-                    username: document.getElementById('u-username').value,
-                    role: document.getElementById('u-role').value
-                }
-            }
-        }).then(res => {
-            if (res.isConfirmed) {
-                Swal.fire('Berhasil', `User baru ${res.value.username} dengan role ${res.value.role} berhasil didaftarkan!`, 'success');
-            }
+            submitLabel: 'Daftarkan User',
+            fields: [
+                { name: 'username', label: 'Username', type: 'text', required: true, placeholder: 'Username' },
+                {
+                    name: 'role',
+                    label: 'Role',
+                    type: 'select',
+                    required: true,
+                    options: [
+                        { value: 'superadmin', label: 'Super Admin' },
+                        { value: 'admin_toko', label: 'Admin Toko' },
+                        { value: 'kasir', label: 'Kasir' },
+                        { value: 'gudang', label: 'Staf Gudang' },
+                        { value: 'distributor', label: 'Driver / Distribusi' },
+                    ],
+                },
+                { name: 'password', label: 'Password', type: 'password', required: true, placeholder: 'Password' },
+            ],
         });
+        if (values) {
+            toast.success(`User baru ${values.username} dengan role ${values.role} berhasil didaftarkan.`);
+        }
     }
 
     function updateLiveReceiptPreview() {
@@ -276,7 +276,7 @@
 
     function saveReceiptSettingsSim() {
         updateLiveReceiptPreview();
-        Swal.fire('Berhasil', 'Pengaturan struk dan notifikasi berhasil disimpan.', 'success');
+        toast.success('Pengaturan struk dan notifikasi berhasil disimpan.');
     }
 
     function pageInit() {

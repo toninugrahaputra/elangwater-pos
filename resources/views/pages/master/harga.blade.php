@@ -56,7 +56,7 @@
         </div>
 
         <div class="flex justify-end pt-4 border-t border-cream-dark">
-            <button onclick="Swal.fire('Berhasil', 'Konfigurasi Level Skema Harga Berhasil Diperbarui!', 'success')" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-6 py-2.5 rounded-xl text-xs transition-colors" data-permission="products.edit">
+            <button type="button" onclick="toast.success('Konfigurasi level skema harga berhasil diperbarui.')" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-6 py-2.5 rounded-xl text-xs transition-colors" data-permission="products.edit">
                 Simpan Perubahan Skema
             </button>
         </div>

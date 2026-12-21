@@ -17,9 +17,6 @@
     <!-- ChartJS for Laporan & Dashboard -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- SweetAlert2 for Interactive UI Popups -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <!-- User Permissions and Roles for Frontend Access Control -->
     <script>
         window.userPermissions = @json($user->getAllPermissions()->pluck('name')->toArray());
@@ -243,13 +240,7 @@
             document.getElementById('user-display-name').innerText = roleInfo[role].name;
             document.getElementById('user-display-role').innerText = roleInfo[role].desc;
 
-            Swal.fire({
-                title: 'Perubahan Role',
-                text: `Sekarang masuk sebagai role ${roleInfo[role].desc}. Izin akses telah disesuaikan secara visual!`,
-                icon: 'success',
-                timer: 1500,
-                showConfirmButton: false
-            });
+            toast.success(`Sekarang masuk sebagai role ${roleInfo[role].desc}. Izin akses telah disesuaikan secara visual!`, 'Perubahan Role');
         }
 
         // Dummy/compatibility switchTab to prevent errors if reference exists

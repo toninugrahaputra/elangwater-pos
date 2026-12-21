@@ -51,44 +51,36 @@
                     <td class="py-3 px-4 font-semibold">Rp ${s.spend.toLocaleString('id-ID')}</td>
                     <td class="py-3 px-4 font-bold text-red-500">Rp ${s.debt.toLocaleString('id-ID')}</td>
                     <td class="py-3 px-4 text-right">
-                        <button onclick="Swal.fire('Riwayat Transaksi', 'Menampilkan invoice pembelian dari supplier.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
+                        <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-zinc-600&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
                     </td>
                 </tr>
             `;
         });
     }
 
-    function openAddSupplierModal() {
-        Swal.fire({
+    async function openAddSupplierModal() {
+        const values = await Dialog.form({
             title: 'Tambah Supplier Baru',
-            html: `
-                <input id="s-name" class="swal2-input" placeholder="Nama Perusahaan Supplier">
-                <input id="s-contact" class="swal2-input" placeholder="Nama Contact Person">
-                <input id="s-phone" class="swal2-input" placeholder="No. Telp / HP">
-                <input id="s-address" class="swal2-input" placeholder="Alamat Pabrik / Gudang">
-            `,
-            preConfirm: () => {
-                return {
-                    name: document.getElementById('s-name').value,
-                    contact: document.getElementById('s-contact').value,
-                    phone: document.getElementById('s-phone').value,
-                    address: document.getElementById('s-address').value
-                }
-            }
-        }).then(res => {
-            if (res.isConfirmed) {
-                suppliers.unshift({
-                    name: res.value.name,
-                    contact: res.value.contact,
-                    phone: res.value.phone,
-                    address: res.value.address,
-                    spend: 0,
-                    debt: 0
-                });
-                renderSuppliers();
-                Swal.fire('Berhasil', 'Supplier baru berhasil dicatat!', 'success');
-            }
+            submitLabel: 'Simpan Supplier',
+            fields: [
+                { name: 'name', label: 'Nama Perusahaan Supplier', type: 'text', required: true, placeholder: 'Nama Perusahaan Supplier' },
+                { name: 'contact', label: 'Nama Contact Person', type: 'text', placeholder: 'Nama Contact Person' },
+                { name: 'phone', label: 'No. Telp / HP', type: 'tel', placeholder: '08xxxxxxxxxx' },
+                { name: 'address', label: 'Alamat Pabrik / Gudang', type: 'textarea', placeholder: 'Alamat Pabrik / Gudang' },
+            ],
         });
+        if (values) {
+            suppliers.unshift({
+                name: values.name,
+                contact: values.contact || '-',
+                phone: values.phone || '-',
+                address: values.address || '-',
+                spend: 0,
+                debt: 0
+            });
+            renderSuppliers();
+            toast.success('Supplier baru berhasil dicatat.');
+        }
     }
 
     function pageInit() {

@@ -51,50 +51,36 @@
                     <td class="py-3 px-4 font-semibold">Rp ${c.spend.toLocaleString('id-ID')}</td>
                     <td class="py-3 px-4 font-bold ${c.debt > 0 ? 'text-red-500' : 'text-green-600'}">Rp ${c.debt.toLocaleString('id-ID')}</td>
                     <td class="py-3 px-4 text-right">
-                        <button onclick="Swal.fire('Riwayat Belanja', 'Riwayat pembelian customer ini akan ditarik dari database di backend.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
+                        <button type="button" onclick="Dialog.show({ title: 'Riwayat Belanja', html: '<p class=&quot;text-sm text-zinc-600&quot;>Riwayat pembelian customer ini akan ditarik dari database di backend.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
                     </td>
                 </tr>
             `;
         });
     }
 
-    function openAddCustomerModal() {
-        Swal.fire({
+    async function openAddCustomerModal() {
+        const values = await Dialog.form({
             title: 'Tambah Pelanggan Baru',
-            html: `
-                <input id="c-name" class="swal2-input" placeholder="Nama Pelanggan / Toko">
-                <select id="c-type" class="swal2-input">
-                    <option>Retail</option>
-                    <option>Agen</option>
-                    <option>Distributor</option>
-                    <option>Toko</option>
-                    <option>Kantor</option>
-                </select>
-                <input id="c-phone" class="swal2-input" placeholder="No. Telp">
-                <input id="c-address" class="swal2-input" placeholder="Alamat / Wilayah">
-            `,
-            preConfirm: () => {
-                return {
-                    name: document.getElementById('c-name').value,
-                    type: document.getElementById('c-type').value,
-                    phone: document.getElementById('c-phone').value,
-                    address: document.getElementById('c-address').value
-                }
-            }
-        }).then(res => {
-            if (res.isConfirmed) {
-                customers.unshift({
-                    name: res.value.name,
-                    type: res.value.type,
-                    phone: res.value.phone,
-                    address: res.value.address,
-                    spend: 0,
-                    debt: 0
-                });
-                renderCustomers();
-                Swal.fire('Berhasil', 'Pelanggan baru terdaftar!', 'success');
-            }
+            submitLabel: 'Simpan Pelanggan',
+            fields: [
+                { name: 'name', label: 'Nama Pelanggan / Toko', type: 'text', required: true, placeholder: 'Nama Pelanggan / Toko' },
+                { name: 'type', label: 'Tipe Pelanggan', type: 'select', required: true, options: ['Retail', 'Agen', 'Distributor', 'Toko', 'Kantor'] },
+                { name: 'phone', label: 'No. Telepon', type: 'tel', placeholder: '08xxxxxxxxxx' },
+                { name: 'address', label: 'Alamat / Wilayah', type: 'textarea', placeholder: 'Alamat / Wilayah' },
+            ],
         });
+        if (values) {
+            customers.unshift({
+                name: values.name,
+                type: values.type,
+                phone: values.phone || '-',
+                address: values.address || '-',
+                spend: 0,
+                debt: 0
+            });
+            renderCustomers();
+            toast.success('Pelanggan baru terdaftar.');
+        }
     }
 
     function pageInit() {
