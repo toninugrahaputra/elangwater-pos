@@ -3,13 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class LoginController extends Controller
 {
+    public function __construct(protected ActivityLogService $activityLog)
+    {
+    }
+
     public function showLoginForm()
     {
         return view('auth.login');
@@ -66,6 +72,8 @@ class LoginController extends Controller
 
         $this->clearLoginAttempts($request);
 
+        $this->activityLog->record('login', $request->user()?->id, $request->ip());
+
         return redirect()->intended($this->redirectPath());
     }
 
@@ -86,6 +94,18 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        $user = $request->user();
+
+        if ($user) {
+            $this->activityLog->record('logout', $user->id, $request->ip());
+
+            // Bila request ini memakai token Sanctum, cabut token itu juga.
+            $token = $user->currentAccessToken();
+            if ($token instanceof PersonalAccessToken) {
+                $token->delete();
+            }
+        }
+
         $this->guard()->logout();
 
         $request->session()->invalidate();

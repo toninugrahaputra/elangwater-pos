@@ -13,8 +13,11 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\AuthController;
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('logout', [AuthController::class, 'logout']);
+
     // Read-only routes accessible to all roles (superadmin, admin-toko, kasir)
     Route::middleware('role:superadmin|admin-toko|kasir')->group(function () {
         // Product read

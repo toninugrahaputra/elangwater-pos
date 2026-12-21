@@ -18,11 +18,13 @@ use App\Http\Controllers\Auth\LoginController;
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
-    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
 // Protected Routes (Authenticated only)
 Route::middleware(['auth'])->group(function () {
+    // Logout harus di grup auth: middleware guest mengalihkan user yang sedang login.
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
     $getViewWithUser = function ($viewName) {
         $user = auth()->user();
         if ($user) {
