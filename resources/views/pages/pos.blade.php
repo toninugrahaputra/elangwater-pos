@@ -137,28 +137,41 @@
 
     function simulateBarcodeScan() {
         Swal.fire({
-            title: 'Simulasi Scan Barcode',
-            text: 'Memindai barcode "8991234560012" (Galon Elangwater 19L)',
-            icon: 'info',
-            timer: 1000,
-            showConfirmButton: false
-        });
-        setTimeout(() => {
-            // Check if products array exists in window scope or internal
-            const product = products.find(p => p.barcode === '8991234560012');
-            if (product) {
-                addToPOSCart(product.id);
+            title: 'Scan Barcode',
+            input: 'text',
+            inputPlaceholder: 'Masukkan kode barcode produk',
+            showCancelButton: true,
+            confirmButtonText: 'Cari',
+            cancelButtonText: 'Batal',
+        }).then(async (res) => {
+            if (!res.isConfirmed || !res.value) return;
+            try {
+                const response = await fetch(`/api/products/barcode/${encodeURIComponent(res.value.trim())}`, {
+                    credentials: 'include',
+                    headers: { Accept: 'application/json' },
+                });
+                if (!response.ok) {
+                    Swal.fire('Tidak Ditemukan', 'Produk dengan barcode tersebut tidak ditemukan.', 'warning');
+                    return;
+                }
+                const json = await response.json();
+                const product = json.data || json;
+                if (product && product.id) {
+                    addToPOSCart(product.id);
+                }
+            } catch (err) {
+                Swal.fire('Error', err.message, 'error');
             }
-        }, 1000);
+        });
     }
 
     function holdActiveBill() {
-        if (posCart.length === 0) {
+        if (typeof posCart === 'undefined' || posCart.length === 0) {
             Swal.fire('Keranjang Kosong', 'Tambahkan item ke keranjang sebelum menangguhkan transaksi.', 'warning');
             return;
         }
-        let custIdx = document.getElementById('pos-customer-select').value;
-        let custName = customers[custIdx]?.name || 'Pelanggan';
+        const custSel = document.getElementById('pos-customer-select');
+        const custName = custSel?.options[custSel.selectedIndex]?.text || 'Pelanggan';
         holdBills.push({
             id: Date.now(),
             customer: custName,

@@ -105,6 +105,10 @@ function renderAllComponents() {
   populateSelects();
 }
 
+const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
 // Product Management Functions
 async function renderProducts() {
   try {
@@ -125,7 +129,7 @@ async function renderProducts() {
       table.innerHTML += `
         <tr>
           <td class="py-4 px-6 font-bold flex items-center gap-3">
-            <img src="${p.image || 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=300&q=80'}" class="w-10 h-10 object-cover rounded-lg border border-cream-dark">
+            <img src="${p.image || ''}" onerror="this.style.display='none'" class="w-10 h-10 object-cover rounded-lg border border-cream-dark bg-cream">
             <div>
               <p class="text-sm font-bold text-zinc-900">${p.name}</p>
               <p class="text-[10px] text-zinc-400">Brand: ${p.brand?.name || '-'}</p>
@@ -189,14 +193,14 @@ async function renderStockTable() {
 
       table.innerHTML += `
         <tr class="hover:bg-cream/10">
-          <td class="py-3 px-4 font-bold text-zinc-900">${product.name}<p class="text-[10px] text-zinc-400">${product.sku}</p></td>
-          <td class="py-3 px-4 text-zinc-600">${warehouse.name}</td>
-          <td class="py-3 px-4 font-black">${ps.quantity} ${unitName}</td>
-          <td class="py-3 px-4 text-zinc-500">${safetyLimit} ${unitName}</td>
-          <td class="py-3 px-4 text-zinc-500">${reorderPoint} ${unitName}</td>
+          <td class="py-3 px-4 font-bold text-zinc-900">${escHtml(product.name)}<p class="text-[10px] text-zinc-400">${escHtml(product.sku)}</p></td>
+          <td class="py-3 px-4 text-zinc-600">${escHtml(warehouse.name)}</td>
+          <td class="py-3 px-4 font-black">${ps.quantity} ${escHtml(unitName)}</td>
+          <td class="py-3 px-4 text-zinc-500">${safetyLimit} ${escHtml(unitName)}</td>
+          <td class="py-3 px-4 text-zinc-500">${reorderPoint} ${escHtml(unitName)}</td>
           <td class="py-3 px-4">${shortage}</td>
           <td class="py-3 px-4 text-right">
-            <button onclick="adjustStockSim('${sku}', '${warehouseName}')" class="text-primary-dark hover:underline font-bold">Adjust</button>
+            <button onclick="adjustStock(${ps.product_id}, ${ps.warehouse_id}, '${sku}', '${warehouseName}', ${ps.quantity})" class="text-primary-dark hover:underline font-bold">Adjust</button>
           </td>
         </tr>
       `;
@@ -406,14 +410,14 @@ async function renderSuppliers() {
     state.suppliers.forEach(s => {
       table.innerHTML += `
         <tr>
-          <td class="py-3 px-4 font-bold">${s.name}</td>
-          <td class="py-3 px-4 font-semibold text-zinc-600">${s.contact_person || '-'}</td>
-          <td class="py-3 px-4 font-mono">${s.phone || '-'}</td>
-          <td class="py-3 px-4 text-zinc-500">${s.address || '-'}</td>
-          <td class="py-3 px-4 font-semibold">Rp 0</td>
-          <td class="py-3 px-4 font-bold text-red-500">Rp 0</td>
+          <td class="py-3 px-4 font-bold">${escHtml(s.name)}</td>
+          <td class="py-3 px-4 font-semibold text-zinc-600">${escHtml(s.code || '-')}</td>
+          <td class="py-3 px-4 font-mono">${escHtml(s.phone || '-')}</td>
+          <td class="py-3 px-4 text-zinc-500">${escHtml(s.address || '-')}</td>
+          <td class="py-3 px-4 text-zinc-500">${escHtml(s.email || '-')}</td>
+          <td class="py-3 px-4 text-zinc-500">${escHtml(s.notes || '-')}</td>
           <td class="py-3 px-4 text-right">
-            <button onclick="Swal.fire('Riwayat Transaksi', 'Menampilkan invoice pembelian dari supplier.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
+            <button onclick="Swal.fire('Riwayat Transaksi', 'Lihat daftar pembelian supplier di menu Pembelian.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
           </td>
         </tr>
       `;
@@ -483,15 +487,33 @@ window.receivePurchase = async function (id) {
 
 // Financial Functions
 async function renderKeuanganKas() {
-  try {
-    // In a real app, this would come from a cash transactions endpoint
-    // For now, we'll simulate with empty data since we don't have a specific cash transaction endpoint
-    let table = document.getElementById('keu-kas-table-body');
-    if (!table) return;
+  const table = document.getElementById('keu-kas-table-body');
+  if (!table) return;
 
-    showEmpty(table, { icon: 'wallet', title: 'Belum ada transaksi kas', text: 'Kas masuk dan kas keluar akan tampil di sini.' });
+  try {
+    const transactions = await apiFetch('/cash-transactions');
+    state.cashTransactions = Array.isArray(transactions) ? transactions : [];
+    clearLoading(table);
+    if (!state.cashTransactions.length) {
+      showEmpty(table, { icon: 'wallet', title: 'Belum ada transaksi kas', text: 'Belum ada data transaksi kas dari server.' });
+      return;
+    }
+    table.innerHTML = state.cashTransactions.map(j => {
+      const isIn = j.type === 'income' || j.type === 'Masuk';
+      const badgeClass = isIn ? 'text-green-600 bg-green-50' : 'text-red-500 bg-red-50';
+      return `
+        <tr>
+          <td class="py-3 px-4 font-mono font-bold">${escHtml(j.reference || j.id)}</td>
+          <td class="py-3 px-4 text-zinc-500">${escHtml((j.date || j.transaction_date || '-').toString().slice(0, 10))}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${badgeClass}">${isIn ? 'Masuk' : 'Keluar'}</span></td>
+          <td class="py-3 px-4 font-semibold">${escHtml(j.category || '-')}</td>
+          <td class="py-3 px-4 text-zinc-600">${escHtml(j.description || '-')}</td>
+          <td class="py-3 px-4 text-right font-black ${isIn ? 'text-green-600' : 'text-red-500'}">Rp ${Number(j.amount || 0).toLocaleString('id-ID')}</td>
+        </tr>`;
+    }).join('');
   } catch (error) {
     console.error('Error rendering kas:', error);
+    showFetchError('keu-kas-table-body', error);
   }
 }
 
@@ -525,6 +547,29 @@ async function renderDashboard() {
       }
     });
 
+    const alertCountEl = document.getElementById('dash-min-stock-alert');
+    if (alertCountEl) {
+      alertCountEl.innerText = `${lowStockProducts.length} SKU`;
+    }
+
+    const debtEl = document.getElementById('dash-debts');
+    const debtSubEl = document.getElementById('dash-debts-sub');
+    if (debtEl) {
+      apiFetch('/payables/summary').then(summary => {
+        const total = Number(summary?.totals?.total_outstanding ?? 0);
+        const overdue = Number(summary?.totals?.overdue_outstanding ?? 0);
+        debtEl.innerText = 'Rp ' + total.toLocaleString('id-ID');
+        if (debtSubEl) {
+          debtSubEl.innerText = overdue > 0
+            ? `Terlambat: Rp ${overdue.toLocaleString('id-ID')}`
+            : 'Tidak ada hutang terlambat';
+        }
+      }).catch(() => {
+        debtEl.innerText = '-';
+        if (debtSubEl) debtSubEl.innerText = 'Gagal memuat ringkasan hutang';
+      });
+    }
+
     let tableBody = document.getElementById('dash-min-stock-table-body');
     if (!tableBody) return;
 
@@ -537,14 +582,14 @@ async function renderDashboard() {
       const badgeClass = item.status === 'KRITIS' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-800';
       tableBody.innerHTML += `
         <tr>
-          <td class="py-3 px-4 font-bold">${item.name}<p class="text-[10px] text-zinc-400 font-medium">${item.sku}</p></td>
-          <td class="py-3 px-4 text-zinc-500">${item.warehouse}</td>
-          <td class="py-3 px-4 font-extrabod text-sm">${item.qty} Pcs</td>
+          <td class="py-3 px-4 font-bold">${escHtml(item.name)}<p class="text-[10px] text-zinc-400 font-medium">${escHtml(item.sku)}</p></td>
+          <td class="py-3 px-4 text-zinc-500">${escHtml(item.warehouse)}</td>
+          <td class="py-3 px-4 font-extrabold text-sm">${item.qty} Pcs</td>
           <td class="py-3 px-4 text-zinc-500">${item.safety} Pcs</td>
           <td class="py-3 px-4 text-zinc-500">${item.rop} Pcs</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${item.status}</span></td>
           <td class="py-3 px-4 text-right">
-            <button onclick="orderStockSim('${item.name}')" class="bg-primary hover:bg-primary-dark font-bold text-[10px] px-2 py-1 rounded">Reorder</button>
+            <a href="/pembelian/po" class="bg-primary hover:bg-primary-dark font-bold text-[10px] px-2 py-1 rounded inline-block">Buat PO</a>
           </td>
         </tr>
       `;
@@ -578,7 +623,7 @@ function renderPOSCatalog() {
       grid.innerHTML += `
         <div onclick="addToPOSCart(${p.id})" class="bg-white border border-cream-dark p-3 rounded-2xl cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all flex flex-col justify-between h-full">
           <div class="w-full aspect-square bg-white border border-cream-dark/30 rounded-xl mb-2 relative overflow-hidden flex items-center justify-center shrink-0">
-            <img src="${p.image || 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=300&q=80'}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-2">
+            <img src="${p.image || ''}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-2">
             <div class="hidden absolute inset-0 bg-primary-light/30 flex flex-col items-center justify-center text-primary-dark/80">
               <i data-lucide="${iconName}" class="w-8 h-8 fill-primary/10"></i>
             </div>
@@ -739,7 +784,7 @@ async function saveProduct(e) {
       wholesale_price: parseFloat(formData.get('wholesale_price')),
       agency_price: parseFloat(formData.get('agency_price')) || null,
       active: formData.get('active') === 'on',
-      image: formData.get('image') || 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=300&q=80'
+      image: formData.get('image') || null
     };
 
     const newProduct = await apiFetch('/products', {
@@ -791,14 +836,11 @@ async function deleteProduct(id) {
 // Stock Mutation Functions
 async function openTransferModal() {
   try {
-    // Load products and warehouses for the form
-    const [productsResponse, warehousesResponse] = await Promise.all([
-      fetch(`${API_BASE_URL}/products`),
-      fetch(`${API_BASE_URL}/warehouses`)
+    // Load products and warehouses for the form via apiFetch
+    const [products, warehouses] = await Promise.all([
+      apiFetch('/products'),
+      apiFetch('/warehouses?per_page=100')
     ]);
-
-    const products = await productsResponse.json();
-    const warehouses = await warehousesResponse.json();
 
     // Populate form selects
     const productSelect = document.getElementById('tf-product');
@@ -854,18 +896,10 @@ async function saveTransfer(e) {
       notes: formData.get('notes') || ''
     };
 
-    const response = await fetch(`${API_BASE_URL}/stock-mutations`, {
+    await apiFetch('/stock-mutations', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
       body: JSON.stringify(data)
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
 
     // Close modal
     closeTransferModal();
@@ -889,17 +923,7 @@ async function approveTransfer(id) {
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/stock-mutations/${id}/approve`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+    await apiFetch(`/stock-mutations/${id}/approve`, { method: 'POST' });
 
     await loadDashboardData();
     Swal.fire('Berhasil', 'Transfer berhasil disetujui!', 'success');
@@ -909,43 +933,31 @@ async function approveTransfer(id) {
   }
 }
 
-// Utility Functions (keeping existing simulations where API endpoints don't exist)
-function adjustStockSim(sku, warehouse) {
-  Swal.fire({
-    title: 'Stock Adjustment',
+async function adjustStock(productId, warehouseId, sku, warehouse, currentQty) {
+  const result = await Swal.fire({
+    title: 'Sesuaikan Stok',
     text: `Masukkan jumlah stok fisik aktual untuk ${sku} di ${warehouse}`,
     input: 'number',
-    inputAttributes: {
-      min: 0,
-      step: 1
-    },
+    inputValue: currentQty ?? 0,
+    inputAttributes: { min: 0, step: 1 },
     showCancelButton: true,
-    confirmButtonText: 'Sesuaikan',
+    confirmButtonText: 'Simpan',
     cancelButtonText: 'Batal'
-  }).then((result) => {
-    if (result.value) {
-      // In a real app, this would call an API to adjust stock
-      Swal.fire('Berhasil', 'Stok berhasil disesuaikan!', 'success');
-      // Refresh data to reflect changes
-      loadDashboardData();
-    }
   });
+  if (!result.isConfirmed || result.value === '' || result.value === null) return;
+  try {
+    await apiFetch(`/products/${productId}/stock/${warehouseId}`, {
+      method: 'POST',
+      body: JSON.stringify({ quantity: parseInt(result.value, 10) })
+    });
+    Swal.fire('Berhasil', 'Stok berhasil disesuaikan!', 'success');
+    await renderStockTable();
+  } catch (error) {
+    Swal.fire('Error', error.message || 'Gagal menyesuaikan stok.', 'error');
+  }
 }
 
-function orderStockSim(name) {
-  Swal.fire({
-    title: 'Buat PO Otomatis?',
-    text: `Ingin membuat Pre-Order otomatis untuk ${name}?`,
-    icon: 'question',
-    showCancelButton: true,
-    confirmButtonText: 'Ya, Buat PO',
-    cancelButtonText: 'Batal'
-  }).then((result) => {
-    if (result.isConfirmed) {
-      Swal.fire('Berhasil', 'Pre-Order berhasil dibuat dan masuk di modul Pembelian!', 'success');
-    }
-  });
-}
+window.adjustStock = adjustStock;
 
 // Payment Functions (keeping existing simulations)
 function openPaymentModal() {
@@ -1025,10 +1037,10 @@ function renderReceipt(total, received) {
   document.getElementById('rec-date').innerText = new Date().toLocaleString();
 
   // Dynamic receipt configurations
-  let rTitle = document.getElementById('set-receipt-title').value || 'DEPOT AIR ELANGWATER';
-  let rEmail = document.getElementById('set-receipt-email').value || 'info@elangwater.com';
-  let rAddress = document.getElementById('set-receipt-address').value || 'Jl. H. Abdurrahman No. 12, Denpasar';
-  let rFooter = document.getElementById('set-receipt-footer').value || 'Air Bersih Sehat Keluarga Anda';
+  let rTitle = document.getElementById('set-receipt-title')?.value || '-';
+  let rEmail = document.getElementById('set-receipt-email')?.value || '-';
+  let rAddress = document.getElementById('set-receipt-address')?.value || '-';
+  let rFooter = document.getElementById('set-receipt-footer')?.value || '';
 
   document.getElementById('rec-header-title').innerText = rTitle;
   document.getElementById('rec-header-email').innerText = rEmail;
@@ -1067,10 +1079,10 @@ function closeReceiptModal() {
 }
 
 function updateLiveReceiptPreview() {
-  let title = document.getElementById('set-receipt-title').value || 'DEPOT AIR ELANGWATER';
-  let email = document.getElementById('set-receipt-email').value || 'info@elangwater.com';
-  let address = document.getElementById('set-receipt-address').value || 'Jl. H. Abdurrahman No. 12, Denpasar';
-  let footer = document.getElementById('set-receipt-footer').value || 'Air Bersih Sehat Keluarga Anda';
+  let title = document.getElementById('set-receipt-title')?.value || '-';
+  let email = document.getElementById('set-receipt-email')?.value || '-';
+  let address = document.getElementById('set-receipt-address')?.value || '-';
+  let footer = document.getElementById('set-receipt-footer')?.value || '';
   let showLogo = document.getElementById('set-receipt-show-logo').checked;
   let paperSize = document.querySelector('input[name="paper-size"]:checked')?.value || '58mm';
 
@@ -1082,10 +1094,9 @@ function updateLiveReceiptPreview() {
   document.getElementById('preview-logo-icon').style.display = showLogo ? 'block' : 'none';
 }
 
-function saveReceiptSettingsSim() {
-  updateLiveReceiptPreview();
-  Swal.fire('Berhasil', 'Pengaturan struk dan notifikasi berhasil disimpan.', 'success');
-}
+window.saveReceiptSettingsSim = function () {
+  Swal.fire('Belum Tersedia', 'Endpoint API pengaturan struk belum tersedia di backend.', 'info');
+};
 
 // Set up workspace tab switching (copied from original)
 window.switchTab = function(tabId) {
@@ -1252,8 +1263,7 @@ window.openTransferModal = openTransferModal;
 window.closeTransferModal = closeTransferModal;
 window.saveTransfer = saveTransfer;
 window.approveTransfer = approveTransfer;
-window.adjustStockSim = adjustStockSim;
-window.orderStockSim = orderStockSim;
+// Exported helpers updated
 window.openPaymentModal = openPaymentModal;
 window.closePaymentModal = closePaymentModal;
 window.selectPaymentMethod = selectPaymentMethod;

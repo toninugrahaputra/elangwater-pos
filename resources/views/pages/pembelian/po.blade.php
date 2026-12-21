@@ -5,7 +5,7 @@
 <div id="section-po-buat" class="space-y-6" data-permission="purchases.index">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h2 class="text-2xl font-extrabold tracking-tight">Pre-Order Pembelian & Receive Barang</h2>
+            <h2 class="text-2xl font-extrabold tracking-tight">Pre-Order Pembelian &amp; Receive Barang</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Kelola PO barang ke supplier, persetujuan admin, dan pencatatan penerimaan gudang.</p>
         </div>
         <button onclick="openPOModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="purchases.create">
@@ -17,17 +17,17 @@
             <table class="w-full min-w-[640px] text-left">
                 <thead>
                     <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
-                        <th class="py-3 px-4">No. PO</th>
+                        <th class="py-3 px-4">No. Faktur / PO</th>
                         <th class="py-3 px-4">Supplier</th>
                         <th class="py-3 px-4">Tanggal PO</th>
-                        <th class="py-3 px-4">Item & Qty</th>
+                        <th class="py-3 px-4">Item &amp; Qty</th>
                         <th class="py-3 px-4">Total Biaya</th>
                         <th class="py-3 px-4">Status PO</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="po-table-body">
-                    <!-- filled dynamically -->
+                    <!-- filled from /api/purchases by app.js -->
                 </tbody>
             </table>
         </div>
@@ -37,80 +37,98 @@
 
 @push('scripts')
 <script>
-    let purchasing = [
-        { poNo: 'PO-2026-012', supplier: 'PT Kemasan Plastik Indonesia', date: '2026-06-21', item: 'Botol Kosong 600ml (10.000 Pcs)', totalCost: 15000000, status: 'Received' },
-        { poNo: 'PO-2026-013', supplier: 'CV Sumber Mata Air Pegunungan', date: '2026-06-23', item: 'Pasokan Air Tangki 10.000L (2 Tangki)', totalCost: 4000000, status: 'Approved' }
-    ];
-
-    function renderPembelian() {
-        let table = document.getElementById('po-table-body');
-        if (!table) return;
-        table.innerHTML = '';
-        purchasing.forEach((po, idx) => {
-            let badgeClass = po.status === 'Received' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800';
-            table.innerHTML += `
-                <tr>
-                    <td class="py-3 px-4 font-mono font-bold">${po.poNo}</td>
-                    <td class="py-3 px-4 font-semibold">${po.supplier}</td>
-                    <td class="py-3 px-4 text-zinc-500">${po.date}</td>
-                    <td class="py-3 px-4 text-zinc-600">${po.item}</td>
-                    <td class="py-3 px-4 font-extrabold">Rp ${po.totalCost.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${badgeClass}">${po.status}</span></td>
-                    <td class="py-3 px-4 text-right">
-                        ${po.status === 'Approved' ? `<button onclick="receiveGoodsSim('${po.poNo}')" class="bg-primary text-[10px] font-bold px-3 py-1 rounded">Receive Barang</button>` : '<span class="text-zinc-400">Received</span>'}
-                    </td>
-                </tr>
-            `;
-        });
+    function getXsrfToken() {
+        const match = document.cookie.match(/(^| )XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[2]) : '';
     }
 
-    function openPOModal() {
-        Swal.fire({
+    async function fetchList(url) {
+        const res = await fetch(url, { credentials: 'include', headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(`Gagal memuat ${url} (HTTP ${res.status})`);
+        const json = await res.json();
+        return Array.isArray(json.data) ? json.data : (json.data?.data ?? []);
+    }
+
+    async function openPOModal() {
+        let suppliers = [], warehouses = [], products = [];
+        try {
+            [suppliers, warehouses, products] = await Promise.all([
+                fetchList('/api/suppliers?per_page=100'),
+                fetchList('/api/warehouses?per_page=100'),
+                fetchList('/api/products?per_page=100'),
+            ]);
+        } catch (err) {
+            Swal.fire('Gagal Memuat Data', err.message, 'error');
+            return;
+        }
+
+        if (!suppliers.length || !warehouses.length || !products.length) {
+            Swal.fire('Data Belum Lengkap', 'Pastikan data supplier, gudang, dan produk sudah tersedia terlebih dahulu.', 'warning');
+            return;
+        }
+
+        const today = new Date().toISOString().slice(0, 10);
+        const res = await Swal.fire({
             title: 'Buat Pre-Order Pembelian',
             html: `
-                <select id="po-supp" class="swal2-input">
-                    ${suppliers.map(s => `<option>${s.name}</option>`).join('')}
-                </select>
-                <input id="po-item" class="swal2-input" placeholder="Item / Deskripsi (e.g. 5.000 Pcs Tutup Galon)">
-                <input id="po-cost" class="swal2-input" type="number" placeholder="Estimasi Total Biaya (Rupiah)">
+                <select id="po-supp" class="swal2-input">${suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select>
+                <select id="po-wh" class="swal2-input">${warehouses.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}</select>
+                <input id="po-date" class="swal2-input" type="date" value="${today}">
+                <select id="po-prod" class="swal2-input">${products.map(p => `<option value="${p.id}" data-cost="${p.cost_price ?? p.purchase_price ?? 0}">${p.name} (${p.sku})</option>`).join('')}</select>
+                <input id="po-qty" class="swal2-input" type="number" min="1" step="1" placeholder="Qty">
+                <input id="po-cost" class="swal2-input" type="number" min="0" step="0.01" placeholder="Harga Beli Satuan (Rp)">
             `,
-            preConfirm: () => {
-                return {
-                    supplier: document.getElementById('po-supp').value,
-                    item: document.getElementById('po-item').value,
-                    cost: parseInt(document.getElementById('po-cost').value)
+            showCancelButton: true,
+            confirmButtonText: 'Simpan PO',
+            cancelButtonText: 'Batal',
+            preConfirm: async () => {
+                const qty = parseInt(document.getElementById('po-qty').value, 10);
+                const cost = parseFloat(document.getElementById('po-cost').value);
+                if (!qty || qty < 1 || Number.isNaN(cost) || cost < 0) {
+                    Swal.showValidationMessage('Qty dan harga beli satuan wajib diisi dengan benar.');
+                    return false;
+                }
+                const payload = {
+                    supplier_id: parseInt(document.getElementById('po-supp').value, 10),
+                    warehouse_id: parseInt(document.getElementById('po-wh').value, 10),
+                    purchase_date: document.getElementById('po-date').value,
+                    items: [{
+                        product_id: parseInt(document.getElementById('po-prod').value, 10),
+                        qty,
+                        cost_price: cost,
+                    }],
+                };
+                try {
+                    const response = await fetch('/api/purchases', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-XSRF-TOKEN': getXsrfToken(),
+                        },
+                        body: JSON.stringify(payload),
+                    });
+                    const body = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const firstError = body.errors ? Object.values(body.errors)[0]?.[0] : null;
+                        Swal.showValidationMessage(firstError || body.message || 'Gagal membuat pembelian.');
+                        return false;
+                    }
+                    return body;
+                } catch (e) {
+                    Swal.showValidationMessage(e.message || 'Gagal terhubung ke server.');
+                    return false;
                 }
             }
-        }).then(res => {
-            if (res.isConfirmed) {
-                purchasing.unshift({
-                    poNo: 'PO-2026-0' + (14 + purchasing.length),
-                    supplier: res.value.supplier,
-                    date: new Date().toISOString().slice(0, 10),
-                    item: res.value.item,
-                    totalCost: res.value.cost,
-                    status: 'Approved'
-                });
-                renderPembelian();
-                Swal.fire('PO Diajukan', 'PO berhasil dibuat & menunggu barang datang dari supplier!', 'success');
-            }
         });
-    }
 
-    function receiveGoodsSim(poNo) {
-        let po = purchasing.find(p => p.poNo === poNo);
-        po.status = 'Received';
-        renderPembelian();
-
-        // Add to debts
-        let sup = suppliers.find(s => s.name === po.supplier);
-        if (sup) sup.debt += po.totalCost;
-
-        Swal.fire('Barang Diterima', 'Persediaan gudang ter-update dan hutang outstanding supplier dicatat!', 'success');
-    }
-
-    function pageInit() {
-        renderPembelian();
+        if (res.isConfirmed) {
+            Swal.fire('Berhasil', 'Pre-Order berhasil disimpan!', 'success');
+            if (typeof loadDashboardData === 'function') {
+                loadDashboardData();
+            }
+        }
     }
 </script>
 @endpush

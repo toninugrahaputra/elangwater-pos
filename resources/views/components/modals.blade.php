@@ -88,16 +88,15 @@
             <!-- Struk Paper Mockup -->
             <div class="border border-zinc-300 p-4 bg-zinc-50 rounded-lg text-zinc-800 text-[11px] font-mono space-y-2">
                 <div class="text-center border-b border-dashed border-zinc-400 pb-2">
-                    <p id="rec-header-title" class="font-bold text-xs uppercase">DEPOT AIR ELANGWATER</p>
-                    <p id="rec-header-email" class="text-[9px] text-zinc-500">info@elangwater.com</p>
-                    <p id="rec-header-address" class="text-[9px] text-zinc-500">Jl. H. Abdurrahman No. 12, Denpasar</p>
-                    <p>HP: 0812-3456-7890</p>
+                    <p id="rec-header-title" class="font-bold text-xs uppercase">-</p>
+                    <p id="rec-header-email" class="text-[9px] text-zinc-500">-</p>
+                    <p id="rec-header-address" class="text-[9px] text-zinc-500">-</p>
                 </div>
                 <div class="space-y-1">
-                    <p>No: <span id="rec-no">TRX-20260623-01</span></p>
-                    <p>Tgl: <span id="rec-date">23/06/2026 10:55</span></p>
-                    <p>Ksr: <span id="rec-cashier">Lia Kasir</span></p>
-                    <p>Cust: <span id="rec-customer">Retail / Pelanggan Umum</span></p>
+                    <p>No: <span id="rec-no">-</span></p>
+                    <p>Tgl: <span id="rec-date">-</span></p>
+                    <p>Ksr: <span id="rec-cashier">{{ auth()->user()?->name ?? '-' }}</span></p>
+                    <p>Cust: <span id="rec-customer">-</span></p>
                 </div>
                 <div class="border-t border-b border-dashed border-zinc-400 py-1 space-y-1" id="rec-items">
                     <!-- loaded dynamically -->
@@ -111,7 +110,7 @@
                 </div>
                 <div class="text-center border-t border-dashed border-zinc-400 pt-2 text-[10px]">
                     <p class="font-bold">TERIMA KASIH</p>
-                    <p id="rec-footer-text">Air Bersih Sehat Keluarga Anda</p>
+                    <p id="rec-footer-text"></p>
                 </div>
             </div>
 
@@ -152,23 +151,25 @@
                 </div>
                 <div>
                     <label class="font-bold text-zinc-500 block mb-1">Kategori</label>
-                    <select id="new-prod-cat" required class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
-                        <option>Galon</option>
-                        <option>Botol</option>
-                        <option>Gelas</option>
+                    <select id="new-prod-cat" name="category_id" data-category-select required class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                        <option value="">Pilih Kategori</option>
                     </select>
                 </div>
                 <div>
                     <label class="font-bold text-zinc-500 block mb-1">Brand</label>
-                    <input type="text" id="new-prod-brand" required class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                    <select id="new-prod-brand" name="brand_id" data-brand-select required class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                        <option value="">Pilih Brand</option>
+                    </select>
                 </div>
                 <div>
                     <label class="font-bold text-zinc-500 block mb-1">Volume (Liter / ml / kardus)</label>
-                    <input type="text" id="new-prod-vol" required placeholder="19L atau 600ml" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                    <input type="text" id="new-prod-vol" name="volume" required placeholder="19L atau 600ml" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
                 </div>
                 <div>
                     <label class="font-bold text-zinc-500 block mb-1">Satuan</label>
-                    <input type="text" id="new-prod-unit" required placeholder="Galon, Box, Pcs" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                    <select id="new-prod-unit" name="unit_id" data-unit-select required class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
+                        <option value="">Pilih Satuan</option>
+                    </select>
                 </div>
                 <div>
                     <label class="font-bold text-zinc-500 block mb-1">Harga Modal</label>
@@ -205,16 +206,14 @@
             <form id="transfer-form" onsubmit="saveTransfer(event)" class="space-y-3 text-xs">
                 <div>
                     <label class="font-bold text-zinc-500 block mb-1">Gudang Pengirim (Asal)</label>
-                    <select id="tf-source" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none">
-                        <option>Gudang Utama</option>
-                        <option>Depo Elang Utara</option>
+                    <select id="tf-source" name="from_warehouse_id" data-warehouse-select class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none">
+                        <option value="">Pilih Gudang</option>
                     </select>
                 </div>
                 <div>
                     <label class="font-bold text-zinc-500 block mb-1">Gudang Penerima (Tujuan)</label>
-                    <select id="tf-dest" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none">
-                        <option>Depo Elang Utara</option>
-                        <option>Gudang Utama</option>
+                    <select id="tf-dest" name="to_warehouse_id" data-warehouse-select class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full focus:outline-none">
+                        <option value="">Pilih Gudang</option>
                     </select>
                 </div>
                 <div>

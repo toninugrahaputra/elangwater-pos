@@ -5,17 +5,15 @@
 <div id="section-inv-kartustok" class="space-y-6" data-permission="product-stocks.index">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h2 class="text-2xl font-extrabold tracking-tight">Kartu Stok & Riwayat Mutasi</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Log pergerakan keluar-masuk setiap SKU di gudang secara FIFO.</p>
+            <h2 class="text-2xl font-extrabold tracking-tight">Kartu Stok &amp; Riwayat Mutasi</h2>
+            <p class="text-zinc-500 text-sm mt-0.5">Log pergerakan keluar-masuk setiap SKU di gudang dari server.</p>
         </div>
         <div class="flex gap-2">
             <select id="kartu-stok-sku-filter" onchange="filterKartuStok()" class="bg-white border border-cream-dark px-3 py-1.5 rounded-lg text-xs font-semibold">
-                <!-- populated by JS -->
+                <option value="">Semua SKU Produk</option>
             </select>
-            <select id="kartu-stok-gudang-filter" onchange="filterKartuStok()" class="bg-white border border-cream-dark px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <select id="kartu-stok-gudang-filter" onchange="filterKartuStok()" data-warehouse-select class="bg-white border border-cream-dark px-3 py-1.5 rounded-lg text-xs font-semibold">
                 <option value="">Semua Gudang</option>
-                <option value="Gudang Utama">Gudang Utama</option>
-                <option value="Depo Elang Utara">Depo Elang Utara</option>
             </select>
         </div>
     </div>
@@ -24,7 +22,7 @@
             <table class="w-full min-w-[640px] text-left">
                 <thead>
                     <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
-                        <th class="py-3 px-4">Tanggal & Jam</th>
+                        <th class="py-3 px-4">Tanggal &amp; Jam</th>
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">SKU / Nama Produk</th>
                         <th class="py-3 px-4">Keterangan Aktivitas</th>
@@ -34,7 +32,7 @@
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="kartu-stok-table-body">
-                    <!-- filled dynamically -->
+                    <!-- filled from /api/stock-mutations by app.js -->
                 </tbody>
             </table>
         </div>
@@ -45,20 +43,19 @@
 @push('scripts')
 <script>
     function filterKartuStok() {
-        let sku = document.getElementById('kartu-stok-sku-filter').value;
-        let wh = document.getElementById('kartu-stok-gudang-filter').value;
-        Swal.fire('Filter Berhasil', `Memfilter log pergerakan stok untuk SKU: ${sku || 'Semua'} di ${wh || 'Semua Gudang'}`, 'info');
-    }
+        const sku = (document.getElementById('kartu-stok-sku-filter').value || '').toLowerCase();
+        const whSel = document.getElementById('kartu-stok-gudang-filter');
+        const whText = (whSel.options[whSel.selectedIndex]?.text || '').toLowerCase();
+        const whVal = whSel.value;
 
-    function pageInit() {
-        // Kartu stok select initialization
-        let skuSelect = document.getElementById('kartu-stok-sku-filter');
-        if (skuSelect) {
-            skuSelect.innerHTML = '<option value="">Pilih SKU Produk</option>';
-            products.forEach(p => {
-                skuSelect.innerHTML += `<option value="${p.sku}">${p.name} (${p.sku})</option>`;
-            });
-        }
+        document.querySelectorAll('#kartu-stok-table-body tr').forEach(row => {
+            if (row.cells.length < 3) return;
+            const rowWh = row.cells[1].innerText.toLowerCase();
+            const rowProd = row.cells[2].innerText.toLowerCase();
+            const okSku = !sku || rowProd.includes(sku);
+            const okWh = !whVal || rowWh.includes(whText);
+            row.style.display = (okSku && okWh) ? '' : 'none';
+        });
     }
 </script>
 @endpush

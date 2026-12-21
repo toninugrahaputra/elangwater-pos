@@ -16,27 +16,8 @@
 
     <!-- Global Quick Info & Profile -->
     <div class="flex flex-wrap items-center gap-3 justify-end">
-        <!-- Active Notification Bell -->
-        <div class="relative cursor-pointer" onclick="showNotificationCenter()">
-            <div class="p-2 rounded-lg hover:bg-cream-dark transition-colors">
-                <i data-lucide="bell" class="w-5 h-5 text-zinc-600"></i>
-                <span id="notif-badge" class="absolute top-0 right-0 -mt-1 -mr-1 w-5 h-5 bg-red-500 text-[9px] text-white flex items-center justify-center rounded-full font-bold">5</span>
-            </div>
-        </div>
-
-        <!-- Role Selector (Simulation) -->
-        <div class="flex items-center gap-2 bg-cream-dark/50 px-3 py-1.5 rounded-lg border border-cream-dark">
-            <i data-lucide="shield-check" class="w-4 h-4 text-primary-dark"></i>
-            <select id="role-selector" class="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer" onchange="changeRoleSim(this.value)">
-                <option value="admin">Super Admin</option>
-                <option value="kasir">Kasir / POS</option>
-                <option value="gudang">Staf Gudang</option>
-                <option value="distributor">Driver / Distribusi</option>
-            </select>
-        </div>
-
         <!-- User Info -->
-        <div class="flex items-center gap-3 border-l border-cream-dark pl-4">
+        <div class="flex items-center gap-3">
             <div class="text-right hidden md:block">
                 <p id="user-display-name" class="text-sm font-semibold">{{ $user->name }}</p>
                 <p id="user-display-role" class="text-[11px] text-zinc-500 font-medium">{{ $user->getRoleNames()->implode(', ') ?: 'Tanpa role' }}</p>

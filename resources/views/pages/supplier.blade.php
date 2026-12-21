@@ -18,16 +18,16 @@
                 <thead>
                     <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
                         <th class="py-3 px-4">Nama Supplier</th>
-                        <th class="py-3 px-4">Narahubung</th>
+                        <th class="py-3 px-4">Kode</th>
                         <th class="py-3 px-4">No. Telp</th>
                         <th class="py-3 px-4">Alamat</th>
-                        <th class="py-3 px-4">Total Transaksi</th>
-                        <th class="py-3 px-4">Hutang Outstanding</th>
+                        <th class="py-3 px-4">Email</th>
+                        <th class="py-3 px-4">Catatan</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="supplier-table-body">
-                    <!-- filled dynamically -->
+                    <!-- filled from /api/suppliers by app.js -->
                 </tbody>
             </table>
         </div>
@@ -37,62 +37,70 @@
 
 @push('scripts')
 <script>
-    function renderSuppliers() {
-        let table = document.getElementById('supplier-table-body');
-        if (!table) return;
-        table.innerHTML = '';
-        suppliers.forEach((s, idx) => {
-            table.innerHTML += `
-                <tr>
-                    <td class="py-3 px-4 font-bold">${s.name}</td>
-                    <td class="py-3 px-4 font-semibold text-zinc-600">${s.contact}</td>
-                    <td class="py-3 px-4 font-mono">${s.phone}</td>
-                    <td class="py-3 px-4 text-zinc-500">${s.address}</td>
-                    <td class="py-3 px-4 font-semibold">Rp ${s.spend.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 font-bold text-red-500">Rp ${s.debt.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 text-right">
-                        <button onclick="Swal.fire('Riwayat Transaksi', 'Menampilkan invoice pembelian dari supplier.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
-                    </td>
-                </tr>
-            `;
-        });
+    function getXsrfToken() {
+        const match = document.cookie.match(/(^| )XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[2]) : '';
     }
 
-    function openAddSupplierModal() {
-        Swal.fire({
+    async function openAddSupplierModal() {
+        const res = await Swal.fire({
             title: 'Tambah Supplier Baru',
             html: `
-                <input id="s-name" class="swal2-input" placeholder="Nama Perusahaan Supplier">
-                <input id="s-contact" class="swal2-input" placeholder="Nama Contact Person">
+                <input id="s-code" class="swal2-input" placeholder="Kode Supplier (opsional)">
+                <input id="s-name" class="swal2-input" placeholder="Nama Perusahaan Supplier *">
                 <input id="s-phone" class="swal2-input" placeholder="No. Telp / HP">
+                <input id="s-email" class="swal2-input" type="email" placeholder="Email">
                 <input id="s-address" class="swal2-input" placeholder="Alamat Pabrik / Gudang">
+                <input id="s-notes" class="swal2-input" placeholder="Catatan">
             `,
-            preConfirm: () => {
-                return {
-                    name: document.getElementById('s-name').value,
-                    contact: document.getElementById('s-contact').value,
-                    phone: document.getElementById('s-phone').value,
-                    address: document.getElementById('s-address').value
+            showCancelButton: true,
+            confirmButtonText: 'Simpan',
+            cancelButtonText: 'Batal',
+            preConfirm: async () => {
+                const name = document.getElementById('s-name').value.trim();
+                if (!name) {
+                    Swal.showValidationMessage('Nama supplier wajib diisi.');
+                    return false;
+                }
+                const payload = {
+                    code: document.getElementById('s-code').value.trim() || null,
+                    name,
+                    phone: document.getElementById('s-phone').value.trim() || null,
+                    email: document.getElementById('s-email').value.trim() || null,
+                    address: document.getElementById('s-address').value.trim() || null,
+                    notes: document.getElementById('s-notes').value.trim() || null,
+                };
+                try {
+                    const response = await fetch('/api/suppliers', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-XSRF-TOKEN': getXsrfToken(),
+                        },
+                        body: JSON.stringify(payload),
+                    });
+                    const body = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const firstError = body.errors ? Object.values(body.errors)[0]?.[0] : null;
+                        Swal.showValidationMessage(firstError || body.message || 'Gagal menyimpan supplier.');
+                        return false;
+                    }
+                    return body;
+                } catch (e) {
+                    Swal.showValidationMessage(e.message || 'Gagal terhubung ke server.');
+                    return false;
                 }
             }
-        }).then(res => {
-            if (res.isConfirmed) {
-                suppliers.unshift({
-                    name: res.value.name,
-                    contact: res.value.contact,
-                    phone: res.value.phone,
-                    address: res.value.address,
-                    spend: 0,
-                    debt: 0
-                });
-                renderSuppliers();
-                Swal.fire('Berhasil', 'Supplier baru berhasil dicatat!', 'success');
-            }
         });
-    }
 
-    function pageInit() {
-        renderSuppliers();
+        if (res.isConfirmed) {
+            Swal.fire('Berhasil', 'Supplier baru berhasil disimpan!', 'success');
+            if (typeof loadDashboardData === 'function') {
+                loadDashboardData();
+            }
+        }
     }
 </script>
 @endpush

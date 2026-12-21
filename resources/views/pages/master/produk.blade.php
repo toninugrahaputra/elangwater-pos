@@ -22,9 +22,6 @@
             </div>
             <select id="prod-filter-category" onchange="filterProducts()" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
                 <option value="">Semua Kategori</option>
-                <option value="Galon">Galon</option>
-                <option value="Botol">Botol</option>
-                <option value="Gelas">Gelas / Cup</option>
             </select>
         </div>
         <div class="flex items-center gap-2 text-xs font-semibold text-zinc-500">
@@ -59,7 +56,6 @@
 
 @push('scripts')
 <script>
-    // Product Page Specific Scripts
     function openAddProductModal() {
         const modal = document.getElementById('add-product-modal');
         if (modal) modal.classList.remove('hidden');
@@ -70,70 +66,22 @@
         if (modal) modal.classList.add('hidden');
     }
 
-    function renderProducts() {
-        let table = document.getElementById('master-produk-table-body');
-        if (!table) return;
-        table.innerHTML = '';
-        products.forEach(p => {
-            let totalStock = Object.values(p.stock).reduce((a, b) => a + b, 0);
-            table.innerHTML += `
-                <tr>
-                    <td class="py-4 px-6 font-bold flex items-center gap-3">
-                        <img src="${p.image}" class="w-10 h-10 object-cover rounded-lg border border-cream-dark">
-                        <div>
-                            <p class="text-sm font-bold text-zinc-900">${p.name}</p>
-                            <p class="text-[10px] text-zinc-400">Brand: ${p.brand}</p>
-                        </div>
-                    </td>
-                    <td class="py-4 px-6 text-zinc-600 font-mono">${p.sku}<p class="text-[10px] text-zinc-400">${p.barcode}</p></td>
-                    <td class="py-4 px-6"><span class="px-2 py-0.5 bg-cream-dark text-zinc-700 rounded-full font-semibold text-[10px]">${p.category}</span></td>
-                    <td class="py-4 px-6 text-zinc-600">${p.volume} / <span class="font-bold">${p.unit}</span></td>
-                    <td class="py-4 px-6 font-semibold">Rp ${p.cost.toLocaleString('id-ID')}</td>
-                    <td class="py-4 px-6 font-bold text-zinc-900">
-                        Rp ${p.retailPrice.toLocaleString('id-ID')}
-                        <p class="text-[10px] text-zinc-400 font-medium">Grosir: Rp ${p.wholesalePrice.toLocaleString('id-ID')}</p>
-                    </td>
-                    <td class="py-4 px-6">
-                        <span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-bold text-[10px]">Aktif</span>
-                    </td>
-                    <td class="py-4 px-6 text-right">
-                        <button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold">Hapus</button>
-                    </td>
-                </tr>
-            `;
-        });
-        document.getElementById('master-prod-total-count').innerText = products.length;
-    }
-
-    function deleteProduct(id) {
-        products = products.filter(p => p.id !== id);
-        renderProducts();
-        populateSelects();
-    }
-
     function filterProducts() {
         let q = document.getElementById('prod-search-input').value.toLowerCase();
-        let cat = document.getElementById('prod-filter-category').value;
+        let cat = document.getElementById('prod-filter-category').value.toLowerCase();
         let rows = document.querySelectorAll('#master-produk-table-body tr');
 
         rows.forEach(row => {
+            if (row.cells.length < 3) return;
             let info = row.cells[0].innerText.toLowerCase();
             let sku = row.cells[1].innerText.toLowerCase();
-            let category = row.cells[2].innerText;
+            let category = row.cells[2].innerText.trim().toLowerCase();
 
             let matchesSearch = info.includes(q) || sku.includes(q);
             let matchesCategory = cat === '' || category === cat;
 
-            if (matchesSearch && matchesCategory) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            row.style.display = (matchesSearch && matchesCategory) ? '' : 'none';
         });
-    }
-
-    function pageInit() {
-        renderProducts();
     }
 </script>
 @endpush

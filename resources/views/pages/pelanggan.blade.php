@@ -21,13 +21,13 @@
                         <th class="py-3 px-4">Kategori Pelanggan</th>
                         <th class="py-3 px-4">No. Telp</th>
                         <th class="py-3 px-4">Alamat / Wilayah</th>
-                        <th class="py-3 px-4">Total Belanja</th>
+                        <th class="py-3 px-4">Batas Kredit</th>
                         <th class="py-3 px-4">Tagihan Berjalan</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="customer-table-body">
-                    <!-- filled dynamically -->
+                    <!-- filled from /api/customers by app.js -->
                 </tbody>
             </table>
         </div>
@@ -37,29 +37,13 @@
 
 @push('scripts')
 <script>
-    function renderCustomers() {
-        let table = document.getElementById('customer-table-body');
-        if (!table) return;
-        table.innerHTML = '';
-        customers.forEach((c, idx) => {
-            table.innerHTML += `
-                <tr>
-                    <td class="py-3 px-4 font-bold">${c.name}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded font-semibold text-[10px]">${c.type}</span></td>
-                    <td class="py-3 px-4 font-mono">${c.phone}</td>
-                    <td class="py-3 px-4 text-zinc-500">${c.address}</td>
-                    <td class="py-3 px-4 font-semibold">Rp ${c.spend.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 font-bold ${c.debt > 0 ? 'text-red-500' : 'text-green-600'}">Rp ${c.debt.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 text-right">
-                        <button onclick="Swal.fire('Riwayat Belanja', 'Riwayat pembelian customer ini akan ditarik dari database di backend.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
-                    </td>
-                </tr>
-            `;
-        });
+    function getXsrfToken() {
+        const match = document.cookie.match(/(^| )XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[2]) : '';
     }
 
-    function openAddCustomerModal() {
-        Swal.fire({
+    async function openAddCustomerModal() {
+        const res = await Swal.fire({
             title: 'Tambah Pelanggan Baru',
             html: `
                 <input id="c-name" class="swal2-input" placeholder="Nama Pelanggan / Toko">
@@ -73,32 +57,47 @@
                 <input id="c-phone" class="swal2-input" placeholder="No. Telp">
                 <input id="c-address" class="swal2-input" placeholder="Alamat / Wilayah">
             `,
-            preConfirm: () => {
-                return {
-                    name: document.getElementById('c-name').value,
+            showCancelButton: true,
+            confirmButtonText: 'Simpan',
+            cancelButtonText: 'Batal',
+            preConfirm: async () => {
+                const payload = {
+                    name: document.getElementById('c-name').value.trim(),
                     type: document.getElementById('c-type').value,
-                    phone: document.getElementById('c-phone').value,
-                    address: document.getElementById('c-address').value
+                    phone: document.getElementById('c-phone').value.trim() || null,
+                    address: document.getElementById('c-address').value.trim() || null,
+                };
+                try {
+                    const response = await fetch('/api/customers', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-XSRF-TOKEN': getXsrfToken(),
+                        },
+                        body: JSON.stringify(payload),
+                    });
+                    const body = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        const firstError = body.errors ? Object.values(body.errors)[0]?.[0] : null;
+                        Swal.showValidationMessage(firstError || body.message || 'Gagal menyimpan pelanggan.');
+                        return false;
+                    }
+                    return body;
+                } catch (e) {
+                    Swal.showValidationMessage(e.message || 'Gagal terhubung ke server.');
+                    return false;
                 }
             }
-        }).then(res => {
-            if (res.isConfirmed) {
-                customers.unshift({
-                    name: res.value.name,
-                    type: res.value.type,
-                    phone: res.value.phone,
-                    address: res.value.address,
-                    spend: 0,
-                    debt: 0
-                });
-                renderCustomers();
-                Swal.fire('Berhasil', 'Pelanggan baru terdaftar!', 'success');
-            }
         });
-    }
 
-    function pageInit() {
-        renderCustomers();
+        if (res.isConfirmed) {
+            Swal.fire('Berhasil', 'Pelanggan baru berhasil disimpan!', 'success');
+            if (typeof loadDashboardData === 'function') {
+                loadDashboardData();
+            }
+        }
     }
 </script>
 @endpush
