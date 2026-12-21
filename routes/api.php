@@ -15,6 +15,7 @@ use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\PayableController;
+use App\Http\Controllers\PurchaseReturnController;
 
 /*
 |--------------------------------------------------------------------------
@@ -135,6 +136,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('payables', [PayableController::class, 'index'])->middleware('permission:payables.index');
     Route::get('purchases/{id}/payments', [PayableController::class, 'payments'])->middleware('permission:payables.index');
     Route::post('purchases/{id}/payments', [PayableController::class, 'pay'])->middleware('permission:payables.pay');
+
+    // Retur pembelian: hanya baca dan buat. Tanpa PUT atau DELETE; koreksi dengan retur baru.
+    Route::get('purchase-returns', [PurchaseReturnController::class, 'index'])->middleware('permission:purchase-returns.index');
+    Route::get('purchase-returns/{id}', [PurchaseReturnController::class, 'show'])->middleware('permission:purchase-returns.index');
+    Route::post('purchase-returns', [PurchaseReturnController::class, 'store'])->middleware('permission:purchase-returns.create');
+    Route::get('purchases/{id}/returnable', [PurchaseReturnController::class, 'returnable'])->middleware('permission:purchase-returns.create');
 
     // cash-transactions
     Route::get('cash-transactions', [CashTransactionController::class, 'index'])->middleware('permission:cash-transactions.index');

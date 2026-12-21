@@ -25,6 +25,8 @@ use App\Repositories\PurchaseRepositoryInterface;
 use App\Repositories\PurchaseRepository;
 use App\Repositories\UnitRepositoryInterface;
 use App\Repositories\UnitRepository;
+use App\Repositories\PurchaseReturnRepository;
+use App\Repositories\PurchaseReturnRepositoryInterface;
 use App\Repositories\SupplierPaymentRepositoryInterface;
 use App\Repositories\SupplierPaymentRepository;
 use App\Repositories\UserRepositoryInterface;
@@ -49,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UnitRepositoryInterface::class, UnitRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(SupplierPaymentRepositoryInterface::class, SupplierPaymentRepository::class);
+        $this->app->bind(PurchaseReturnRepositoryInterface::class, PurchaseReturnRepository::class);
     }
 
     /**
