@@ -34,8 +34,7 @@
 @push('scripts')
 <script>
     function addNewCategory() {
-        const modal = document.getElementById('add-category-modal');
-        if (modal) modal.classList.remove('hidden');
+        openMasterModal('category');
     }
 </script>
 @endpush

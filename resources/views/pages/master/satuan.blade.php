@@ -34,8 +34,7 @@
 @push('scripts')
 <script>
     function addNewUnit() {
-        const modal = document.getElementById('add-unit-modal');
-        if (modal) modal.classList.remove('hidden');
+        openMasterModal('unit');
     }
 </script>
 @endpush

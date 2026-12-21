@@ -22,8 +22,7 @@
 @push('scripts')
 <script>
     function addNewWarehouse() {
-        const modal = document.getElementById('add-warehouse-modal');
-        if (modal) modal.classList.remove('hidden');
+        openMasterModal('warehouse');
     }
 </script>
 @endpush
