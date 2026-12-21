@@ -63,31 +63,34 @@
         lucide.createIcons();
     }
 
-    function uploadBuktiSim(doNo) {
-        Swal.fire({
+    async function uploadBuktiSim(doNo) {
+        const result = await Dialog.show({
             title: 'Simulasi Upload Bukti Kirim',
             html: `
-                <p class="text-xs text-zinc-500 mb-3">Simulasikan upload foto bukti kirim dan tanda tangan digital customer</p>
-                <div class="border-2 border-dashed border-cream-dark p-6 rounded-lg text-center cursor-pointer mb-3">
-                    <i data-lucide="camera" class="w-8 h-8 mx-auto text-zinc-400"></i>
-                    <span class="text-[10px] font-bold text-zinc-500 block mt-2">PILIH FOTO OUTLET/DEPO</span>
+                <p class="text-sm text-zinc-600">Simulasikan upload foto bukti kirim dan tanda tangan digital customer untuk <strong class="text-zinc-900">${doNo}</strong>.</p>
+                <div class="border-2 border-dashed border-zinc-400 p-6 rounded-xl text-center cursor-pointer bg-cream/40">
+                    <i data-lucide="camera" class="w-8 h-8 mx-auto text-zinc-500"></i>
+                    <span class="text-xs font-bold text-zinc-600 block mt-2">PILIH FOTO OUTLET/DEPO</span>
                 </div>
-                <div class="border border-cream-dark p-4 rounded-lg bg-zinc-50">
-                    <p class="text-[9px] text-zinc-400 mb-1">Canvas Tanda Tangan Customer</p>
-                    <div class="h-16 bg-white border border-zinc-300 rounded flex items-center justify-center font-mono text-[10px] text-zinc-400">
+                <div class="border border-cream-dark p-4 rounded-xl bg-zinc-50">
+                    <p class="text-xs text-zinc-500 mb-2">Canvas Tanda Tangan Customer</p>
+                    <div class="h-16 bg-white border border-zinc-400 rounded-lg flex items-center justify-center font-mono text-xs text-zinc-500">
                         [ Coretan Tanda Tangan ]
                     </div>
                 </div>
             `,
-            confirmButtonText: 'Simpan Bukti Pengiriman'
-        }).then(() => {
-            let doItem = deliverOrders.find(d => d.doNo === doNo);
-            if (doItem) {
-                doItem.status = 'Selesai';
-                renderBuktiKirim();
-                Swal.fire('Selesai', 'Bukti kirim berhasil diupload!', 'success');
-            }
+            actions: [
+                { label: 'Batal', tone: 'secondary', value: false },
+                { label: 'Simpan Bukti Pengiriman', tone: 'primary', value: true },
+            ],
         });
+        if (!result) return;
+        let doItem = deliverOrders.find(d => d.doNo === doNo);
+        if (doItem) {
+            doItem.status = 'Selesai';
+            renderBuktiKirim();
+            toast.success('Bukti kirim berhasil diupload.');
+        }
     }
 
     function pageInit() {

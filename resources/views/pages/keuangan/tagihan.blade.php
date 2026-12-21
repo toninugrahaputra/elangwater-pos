@@ -55,21 +55,19 @@
         });
     }
 
-    function payPiutangSim(customerIdx) {
+    async function payPiutangSim(customerIdx) {
         let c = customers[customerIdx];
-        Swal.fire({
+        const confirmed = await Dialog.confirm({
             title: 'Konfirmasi Pembayaran Piutang',
             text: `Apakah customer ${c.name} melunasi tagihan sebesar Rp ${c.debt.toLocaleString('id-ID')}?`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Lunas'
-        }).then(res => {
-            if (res.isConfirmed) {
-                c.debt = 0;
-                renderKeuanganTagihan();
-                Swal.fire('Lunas', 'Piutang customer berhasil dinolkan dan tercatat di kas masuk!', 'success');
-            }
+            confirmLabel: 'Ya, Lunas',
+            cancelLabel: 'Batal',
         });
+        if (confirmed) {
+            c.debt = 0;
+            renderKeuanganTagihan();
+            toast.success('Piutang customer berhasil dinolkan dan tercatat di kas masuk.', 'Lunas');
+        }
     }
 
     function pageInit() {

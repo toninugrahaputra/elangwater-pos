@@ -47,7 +47,7 @@
     function filterKartuStok() {
         let sku = document.getElementById('kartu-stok-sku-filter').value;
         let wh = document.getElementById('kartu-stok-gudang-filter').value;
-        Swal.fire('Filter Berhasil', `Memfilter log pergerakan stok untuk SKU: ${sku || 'Semua'} di ${wh || 'Semua Gudang'}`, 'info');
+        toast.info(`Memfilter log pergerakan stok untuk SKU: ${sku || 'Semua'} di ${wh || 'Semua Gudang'}`, 'Filter Diterapkan');
     }
 
     function pageInit() {

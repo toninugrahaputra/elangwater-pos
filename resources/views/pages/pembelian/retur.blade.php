@@ -33,42 +33,38 @@
     </div>
 </div>
 
-<div id="retur-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
-            <span class="font-bold text-base">Buat Retur Pembelian</span>
-            <button type="button" onclick="returClose()" class="p-1 rounded-lg hover:bg-primary-dark" aria-label="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-        <form id="retur-form" class="p-6 space-y-4" novalidate>
-            <div>
-                <label class="text-xs font-bold text-zinc-500 block mb-1" for="retur-purchase-search">Pembelian <span class="text-red-500">*</span></label>
-                <input id="retur-purchase-search" type="search" placeholder="Cari no. faktur atau supplier" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm mb-2">
-                <select id="retur-purchase" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm"></select>
-                <p data-error-for="purchase_id" class="text-[11px] text-red-600 mt-1 hidden"></p>
+<x-dialog id="retur-modal" title="Buat Retur Pembelian" size="wide" onclose="returClose()">
+    <form id="retur-form" class="flex flex-col flex-1 min-h-0" novalidate>
+        <div class="dlg-body">
+            <div class="field">
+                <label class="field-label" for="retur-purchase-search">Pembelian <span class="text-red-500">*</span></label>
+                <input id="retur-purchase-search" type="search" placeholder="Cari no. faktur atau supplier" class="field-input">
+                <select id="retur-purchase" class="field-input"></select>
+                <p data-error-for="purchase_id" class="field-error hidden" role="alert"></p>
             </div>
             <div id="retur-lines" class="overflow-x-auto"></div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="text-xs font-bold text-zinc-500 block mb-1" for="retur-date">Tanggal Retur</label>
-                    <input id="retur-date" name="return_date" type="date" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm">
-                    <p data-error-for="return_date" class="text-[11px] text-red-600 mt-1 hidden"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+                <div class="field">
+                    <label class="field-label" for="retur-date">Tanggal Retur</label>
+                    <input id="retur-date" name="return_date" type="date" class="field-input">
+                    <p data-error-for="return_date" class="field-error hidden" role="alert"></p>
                 </div>
-                <div class="bg-cream/50 border border-cream-dark rounded-xl p-3 text-xs">
+                <div class="bg-cream/60 border border-cream-dark rounded-xl px-4 py-3 text-xs">
                     <span class="text-zinc-500 font-bold uppercase">Perkiraan nilai retur</span>
                     <p id="retur-estimate" class="text-lg font-black mt-1">Rp 0</p>
-                    <p class="text-[10px] text-zinc-400">Nilai pasti dihitung sistem saat retur disimpan.</p>
+                    <p class="text-[11px] text-zinc-500">Nilai pasti dihitung sistem saat retur disimpan.</p>
                 </div>
             </div>
-            <div>
-                <label class="text-xs font-bold text-zinc-500 block mb-1" for="retur-notes">Keterangan (misalnya alasan retur)</label>
-                <textarea id="retur-notes" name="notes" rows="2" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm"></textarea>
+            <div class="field">
+                <label class="field-label" for="retur-notes">Keterangan (misalnya alasan retur)</label>
+                <textarea id="retur-notes" name="notes" rows="2" class="field-input"></textarea>
             </div>
-            <p id="retur-form-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2" role="alert"></p>
-            <div class="flex gap-2 pt-1">
-                <button type="button" onclick="returClose()" class="flex-1 py-2.5 rounded-xl border border-cream-dark text-sm font-bold hover:bg-cream">Batal</button>
-                <button type="submit" id="retur-submit" class="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-zinc-900 text-sm font-bold disabled:opacity-60">Simpan Retur</button>
-            </div>
-        </form>
-    </div>
-</div>
+            <p id="retur-form-error" class="hidden field-summary-error" role="alert"></p>
+        </div>
+        <div class="dlg-footer">
+            <button type="button" onclick="returClose()" class="btn btn-secondary">Batal</button>
+            <button type="submit" id="retur-submit" class="btn btn-primary">Simpan Retur</button>
+        </div>
+    </form>
+</x-dialog>
 @endsection

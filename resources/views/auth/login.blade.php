@@ -15,9 +15,6 @@
     <!-- FontAwesome & Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- SweetAlert2 for Interactive UI Popups -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;

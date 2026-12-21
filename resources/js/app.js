@@ -1,4 +1,5 @@
 import { apiFetch, API_BASE_URL } from './api.js';
+import { Dialog, toast } from './dialog.js';
 import './master-data.js';
 import './payables.js';
 import './purchase-returns.js';
@@ -84,7 +85,7 @@ async function loadDashboardData() {
   } catch (error) {
     console.error('Error loading dashboard data:', error);
     failPendingLoading(error?.message);
-    Swal.fire('Error', 'Failed to load data from server', 'error');
+    toast.error('Gagal memuat data dari server.');
   }
 }
 
@@ -378,7 +379,7 @@ async function renderCustomers() {
           <td class="py-3 px-4 font-semibold">Rp ${(c.credit_limit || 0).toLocaleString('id-ID')}</td>
           <td class="py-3 px-4 font-bold ${(c.credit_limit || 0) > 0 ? 'text-red-500' : 'text-green-600'}">Rp 0</td>
           <td class="py-3 px-4 text-right">
-            <button onclick="Swal.fire('Riwayat Belanja', 'Riwayat pembelian customer ini akan ditarik dari database di backend.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
+            <button type="button" onclick="Dialog.show({ title: 'Riwayat Belanja', html: '<p class=&quot;text-sm text-zinc-600&quot;>Riwayat pembelian customer ini akan ditarik dari database di backend.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
           </td>
         </tr>
       `;
@@ -413,7 +414,7 @@ async function renderSuppliers() {
           <td class="py-3 px-4 font-semibold">Rp 0</td>
           <td class="py-3 px-4 font-bold text-red-500">Rp 0</td>
           <td class="py-3 px-4 text-right">
-            <button onclick="Swal.fire('Riwayat Transaksi', 'Menampilkan invoice pembelian dari supplier.', 'info')" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
+            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-zinc-600&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
           </td>
         </tr>
       `;
@@ -463,21 +464,19 @@ async function renderPembelian() {
 
 // Terima barang lewat API: status menjadi completed dan stok gudang tujuan bertambah.
 window.receivePurchase = async function (id) {
-  const answer = await window.Swal.fire({
-    icon: 'question',
+  const confirmed = await Dialog.confirm({
     title: 'Terima barang?',
     text: 'Stok gudang tujuan akan bertambah dan pembelian tidak bisa dibatalkan setelahnya.',
-    showCancelButton: true,
-    confirmButtonText: 'Ya, terima',
-    cancelButtonText: 'Batal',
+    confirmLabel: 'Ya, terima',
+    cancelLabel: 'Batal',
   });
-  if (!answer.isConfirmed) return;
+  if (!confirmed) return;
   try {
     await apiFetch(`/purchases/${id}/receive`, { method: 'POST' });
     await renderPembelian();
-    window.Swal.fire({ icon: 'success', title: 'Barang diterima', text: 'Stok bertambah dan hutang supplier tercatat.', timer: 1800, showConfirmButton: false });
+    toast.success('Stok bertambah dan hutang supplier tercatat.', 'Barang diterima');
   } catch (error) {
-    window.Swal.fire({ icon: 'error', title: 'Gagal menerima barang', text: error.message });
+    toast.error(error.message, 'Gagal menerima barang');
   }
 };
 
@@ -763,15 +762,24 @@ async function saveProduct(e) {
     // Refresh data
     await loadDashboardData();
 
-    Swal.fire('Berhasil', 'Produk Baru berhasil disimpan!', 'success');
+    toast.success('Produk baru berhasil disimpan.');
   } catch (error) {
     console.error('Error saving product:', error);
-    Swal.fire('Error', 'Gagal menyimpan produk', 'error');
+    toast.error('Gagal menyimpan produk.');
   }
 }
 
 async function deleteProduct(id) {
-  if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) {
+  const product = state.products.find(p => p.id === id);
+  const label = product?.name;
+  const confirmed = await Dialog.confirm({
+    title: 'Hapus produk?',
+    text: label ? `"${label}" akan dihapus permanen.` : 'Produk ini akan dihapus permanen.',
+    confirmLabel: 'Hapus',
+    cancelLabel: 'Batal',
+    tone: 'danger',
+  });
+  if (!confirmed) {
     return;
   }
 
@@ -781,10 +789,10 @@ async function deleteProduct(id) {
     });
 
     await loadDashboardData();
-    Swal.fire('Berhasil', 'Produk berhasil dihapus!', 'success');
+    toast.success('Produk berhasil dihapus.');
   } catch (error) {
     console.error('Error deleting product:', error);
-    Swal.fire('Error', 'Gagal menghapus produk', 'error');
+    toast.error(error?.message || 'Gagal menghapus produk.');
   }
 }
 
@@ -828,7 +836,7 @@ async function openTransferModal() {
     }
   } catch (error) {
     console.error('Error opening transfer modal:', error);
-    Swal.fire('Error', 'Gagal membuka modal transfer', 'error');
+    toast.error('Gagal membuka modal transfer.');
   }
 }
 
@@ -876,15 +884,21 @@ async function saveTransfer(e) {
     // Refresh data
     await loadDashboardData();
 
-    Swal.fire('Berhasil', 'Permintaan transfer berhasil dibuat!', 'success');
+    toast.success('Permintaan transfer berhasil dibuat.');
   } catch (error) {
     console.error('Error saving transfer:', error);
-    Swal.fire('Error', 'Gagal membuat permintaan transfer', 'error');
+    toast.error('Gagal membuat permintaan transfer.');
   }
 }
 
 async function approveTransfer(id) {
-  if (!confirm('Apakah Anda yakin ingin menyetujui transfer ini?')) {
+  const confirmed = await Dialog.confirm({
+    title: 'Setujui transfer?',
+    text: 'Apakah Anda yakin ingin menyetujui transfer gudang ini?',
+    confirmLabel: 'Setujui',
+    cancelLabel: 'Batal',
+  });
+  if (!confirmed) {
     return;
   }
 
@@ -902,55 +916,48 @@ async function approveTransfer(id) {
     }
 
     await loadDashboardData();
-    Swal.fire('Berhasil', 'Transfer berhasil disetujui!', 'success');
+    toast.success('Transfer berhasil disetujui.');
   } catch (error) {
     console.error('Error approving transfer:', error);
-    Swal.fire('Error', 'Gagal menyetujui transfer', 'error');
+    toast.error('Gagal menyetujui transfer.');
   }
 }
 
 // Utility Functions (keeping existing simulations where API endpoints don't exist)
-function adjustStockSim(sku, warehouse) {
-  Swal.fire({
+async function adjustStockSim(sku, warehouse) {
+  const result = await Dialog.form({
     title: 'Stock Adjustment',
-    text: `Masukkan jumlah stok fisik aktual untuk ${sku} di ${warehouse}`,
-    input: 'number',
-    inputAttributes: {
-      min: 0,
-      step: 1
-    },
-    showCancelButton: true,
-    confirmButtonText: 'Sesuaikan',
-    cancelButtonText: 'Batal'
-  }).then((result) => {
-    if (result.value) {
-      // In a real app, this would call an API to adjust stock
-      Swal.fire('Berhasil', 'Stok berhasil disesuaikan!', 'success');
-      // Refresh data to reflect changes
-      loadDashboardData();
-    }
+    description: `Masukkan jumlah stok fisik aktual untuk ${sku} di ${warehouse}.`,
+    size: 'form',
+    submitLabel: 'Sesuaikan',
+    fields: [
+      { name: 'qty', label: 'Jumlah Stok Fisik', type: 'number', min: 0, step: 1, required: true, placeholder: '0' },
+    ],
   });
+  if (result && result.qty !== null) {
+    // In a real app, this would call an API to adjust stock
+    toast.success('Stok berhasil disesuaikan.');
+    // Refresh data to reflect changes
+    loadDashboardData();
+  }
 }
 
-function orderStockSim(name) {
-  Swal.fire({
+async function orderStockSim(name) {
+  const confirmed = await Dialog.confirm({
     title: 'Buat PO Otomatis?',
     text: `Ingin membuat Pre-Order otomatis untuk ${name}?`,
-    icon: 'question',
-    showCancelButton: true,
-    confirmButtonText: 'Ya, Buat PO',
-    cancelButtonText: 'Batal'
-  }).then((result) => {
-    if (result.isConfirmed) {
-      Swal.fire('Berhasil', 'Pre-Order berhasil dibuat dan masuk di modul Pembelian!', 'success');
-    }
+    confirmLabel: 'Ya, Buat PO',
+    cancelLabel: 'Batal',
   });
+  if (confirmed) {
+    toast.success('Pre-Order berhasil dibuat dan masuk di modul Pembelian.');
+  }
 }
 
 // Payment Functions (keeping existing simulations)
 function openPaymentModal() {
   if (posCart.length === 0) {
-    Swal.fire('Keranjang Kosong', 'Silakan pilih produk terlebih dahulu.', 'warning');
+    toast.warning('Silakan pilih produk terlebih dahulu.', 'Keranjang Kosong');
     return;
   }
   document.getElementById('payment-modal').classList.remove('hidden');
@@ -1000,7 +1007,7 @@ function processPOSCheckout() {
   let received = parseInt(document.getElementById('cash-received-input').value) || 0;
 
   if (activePaymentMethod === 'Tunai' && received < total) {
-    Swal.fire('Uang Kurang', 'Pembayaran tunai yang diterima kurang dari total belanja.', 'error');
+    toast.error('Pembayaran tunai yang diterima kurang dari total belanja.', 'Uang Kurang');
     return;
   }
 
@@ -1017,7 +1024,7 @@ function processPOSCheckout() {
   loadDashboardData();
 
   // Add cash transaction (simulated)
-  Swal.fire('Berhasil', 'Transaksi berhasil diproses!', 'success');
+  toast.success('Transaksi berhasil diproses.');
 }
 
 function renderReceipt(total, received) {
@@ -1084,7 +1091,7 @@ function updateLiveReceiptPreview() {
 
 function saveReceiptSettingsSim() {
   updateLiveReceiptPreview();
-  Swal.fire('Berhasil', 'Pengaturan struk dan notifikasi berhasil disimpan.', 'success');
+  toast.success('Pengaturan struk dan notifikasi berhasil disimpan.');
 }
 
 // Set up workspace tab switching (copied from original)

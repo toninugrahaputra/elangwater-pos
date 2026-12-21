@@ -64,37 +64,28 @@
         });
     }
 
-    function openPOModal() {
-        Swal.fire({
+    async function openPOModal() {
+        const values = await Dialog.form({
             title: 'Buat Pre-Order Pembelian',
-            html: `
-                <select id="po-supp" class="swal2-input">
-                    ${suppliers.map(s => `<option>${s.name}</option>`).join('')}
-                </select>
-                <input id="po-item" class="swal2-input" placeholder="Item / Deskripsi (e.g. 5.000 Pcs Tutup Galon)">
-                <input id="po-cost" class="swal2-input" type="number" placeholder="Estimasi Total Biaya (Rupiah)">
-            `,
-            preConfirm: () => {
-                return {
-                    supplier: document.getElementById('po-supp').value,
-                    item: document.getElementById('po-item').value,
-                    cost: parseInt(document.getElementById('po-cost').value)
-                }
-            }
-        }).then(res => {
-            if (res.isConfirmed) {
-                purchasing.unshift({
-                    poNo: 'PO-2026-0' + (14 + purchasing.length),
-                    supplier: res.value.supplier,
-                    date: new Date().toISOString().slice(0, 10),
-                    item: res.value.item,
-                    totalCost: res.value.cost,
-                    status: 'Approved'
-                });
-                renderPembelian();
-                Swal.fire('PO Diajukan', 'PO berhasil dibuat & menunggu barang datang dari supplier!', 'success');
-            }
+            submitLabel: 'Ajukan PO',
+            fields: [
+                { name: 'supplier', label: 'Supplier', type: 'select', required: true, options: suppliers.map(s => s.name) },
+                { name: 'item', label: 'Item / Deskripsi', type: 'text', required: true, placeholder: 'e.g. 5.000 Pcs Tutup Galon' },
+                { name: 'cost', label: 'Estimasi Total Biaya (Rupiah)', type: 'number', min: 1, step: 1, required: true, placeholder: '0' },
+            ],
         });
+        if (values) {
+            purchasing.unshift({
+                poNo: 'PO-2026-0' + (14 + purchasing.length),
+                supplier: values.supplier,
+                date: new Date().toISOString().slice(0, 10),
+                item: values.item,
+                totalCost: parseInt(values.cost, 10) || 0,
+                status: 'Approved'
+            });
+            renderPembelian();
+            toast.success('PO berhasil dibuat & menunggu barang datang dari supplier.', 'PO Diajukan');
+        }
     }
 
     function receiveGoodsSim(poNo) {
@@ -106,7 +97,7 @@
         let sup = suppliers.find(s => s.name === po.supplier);
         if (sup) sup.debt += po.totalCost;
 
-        Swal.fire('Barang Diterima', 'Persediaan gudang ter-update dan hutang outstanding supplier dicatat!', 'success');
+        toast.success('Persediaan gudang ter-update dan hutang outstanding supplier dicatat.', 'Barang Diterima');
     }
 
     function pageInit() {

@@ -62,40 +62,38 @@
         });
     }
 
-    function openCashFlowModal() {
-        Swal.fire({
+    async function openCashFlowModal() {
+        const values = await Dialog.form({
             title: 'Catat Kas Arus Keuangan',
-            html: `
-                <select id="cash-type" class="swal2-input">
-                    <option value="Masuk">Kas Masuk (Pemasukan)</option>
-                    <option value="Keluar">Kas Keluar (Pengeluaran)</option>
-                </select>
-                <input id="cash-cat" class="swal2-input" placeholder="Kategori Kas (e.g. Listrik, Operasional, POS)">
-                <input id="cash-desc" class="swal2-input" placeholder="Keterangan Rinci">
-                <input id="cash-amt" class="swal2-input" type="number" placeholder="Jumlah Rupiah">
-            `,
-            preConfirm: () => {
-                return {
-                    type: document.getElementById('cash-type').value,
-                    category: document.getElementById('cash-cat').value,
-                    remark: document.getElementById('cash-desc').value,
-                    amount: parseInt(document.getElementById('cash-amt').value)
-                }
-            }
-        }).then(res => {
-            if (res.isConfirmed) {
-                cashFlow.unshift({
-                    journalNo: 'JRN-2026-0' + (47 + cashFlow.length),
-                    date: new Date().toISOString().slice(0, 10),
-                    type: res.value.type,
-                    category: res.value.category,
-                    remark: res.value.remark,
-                    amount: res.value.amount
-                });
-                renderKeuanganKas();
-                Swal.fire('Tercatat', 'Arus kas berhasil dibukukan!', 'success');
-            }
+            submitLabel: 'Simpan Jurnal',
+            fields: [
+                {
+                    name: 'type',
+                    label: 'Jenis Arus Kas',
+                    type: 'select',
+                    required: true,
+                    options: [
+                        { value: 'Masuk', label: 'Kas Masuk (Pemasukan)' },
+                        { value: 'Keluar', label: 'Kas Keluar (Pengeluaran)' },
+                    ],
+                },
+                { name: 'category', label: 'Kategori Kas', type: 'text', required: true, placeholder: 'e.g. Listrik, Operasional, POS' },
+                { name: 'remark', label: 'Keterangan Rinci', type: 'textarea', placeholder: 'Keterangan rinci transaksi' },
+                { name: 'amount', label: 'Jumlah (Rupiah)', type: 'number', min: 1, step: 1, required: true, placeholder: '0' },
+            ],
         });
+        if (values) {
+            cashFlow.unshift({
+                journalNo: 'JRN-2026-0' + (47 + cashFlow.length),
+                date: new Date().toISOString().slice(0, 10),
+                type: values.type,
+                category: values.category,
+                remark: values.remark || '-',
+                amount: parseInt(values.amount, 10) || 0
+            });
+            renderKeuanganKas();
+            toast.success('Arus kas berhasil dibukukan.', 'Tercatat');
+        }
     }
 
     function pageInit() {

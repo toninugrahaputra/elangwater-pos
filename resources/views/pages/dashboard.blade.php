@@ -214,19 +214,16 @@
         });
     }
 
-    function orderStockSim(name) {
-        Swal.fire({
+    async function orderStockSim(name) {
+        const confirmed = await Dialog.confirm({
             title: 'Buat PO Otomatis?',
             text: `Ingin membuat Pre-Order otomatis untuk ${name}?`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Buat PO',
-            cancelButtonText: 'Batal'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire('Berhasil', 'Pre-Order berhasil dibuat dan masuk di modul Pembelian!', 'success');
-            }
+            confirmLabel: 'Ya, Buat PO',
+            cancelLabel: 'Batal',
         });
+        if (confirmed) {
+            toast.success('Pre-Order berhasil dibuat dan masuk di modul Pembelian.');
+        }
     }
 
     // CHARTS INITIALIZATION

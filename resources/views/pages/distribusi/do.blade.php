@@ -62,39 +62,27 @@
         });
     }
 
-    function openDeliveryOrderModal() {
-        Swal.fire({
+    async function openDeliveryOrderModal() {
+        const values = await Dialog.form({
             title: 'Buat Delivery Order (DO)',
-            html: `
-                <select id="do-cust" class="swal2-input">
-                    ${customers.map(c => `<option>${c.name}</option>`).join('')}
-                </select>
-                <select id="do-driver" class="swal2-input">
-                    <option>Agus Delivery</option>
-                    <option>Rian Delivery</option>
-                </select>
-                <input id="do-item" class="swal2-input" placeholder="Barang yang Dikirim (e.g. Galon 19L x50)">
-            `,
-            preConfirm: () => {
-                return {
-                    customer: document.getElementById('do-cust').value,
-                    driver: document.getElementById('do-driver').value,
-                    items: document.getElementById('do-item').value
-                }
-            }
-        }).then(res => {
-            if (res.isConfirmed) {
-                deliverOrders.unshift({
-                    doNo: 'DO-2026-0' + (93 + deliverOrders.length),
-                    customer: res.value.customer,
-                    driver: res.value.driver,
-                    items: res.value.items,
-                    status: 'Sedang Dikirim'
-                });
-                renderDO();
-                Swal.fire('DO Berhasil', 'DO telah dibuat & siap dikirim oleh Driver!', 'success');
-            }
+            submitLabel: 'Buat DO',
+            fields: [
+                { name: 'customer', label: 'Customer', type: 'select', required: true, options: customers.map(c => c.name) },
+                { name: 'driver', label: 'Driver', type: 'select', required: true, options: ['Agus Delivery', 'Rian Delivery'] },
+                { name: 'items', label: 'Barang yang Dikirim', type: 'text', required: true, placeholder: 'e.g. Galon 19L x50' },
+            ],
         });
+        if (values) {
+            deliverOrders.unshift({
+                doNo: 'DO-2026-0' + (93 + deliverOrders.length),
+                customer: values.customer,
+                driver: values.driver,
+                items: values.items,
+                status: 'Sedang Dikirim'
+            });
+            renderDO();
+            toast.success('DO telah dibuat & siap dikirim oleh Driver.', 'DO Berhasil');
+        }
     }
 
     function updateDOStatus(doNo) {
@@ -102,7 +90,7 @@
         if (doItem) {
             doItem.status = 'Selesai';
             renderDO();
-            Swal.fire('Selesai', 'Status pengiriman berhasil diselesaikan!', 'success');
+            toast.success('Status pengiriman berhasil diselesaikan.');
         }
     }
 
