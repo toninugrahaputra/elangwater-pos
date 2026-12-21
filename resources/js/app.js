@@ -130,22 +130,22 @@ async function renderProducts() {
       table.innerHTML += `
         <tr>
           <td class="py-4 px-6 font-bold flex items-center gap-3">
-            <img src="${p.image || ''}" onerror="this.style.display='none'" class="w-10 h-10 object-cover rounded-lg border border-cream-dark bg-cream">
+            <img src="${escHtml(p.image_path || '')}" onerror="this.style.display='none'" class="w-10 h-10 object-cover rounded-lg border border-cream-dark bg-cream">
             <div>
-              <p class="text-sm font-bold text-zinc-900">${p.name}</p>
-              <p class="text-[10px] text-zinc-400">Brand: ${p.brand?.name || '-'}</p>
+              <p class="text-sm font-bold text-zinc-900">${escHtml(p.name)}</p>
+              <p class="text-[10px] text-zinc-400">Brand: ${escHtml(p.brand?.name || '-')}</p>
             </div>
           </td>
-          <td class="py-4 px-6 text-zinc-600 font-mono">${p.sku}<p class="text-[10px] text-zinc-400">${p.barcode || '-'}</p></td>
-          <td class="py-4 px-6"><span class="px-2 py-0.5 bg-cream-dark text-zinc-700 rounded-full font-semibold text-[10px]">${p.category?.name || '-'}</span></td>
-          <td class="py-4 px-6 text-zinc-600">${p.volume || '-'} / <span class="font-bold">${p.unit?.name || '-'}</span></td>
-          <td class="py-4 px-6 font-semibold">Rp ${(p.cost_price || 0).toLocaleString('id-ID')}</td>
+          <td class="py-4 px-6 text-zinc-600 font-mono">${escHtml(p.sku)}<p class="text-[10px] text-zinc-400">${escHtml(p.barcode || '-')}</p></td>
+          <td class="py-4 px-6"><span class="px-2 py-0.5 bg-cream-dark text-zinc-700 rounded-full font-semibold text-[10px]">${escHtml(p.category?.name || '-')}</span></td>
+          <td class="py-4 px-6 text-zinc-600">${escHtml(p.volume ?? '-')} / <span class="font-bold">${escHtml(p.unit || '-')}</span></td>
+          <td class="py-4 px-6 font-semibold">Rp ${Number(p.purchase_price || 0).toLocaleString('id-ID')}</td>
           <td class="py-4 px-6 font-bold text-zinc-900">
-            Rp ${(p.retail_price || 0).toLocaleString('id-ID')}
-            <p class="text-[10px] text-zinc-400 font-medium">Grosir: Rp ${(p.wholesale_price || 0).toLocaleString('id-ID')}</p>
+            Rp ${Number(p.retail_price || 0).toLocaleString('id-ID')}
+            <p class="text-[10px] text-zinc-400 font-medium">Grosir: Rp ${Number(p.wholesale_price || 0).toLocaleString('id-ID')}</p>
           </td>
           <td class="py-4 px-6">
-            <span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-bold text-[10px]">${p.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</span>
+            <span class="px-2 py-0.5 ${p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-zinc-200 text-zinc-600'} rounded-full font-bold text-[10px]">${p.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</span>
           </td>
           <td class="py-4 px-6 text-right">
             <button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold">Hapus</button>
@@ -757,60 +757,106 @@ function clearPOSCart() {
 
 // Form Handler Functions
 function setupFormListeners() {
-  // Product Form
-  const productForm = document.getElementById('add-product-form');
-  if (productForm) {
-    productForm.addEventListener('submit', saveProduct);
+  // #new-product-form sudah terhubung via onsubmit="saveProduct(event)".
+}
+
+function clearProductFormErrors(form) {
+  const summary = document.getElementById('new-product-error');
+  if (summary) {
+    summary.textContent = '';
+    summary.classList.add('hidden');
   }
+  form?.querySelectorAll('[data-error-for]').forEach((p) => {
+    p.textContent = '';
+    p.classList.add('hidden');
+  });
+  form?.querySelectorAll('.field-input').forEach((input) => {
+    input.removeAttribute('aria-invalid');
+    input.classList.remove('field-invalid');
+  });
+}
+
+function showProductFormErrors(form, error) {
+  const summary = document.getElementById('new-product-error');
+  if (summary) {
+    summary.textContent = error?.message || 'Gagal menyimpan produk.';
+    summary.classList.remove('hidden');
+  }
+  let firstInvalid = null;
+  Object.entries(error?.errors || {}).forEach(([field, messages]) => {
+    const msg = Array.isArray(messages) ? messages[0] : String(messages);
+    const p = form?.querySelector(`[data-error-for="${field}"]`);
+    if (p) {
+      p.textContent = msg;
+      p.classList.remove('hidden');
+    }
+    const input = form?.querySelector(`[name="${field}"]`);
+    if (input) {
+      input.setAttribute('aria-invalid', 'true');
+      input.classList.add('field-invalid');
+      if (!firstInvalid) firstInvalid = input;
+    }
+  });
+  firstInvalid?.focus();
 }
 
 // Product CRUD Functions
 async function saveProduct(e) {
   e.preventDefault();
+  const form = e.target;
+  clearProductFormErrors(form);
+
+  const formData = new FormData(form);
+  const strOrNull = (v) => {
+    const t = (v ?? '').toString().trim();
+    return t === '' ? null : t;
+  };
+  const numOrNull = (v) => {
+    const t = (v ?? '').toString().trim();
+    if (t === '') return null;
+    const n = Number(t);
+    return Number.isNaN(n) ? null : n;
+  };
+
+  const data = {
+    name: strOrNull(formData.get('name')),
+    sku: strOrNull(formData.get('sku')),
+    barcode: strOrNull(formData.get('barcode')),
+    category_id: numOrNull(formData.get('category_id')),
+    brand_id: numOrNull(formData.get('brand_id')),
+    unit: strOrNull(formData.get('unit')),
+    volume: numOrNull(formData.get('volume')),
+    purchase_price: numOrNull(formData.get('purchase_price')),
+    retail_price: numOrNull(formData.get('retail_price')),
+    wholesale_price: numOrNull(formData.get('wholesale_price')),
+    agency_price: numOrNull(formData.get('agency_price')),
+    minimum_stock: numOrNull(formData.get('minimum_stock')) ?? 0,
+    status: strOrNull(formData.get('status')) || 'active',
+    image_path: strOrNull(formData.get('image_path')),
+  };
+
+  const submitBtn = document.getElementById('new-product-submit');
+  if (submitBtn) submitBtn.disabled = true;
 
   try {
-    const formData = new FormData(e.target);
-    const data = {
-      name: formData.get('name'),
-      sku: formData.get('sku'),
-      barcode: formData.get('barcode'),
-      category_id: parseInt(formData.get('category_id')),
-      brand_id: parseInt(formData.get('brand_id')),
-      unit_id: parseInt(formData.get('unit_id')),
-      volume: formData.get('volume'),
-      cost_price: parseFloat(formData.get('cost_price')),
-      retail_price: parseFloat(formData.get('retail_price')),
-      wholesale_price: parseFloat(formData.get('wholesale_price')),
-      agency_price: parseFloat(formData.get('agency_price')) || null,
-      active: formData.get('active') === 'on',
-      image: formData.get('image') || null
-    };
-
-    const newProduct = await apiFetch('/products', {
+    await apiFetch('/products', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
     });
 
-    // Close modal
     const modal = document.getElementById('add-product-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-    }
-
-    // Reset form
-    e.target.reset();
-
-    // Refresh data
+    if (modal) modal.classList.add('hidden');
+    form.reset();
     await loadDashboardData();
-
     toast.success('Produk baru berhasil disimpan.');
   } catch (error) {
     console.error('Error saving product:', error);
-    toast.error('Gagal menyimpan produk.');
+    showProductFormErrors(form, error);
+    if (error?.status !== 422) {
+      toast.error(error?.message || 'Gagal menyimpan produk.');
+    }
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 }
 
@@ -1242,14 +1288,19 @@ function populateSelects() {
     });
   });
 
-  // Unit selects
+  // Unit selects & datalist suggestions
   let unitSelects = document.querySelectorAll('select[data-unit-select]');
   unitSelects.forEach(select => {
     select.innerHTML = '<option value="">Pilih Satuan</option>';
     state.units.forEach(u => {
-      select.innerHTML += `<option value="${u.id}">${u.name}</option>`;
+      select.innerHTML += `<option value="${u.id}">${escHtml(u.name)}</option>`;
     });
   });
+
+  let unitList = document.getElementById('new-prod-unit-list');
+  if (unitList) {
+    unitList.innerHTML = state.units.map(u => `<option value="${escHtml(u.name)}"></option>`).join('');
+  }
 
   // Warehouse selects
   let warehouseSelects = document.querySelectorAll('select[data-warehouse-select]');
