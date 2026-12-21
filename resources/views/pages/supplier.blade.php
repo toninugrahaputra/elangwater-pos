@@ -18,16 +18,16 @@
                 <thead>
                     <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
                         <th class="py-3 px-4">Nama Supplier</th>
-                        <th class="py-3 px-4">Narahubung</th>
+                        <th class="py-3 px-4">Kode</th>
                         <th class="py-3 px-4">No. Telp</th>
                         <th class="py-3 px-4">Alamat</th>
-                        <th class="py-3 px-4">Total Transaksi</th>
-                        <th class="py-3 px-4">Hutang Outstanding</th>
+                        <th class="py-3 px-4">Email</th>
+                        <th class="py-3 px-4">Catatan</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="supplier-table-body">
-                    <!-- filled dynamically -->
+                    <!-- filled from /api/suppliers by app.js -->
                 </tbody>
             </table>
         </div>
@@ -83,8 +83,12 @@
         }
     }
 
-    function pageInit() {
-        renderSuppliers();
+        if (res.isConfirmed) {
+            Swal.fire('Berhasil', 'Supplier baru berhasil disimpan!', 'success');
+            if (typeof loadDashboardData === 'function') {
+                loadDashboardData();
+            }
+        }
     }
 </script>
 @endpush

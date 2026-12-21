@@ -5,12 +5,9 @@
 <div id="section-keu-kas" class="space-y-6" data-permission="cash-transactions.index">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h2 class="text-2xl font-extrabold tracking-tight">Kas & Jurnal Keuangan</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Log arus uang tunai and bank (Pemasukan, Pengeluaran Operasional).</p>
+            <h2 class="text-2xl font-extrabold tracking-tight">Kas &amp; Jurnal Keuangan</h2>
+            <p class="text-zinc-500 text-sm mt-0.5">Log arus uang tunai dan bank dari server.</p>
         </div>
-        <button onclick="openCashFlowModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="cash-transactions.create">
-            <i data-lucide="plus" class="w-4 h-4"></i> Catat Kas Masuk/Keluar
-        </button>
     </div>
     <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
@@ -26,7 +23,7 @@
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="keu-kas-table-body">
-                    <!-- filled dynamically -->
+                    <!-- filled from /api/cash-transactions by app.js -->
                 </tbody>
             </table>
         </div>

@@ -5,32 +5,32 @@
 <div id="section-sistem" class="space-y-6" data-permission="settings.view" data-role="superadmin">
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-            <h2 class="text-2xl font-extrabold tracking-tight">Pengaturan Sistem & User</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Kelola data user, hak akses, audit log, and limit peringatan notifikasi.</p>
+            <h2 class="text-2xl font-extrabold tracking-tight">Pengaturan Sistem &amp; User</h2>
+            <p class="text-zinc-500 text-sm mt-0.5">Kelola data user dan hak akses dari database.</p>
         </div>
     </div>
 
     <!-- Inner Settings Tab Bar -->
     <div class="bg-white p-2 rounded-2xl border border-cream-dark flex flex-wrap gap-1">
-        <button onclick="switchSettingsSubTab(event, 'set-user')" id="btn-set-user" class="settings-subtab-btn px-5 py-3 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm" data-permission="settings.view" data-role="superadmin">User, Role & Audit Log</button>
-        <button onclick="switchSettingsSubTab(event, 'set-struk')" id="btn-set-struk" class="settings-subtab-btn px-5 py-3 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream hover:text-zinc-900" data-permission="settings.view" data-role="superadmin">Pengaturan Struk & Notifikasi</button>
+        <button onclick="switchSettingsSubTab(event, 'set-user')" id="btn-set-user" class="settings-subtab-btn px-5 py-3 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm" data-permission="settings.view" data-role="superadmin">User &amp; Role</button>
+        <button onclick="switchSettingsSubTab(event, 'set-struk')" id="btn-set-struk" class="settings-subtab-btn px-5 py-3 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream hover:text-zinc-900" data-permission="settings.view" data-role="superadmin">Pengaturan Struk &amp; Notifikasi</button>
     </div>
 
-    <!-- SUB-SETTING: USER, ROLE & AUDIT LOG -->
+    <!-- SUB-SETTING: USER & ROLE -->
     <div id="set-user" class="grid grid-cols-1 lg:grid-cols-2 gap-6 settings-sub-pane">
         <!-- User & Role CRUD -->
         <div class="bg-white border border-cream-dark p-5 rounded-2xl shadow-sm space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-sm">Manajemen User & Hak Akses</h3>
-                <button onclick="addNewUser()" class="bg-primary text-sm font-bold px-4 py-2 rounded-2xl hover:bg-primary-dark" data-permission="settings.view" data-role="superadmin">Tambah User</button>
+                <h3 class="font-bold text-sm">Manajemen User &amp; Hak Akses</h3>
+                <button onclick="addNewUser()" class="bg-primary text-sm font-bold px-4 py-2 rounded-2xl hover:bg-primary-dark" data-permission="users.create">Tambah User</button>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[640px] text-left text-xs">
+                <table class="w-full min-w-[520px] text-left text-xs">
                     <thead>
                         <tr class="border-b border-cream-dark text-zinc-400 font-bold">
-                            <th class="pb-2">Username</th>
+                            <th class="pb-2">Nama / Email</th>
                             <th class="pb-2">Role</th>
-                            <th class="pb-2">Permissions</th>
+                            <th class="pb-2">Status</th>
                             <th class="pb-2 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -43,23 +43,10 @@
             </div>
         </div>
 
-        <!-- Audit Log & Notifikasi Alert Manager -->
+        <!-- Audit Log -->
         <div class="bg-white border border-cream-dark p-5 rounded-2xl shadow-sm space-y-4">
-            <h3 class="font-bold text-sm border-b border-cream-dark pb-2">Audit Log Aktivitas Sistem Terakhir</h3>
-            <div class="space-y-3 text-[11px] max-h-56 overflow-y-auto pr-1">
-                <div class="p-2 bg-cream/30 border-l-2 border-primary rounded">
-                    <span class="font-bold">admin.elang</span> melakukan <span class="font-bold text-zinc-900">Stock Opname Approval</span> untuk Gudang Utama.
-                    <p class="text-[9px] text-zinc-400 mt-0.5">23 Juni 2026 10:48</p>
-                </div>
-                <div class="p-2 bg-cream/30 border-l-2 border-green-500 rounded">
-                    <span class="font-bold">lia.kasir</span> melakukan checkout penjualan <span class="font-bold text-green-700">Rp 120.000</span> (Tunai).
-                    <p class="text-[9px] text-zinc-400 mt-0.5">23 Juni 2026 10:30</p>
-                </div>
-                <div class="p-2 bg-cream/30 border-l-2 border-blue-500 rounded">
-                    <span class="font-bold">budi.driver</span> memperbarui status <span class="font-bold text-blue-700">DO-0092 menjadi Terkirim</span>.
-                    <p class="text-[9px] text-zinc-400 mt-0.5">23 Juni 2026 09:15</p>
-                </div>
-            </div>
+            <h3 class="font-bold text-sm border-b border-cream-dark pb-2">Audit Log Aktivitas Sistem</h3>
+            <p class="text-xs text-zinc-500 py-8 text-center">Endpoint API audit log belum tersedia.</p>
         </div>
     </div>
 
@@ -202,6 +189,13 @@
 
 @push('scripts')
 <script>
+    const escUser = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function getXsrfToken() {
+        const match = document.cookie.match(/(^| )XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[2]) : '';
+    }
+
     function switchSettingsSubTab(event, tabId) {
         document.querySelectorAll('.settings-sub-pane').forEach(pane => {
             pane.style.display = '';
@@ -281,7 +275,7 @@
 
     function pageInit() {
         switchSettingsSubTab(null, 'set-user');
-        updateLiveReceiptPreview();
+        loadUsers();
     }
 </script>
 @endpush

@@ -160,8 +160,8 @@
             toast.warning('Tambahkan item ke keranjang sebelum menangguhkan transaksi.', 'Keranjang Kosong');
             return;
         }
-        let custIdx = document.getElementById('pos-customer-select').value;
-        let custName = customers[custIdx]?.name || 'Pelanggan';
+        const custSel = document.getElementById('pos-customer-select');
+        const custName = custSel?.options[custSel.selectedIndex]?.text || 'Pelanggan';
         holdBills.push({
             id: Date.now(),
             customer: custName,

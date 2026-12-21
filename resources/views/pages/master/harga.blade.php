@@ -6,7 +6,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Skema Level Harga</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Atur skema penentuan harga bertingkat untuk Retail, Agen, and Distributor.</p>
+            <p class="text-zinc-500 text-sm mt-0.5">Atur skema penentuan harga bertingkat untuk Retail, Agen, dan Distributor.</p>
         </div>
     </div>
 

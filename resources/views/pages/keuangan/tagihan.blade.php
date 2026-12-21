@@ -9,24 +9,10 @@
             <p class="text-zinc-500 text-sm mt-0.5">Konfirmasi dan pelunasan piutang outlet/distributor air.</p>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] text-left">
-                <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
-                        <th class="py-3 px-4">No. Invoice / Penjualan</th>
-                        <th class="py-3 px-4">Nama Pelanggan</th>
-                        <th class="py-3 px-4">Total Piutang</th>
-                        <th class="py-3 px-4">Jatuh Tempo</th>
-                        <th class="py-3 px-4">Status Tagihan</th>
-                        <th class="py-3 px-4 text-right">Aksi Pelunasan</th>
-                    </tr>
-                </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="keu-tagihan-table-body">
-                    <!-- filled dynamically -->
-                </tbody>
-            </table>
-        </div>
+    <div class="bg-white border border-cream-dark rounded-2xl p-8 shadow-sm text-center space-y-2">
+        <i data-lucide="receipt" class="w-8 h-8 mx-auto text-zinc-400"></i>
+        <p class="text-sm font-bold text-zinc-700">Data Tagihan Piutang belum tersedia</p>
+        <p class="text-xs text-zinc-500">Endpoint API penjualan dan piutang pelanggan belum tersedia di backend.</p>
     </div>
 </div>
 @endsection

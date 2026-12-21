@@ -8,30 +8,11 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Stock Opname</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Penyesuaian stok berkala antara stok fisik di gudang dengan catatan di sistem.</p>
         </div>
-        <button onclick="openOpnameModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="stock-mutations.create">
-            <i data-lucide="clipboard-list" class="w-4 h-4"></i> Buat Stock Opname
-        </button>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] text-left">
-                <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
-                        <th class="py-3 px-4">No. Opname</th>
-                        <th class="py-3 px-4">Gudang</th>
-                        <th class="py-3 px-4">Item</th>
-                        <th class="py-3 px-4 text-center">Stok Buku</th>
-                        <th class="py-3 px-4 text-center">Stok Fisik</th>
-                        <th class="py-3 px-4 text-center">Selisih</th>
-                        <th class="py-3 px-4">Keterangan</th>
-                        <th class="py-3 px-4 text-right">Status Approval</th>
-                    </tr>
-                </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="opname-table-body">
-                    <!-- filled dynamically -->
-                </tbody>
-            </table>
-        </div>
+    <div class="bg-white border border-cream-dark rounded-2xl p-8 shadow-sm text-center space-y-2">
+        <i data-lucide="clipboard-list" class="w-8 h-8 mx-auto text-zinc-400"></i>
+        <p class="text-sm font-bold text-zinc-700">Dokumen Stock Opname belum tersedia</p>
+        <p class="text-xs text-zinc-500">Endpoint API Stock Opname belum tersedia di backend. Penyesuaian stok langsung tersedia di halaman Stok Real-Time.</p>
     </div>
 </div>
 @endsection

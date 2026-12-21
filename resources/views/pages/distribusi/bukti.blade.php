@@ -9,24 +9,10 @@
             <p class="text-zinc-500 text-sm mt-0.5">Upload dokumentasi foto pengantaran depo/outlet dan tandatangan digital customer.</p>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-8 shadow-sm">
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] text-left">
-                <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
-                        <th class="py-4 px-5">No. DO</th>
-                        <th class="py-4 px-5">Penerima</th>
-                        <th class="py-4 px-5">Foto Dokumentasi</th>
-                        <th class="py-4 px-5">Tanda Tangan Digital</th>
-                        <th class="py-4 px-5">Tanggal Upload</th>
-                        <th class="py-4 px-5 text-right">Verifikasi</th>
-                    </tr>
-                </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="bukti-kirim-table-body">
-                    <!-- filled dynamically -->
-                </tbody>
-            </table>
-        </div>
+    <div class="bg-white border border-cream-dark rounded-2xl p-8 shadow-sm text-center space-y-2">
+        <i data-lucide="camera" class="w-8 h-8 mx-auto text-zinc-400"></i>
+        <p class="text-sm font-bold text-zinc-700">Data Bukti Kirim belum tersedia</p>
+        <p class="text-xs text-zinc-500">Endpoint API Bukti Kirim belum tersedia di backend.</p>
     </div>
 </div>
 @endsection

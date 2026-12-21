@@ -21,13 +21,13 @@
                         <th class="py-3 px-4">Kategori Pelanggan</th>
                         <th class="py-3 px-4">No. Telp</th>
                         <th class="py-3 px-4">Alamat / Wilayah</th>
-                        <th class="py-3 px-4">Total Belanja</th>
+                        <th class="py-3 px-4">Batas Kredit</th>
                         <th class="py-3 px-4">Tagihan Berjalan</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="customer-table-body">
-                    <!-- filled dynamically -->
+                    <!-- filled from /api/customers by app.js -->
                 </tbody>
             </table>
         </div>
@@ -83,8 +83,12 @@
         }
     }
 
-    function pageInit() {
-        renderCustomers();
+        if (res.isConfirmed) {
+            Swal.fire('Berhasil', 'Pelanggan baru berhasil disimpan!', 'success');
+            if (typeof loadDashboardData === 'function') {
+                loadDashboardData();
+            }
+        }
     }
 </script>
 @endpush
