@@ -171,21 +171,6 @@
             }
         });
 
-        // Simulating Roles & Permissions
-        function changeRoleSim(role) {
-            const roleInfo = {
-                admin: { name: 'Admin Elang Water', desc: 'Super Admin' },
-                kasir: { name: 'Lia Kasir', desc: 'Kasir POS' },
-                gudang: { name: 'Karno Staf Gudang', desc: 'Staf Gudang' },
-                distributor: { name: 'Budi Driver', desc: 'Sopir / Distribusi' }
-            };
-
-            document.getElementById('user-display-name').innerText = roleInfo[role].name;
-            document.getElementById('user-display-role').innerText = roleInfo[role].desc;
-
-            toast.success(`Sekarang masuk sebagai role ${roleInfo[role].desc}. Izin akses telah disesuaikan secara visual!`, 'Perubahan Role');
-        }
-
         // Dummy/compatibility switchTab to prevent errors if reference exists
         window.switchTab = function(tabId) {
             // No-op or log for compatibility

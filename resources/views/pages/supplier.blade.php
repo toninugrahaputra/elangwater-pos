@@ -8,7 +8,7 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Manajemen Supplier / Vendor</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Daftar pabrik kemasan, distributor galon kosong, atau vendor operasional.</p>
         </div>
-        <button onclick="openAddSupplierModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="suppliers.create">
+        <button type="button" onclick="openAddSupplierModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="suppliers.create">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Supplier
         </button>
     </div>
@@ -37,54 +37,46 @@
 
 @push('scripts')
 <script>
-    function renderSuppliers() {
-        let table = document.getElementById('supplier-table-body');
-        if (!table) return;
-        table.innerHTML = '';
-        suppliers.forEach((s, idx) => {
-            table.innerHTML += `
-                <tr>
-                    <td class="py-3 px-4 font-bold">${s.name}</td>
-                    <td class="py-3 px-4 font-semibold text-zinc-600">${s.contact}</td>
-                    <td class="py-3 px-4 font-mono">${s.phone}</td>
-                    <td class="py-3 px-4 text-zinc-500">${s.address}</td>
-                    <td class="py-3 px-4 font-semibold">Rp ${s.spend.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 font-bold text-red-500">Rp ${s.debt.toLocaleString('id-ID')}</td>
-                    <td class="py-3 px-4 text-right">
-                        <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-zinc-600&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
-                    </td>
-                </tr>
-            `;
-        });
+    function getXsrfToken() {
+        const match = document.cookie.match(/(^| )XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[2]) : '';
     }
 
     async function openAddSupplierModal() {
-        const values = await Dialog.form({
+        const saved = await Dialog.form({
             title: 'Tambah Supplier Baru',
             submitLabel: 'Simpan Supplier',
             fields: [
-                { name: 'name', label: 'Nama Perusahaan Supplier', type: 'text', required: true, placeholder: 'Nama Perusahaan Supplier' },
-                { name: 'contact', label: 'Nama Contact Person', type: 'text', placeholder: 'Nama Contact Person' },
-                { name: 'phone', label: 'No. Telp / HP', type: 'tel', placeholder: '08xxxxxxxxxx' },
+                { name: 'code', label: 'Kode Supplier', type: 'text', maxlength: 30, placeholder: 'Opsional' },
+                { name: 'name', label: 'Nama Perusahaan Supplier', type: 'text', required: true, maxlength: 255, placeholder: 'Nama Perusahaan Supplier' },
+                { name: 'phone', label: 'No. Telp / HP', type: 'tel', maxlength: 30, placeholder: '08xxxxxxxxxx' },
+                { name: 'email', label: 'Email', type: 'email', maxlength: 255, placeholder: 'email@supplier.com' },
                 { name: 'address', label: 'Alamat Pabrik / Gudang', type: 'textarea', placeholder: 'Alamat Pabrik / Gudang' },
+                { name: 'notes', label: 'Catatan', type: 'textarea', placeholder: 'Opsional' },
             ],
+            onSubmit: async (payload) => {
+                const response = await fetch('/api/suppliers', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-XSRF-TOKEN': getXsrfToken(),
+                    },
+                    body: JSON.stringify(payload),
+                });
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    const err = new Error(body.message || 'Gagal menyimpan supplier.');
+                    err.status = response.status;
+                    err.errors = body.errors || null;
+                    throw err;
+                }
+                return body;
+            },
         });
-        if (values) {
-            suppliers.unshift({
-                name: values.name,
-                contact: values.contact || '-',
-                phone: values.phone || '-',
-                address: values.address || '-',
-                spend: 0,
-                debt: 0
-            });
-            renderSuppliers();
-            toast.success('Supplier baru berhasil dicatat.');
-        }
-    }
-
-        if (res.isConfirmed) {
-            Swal.fire('Berhasil', 'Supplier baru berhasil disimpan!', 'success');
+        if (saved) {
+            toast.success('Supplier baru berhasil disimpan.');
             if (typeof loadDashboardData === 'function') {
                 loadDashboardData();
             }
