@@ -42,6 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
   setupFormListeners();
 });
 
+// Pilihan pelanggan bawaan di POS (tidak berasal dari database).
+const GENERAL_CUSTOMER_INDEX = -1;
+const GENERAL_CUSTOMER_LABEL = 'Pelanggan Umum (Retail)';
+
 // Load all initial data for the dashboard
 // Wadah yang menampilkan skeleton selama data dimuat (dilewati bila tidak ada di halaman).
 const LOADING_TARGETS = [
@@ -1101,7 +1105,10 @@ function renderReceipt(total, received) {
   document.getElementById('rec-footer-text').innerText = rFooter;
 
   let custIdx = document.getElementById('pos-customer-select') ? parseInt(document.getElementById('pos-customer-select').value) : 0;
-  document.getElementById('rec-customer').innerText = state.customers[custIdx]?.name + ' (' + state.customers[custIdx]?.type + ')';
+  const recCustomer = state.customers[custIdx];
+  document.getElementById('rec-customer').innerText = recCustomer
+    ? recCustomer.name + ' (' + recCustomer.type + ')'
+    : GENERAL_CUSTOMER_LABEL;
 
   let itemsHTML = '';
   posCart.forEach(item => {
@@ -1247,10 +1254,15 @@ function populateSelects() {
   // Customer select in POS
   let select = document.getElementById('pos-customer-select');
   if (select) {
-    select.innerHTML = '';
+    // Nilai opsi = indeks di state.customers. -1 = pelanggan umum (level harga Retail),
+    // selalu tersedia walau belum ada pelanggan terdaftar.
+    const previous = select.value;
+    select.replaceChildren(new Option(GENERAL_CUSTOMER_LABEL, String(GENERAL_CUSTOMER_INDEX)));
     state.customers.forEach((c, idx) => {
-      select.innerHTML += `<option value="${idx}">${c.name} (${c.type})</option>`;
+      select.appendChild(new Option(`${c.name} (${c.type})`, String(idx)));
     });
+    // Pertahankan pilihan kasir saat data dimuat ulang (mis. setelah checkout).
+    if ([...select.options].some(o => o.value === previous)) select.value = previous;
   }
 
   // SKU filter in Kartu Stok
