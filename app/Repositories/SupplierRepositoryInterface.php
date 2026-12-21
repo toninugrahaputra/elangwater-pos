@@ -17,4 +17,7 @@ interface SupplierRepositoryInterface
     public function delete($id);
 
     public function getQuery(): Builder;
+
+    /** Jumlah pembelian milik supplier ini (0 berarti aman dihapus). */
+    public function usageCount($id): int;
 }

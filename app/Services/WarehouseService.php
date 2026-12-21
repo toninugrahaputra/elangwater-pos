@@ -46,7 +46,7 @@ class WarehouseService
 
         $used = $this->warehouseRepository->usageCount($id);
         if ($used > 0) {
-            throw new BusinessRuleException("Gudang tidak dapat dihapus karena masih memiliki stok atau riwayat mutasi stok ({$used} catatan).");
+            throw new BusinessRuleException("Gudang tidak dapat dihapus karena masih memiliki stok, riwayat mutasi stok, atau pembelian ({$used} catatan).");
         }
 
         return $this->warehouseRepository->delete($id);

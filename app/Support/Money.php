@@ -54,6 +54,16 @@ final class Money
         return sprintf('%s%d.%02d', $sign, intdiv($abs, 100), $abs % 100);
     }
 
+    /** Untuk pesan ke pengguna: "Rp 1.234.567" atau "Rp 1.234.567,50". */
+    public static function rupiah(int $cents): string
+    {
+        $sign = $cents < 0 ? '-' : '';
+        $abs = abs($cents);
+        $text = $sign.'Rp '.number_format(intdiv($abs, 100), 0, ',', '.');
+
+        return $abs % 100 === 0 ? $text : $text.sprintf(',%02d', $abs % 100);
+    }
+
     /** Pembulatan setengah naik untuk (a * b) / c dengan seluruh nilai berupa int. */
     public static function mulDiv(int $a, int $b, int $c): int
     {

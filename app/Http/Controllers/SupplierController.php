@@ -24,27 +24,34 @@ class SupplierController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $perPage = $request->input('per_page', 15);
+        $perPage = min(max((int) $request->input('per_page', 15), 1), 100);
         $search = $request->input('search');
 
-        $query = $this->supplierService->getQuery();
-
-        if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%")
-                  ->orWhere('address', 'like', "%{$search}%")
-                  ->orWhere('contact_person', 'like', "%{$search}%");
-            });
-        }
-
-        $suppliers = $query->paginate($perPage)
-            ->appends(request()->query());
+        $suppliers = $this->supplierService->getQuery()
+            ->when($search, function ($query, $search) {
+                // Dikelompokkan agar kondisi OR tidak merusak filter lain.
+                return $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('code', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('address', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate($perPage);
 
         return response()->json([
             'success' => true,
-            'data' => new SupplierCollection($suppliers)
+            'data' => new SupplierCollection($suppliers),
+            'meta' => [
+                'current_page' => $suppliers->currentPage(),
+                'from' => $suppliers->firstItem(),
+                'last_page' => $suppliers->lastPage(),
+                'per_page' => $suppliers->perPage(),
+                'to' => $suppliers->lastItem(),
+                'total' => $suppliers->total(),
+            ],
         ]);
     }
 

@@ -2,31 +2,24 @@
 
 namespace App\Repositories;
 
-use App\Models\User;
+use App\Models\Supplier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class SupplierRepository implements SupplierRepositoryInterface
 {
-    protected $model;
-
-    public function __construct(User $user)
+    public function __construct(protected Supplier $model)
     {
-        $this->model = $user;
     }
 
     public function all(): Collection
     {
-        return $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'supplier');
-        })->get();
+        return $this->model->orderBy('name')->get();
     }
 
     public function find($id)
     {
-        return $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'supplier');
-        })->find($id);
+        return $this->model->find($id);
     }
 
     public function create(array $data)
@@ -36,13 +29,11 @@ class SupplierRepository implements SupplierRepositoryInterface
 
     public function update($id, array $data)
     {
-        $user = $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'supplier');
-        })->find($id);
+        $supplier = $this->model->find($id);
+        if ($supplier) {
+            $supplier->update($data);
 
-        if ($user) {
-            $user->update($data);
-            return $user;
+            return $supplier;
         }
 
         return null;
@@ -50,15 +41,16 @@ class SupplierRepository implements SupplierRepositoryInterface
 
     public function delete($id)
     {
-        return $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'supplier');
-        })->destroy($id);
+        return $this->model->destroy($id);
     }
 
     public function getQuery(): Builder
     {
-        return $this->model->newQuery()->whereHas('roles', function ($query) {
-            $query->where('name', 'supplier');
-        });
+        return $this->model->newQuery();
+    }
+
+    public function usageCount($id): int
+    {
+        return \App\Models\Purchase::where('supplier_id', $id)->count();
     }
 }
