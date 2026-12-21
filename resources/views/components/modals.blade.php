@@ -51,7 +51,7 @@
     </x-slot:footer>
 </x-dialog>
 
-<!-- MODAL 2: PRINT STRUK PREVIEW (Simulated receipt) -->
+<!-- MODAL 2: PRINT STRUK PREVIEW -->
 <x-dialog id="receipt-modal" title="Pratinjau Struk" size="confirm" onclose="closeReceiptModal()">
     <div class="dlg-body">
         <!-- Struk Paper Mockup -->
@@ -93,59 +93,94 @@
 </x-dialog>
 
 <!-- MODAL 3: ADD NEW PRODUCT -->
-<x-dialog id="add-product-modal" title="Tambah Produk Baru" size="form" onclose="closeAddProductModal()">
-    <form id="new-product-form" onsubmit="saveProduct(event)" class="flex flex-col flex-1 min-h-0">
+<x-dialog id="add-product-modal" title="Tambah Produk Baru" size="wide" onclose="closeAddProductModal()">
+    <form id="new-product-form" onsubmit="saveProduct(event)" class="flex flex-col flex-1 min-h-0" novalidate>
         <div class="dlg-body">
+            <p id="new-product-error" class="hidden field-summary-error" role="alert"></p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
                 <div class="field">
                     <label class="field-label" for="new-prod-name">Nama Produk <span class="text-red-500">*</span></label>
-                    <input type="text" id="new-prod-name" name="name" required class="field-input">
+                    <input type="text" id="new-prod-name" name="name" maxlength="255" required class="field-input">
+                    <p data-error-for="name" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
                     <label class="field-label" for="new-prod-sku">SKU <span class="text-red-500">*</span></label>
-                    <input type="text" id="new-prod-sku" name="sku" required placeholder="ELG-XXX-XXX" class="field-input">
+                    <input type="text" id="new-prod-sku" name="sku" maxlength="50" required placeholder="ELG-XXX-XXX" class="field-input">
+                    <p data-error-for="sku" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
-                    <label class="field-label" for="new-prod-barcode">Barcode <span class="text-red-500">*</span></label>
-                    <input type="text" id="new-prod-barcode" name="barcode" required class="field-input">
+                    <label class="field-label" for="new-prod-barcode">Barcode</label>
+                    <input type="text" id="new-prod-barcode" name="barcode" maxlength="50" placeholder="Opsional" class="field-input">
+                    <p data-error-for="barcode" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
                     <label class="field-label" for="new-prod-cat">Kategori <span class="text-red-500">*</span></label>
-                    <select id="new-prod-cat" name="category_id" required class="field-input">
-                        <option>Galon</option>
-                        <option>Botol</option>
-                        <option>Gelas</option>
+                    <select id="new-prod-cat" name="category_id" data-category-select required class="field-input">
+                        <option value="">Pilih Kategori</option>
                     </select>
+                    <p data-error-for="category_id" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
                     <label class="field-label" for="new-prod-brand">Brand <span class="text-red-500">*</span></label>
-                    <input type="text" id="new-prod-brand" name="brand_id" required class="field-input">
-                </div>
-                <div class="field">
-                    <label class="field-label" for="new-prod-vol">Volume (Liter / ml / kardus) <span class="text-red-500">*</span></label>
-                    <input type="text" id="new-prod-vol" name="volume" required placeholder="19L atau 600ml" class="field-input">
+                    <select id="new-prod-brand" name="brand_id" data-brand-select required class="field-input">
+                        <option value="">Pilih Brand</option>
+                    </select>
+                    <p data-error-for="brand_id" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
                     <label class="field-label" for="new-prod-unit">Satuan <span class="text-red-500">*</span></label>
-                    <input type="text" id="new-prod-unit" name="unit_id" required placeholder="Galon, Box, Pcs" class="field-input">
+                    <input type="text" id="new-prod-unit" name="unit" list="new-prod-unit-list" maxlength="50" required placeholder="Galon, Box, Pcs" class="field-input">
+                    <datalist id="new-prod-unit-list"></datalist>
+                    <p data-error-for="unit" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
-                    <label class="field-label" for="new-prod-modal">Harga Modal <span class="text-red-500">*</span></label>
-                    <input type="number" id="new-prod-modal" name="cost_price" required class="field-input text-end">
+                    <label class="field-label" for="new-prod-vol">Volume</label>
+                    <input type="number" id="new-prod-vol" name="volume" min="0" step="0.01" placeholder="Contoh: 19 atau 600" class="field-input text-end">
+                    <p data-error-for="volume" class="field-error hidden" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="new-prod-min-stock">Stok Minimum</label>
+                    <input type="number" id="new-prod-min-stock" name="minimum_stock" min="0" step="1" value="0" class="field-input text-end">
+                    <p data-error-for="minimum_stock" class="field-error hidden" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="new-prod-modal">Harga Beli / Modal <span class="text-red-500">*</span></label>
+                    <input type="number" id="new-prod-modal" name="purchase_price" min="0" step="0.01" required class="field-input text-end">
+                    <p data-error-for="purchase_price" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
                     <label class="field-label" for="new-prod-retail">Harga Jual Retail <span class="text-red-500">*</span></label>
-                    <input type="number" id="new-prod-retail" name="retail_price" required class="field-input text-end">
+                    <input type="number" id="new-prod-retail" name="retail_price" min="0" step="0.01" required class="field-input text-end">
+                    <p data-error-for="retail_price" class="field-error hidden" role="alert"></p>
                 </div>
                 <div class="field">
                     <label class="field-label" for="new-prod-wholesale">Harga Jual Grosir <span class="text-red-500">*</span></label>
-                    <input type="number" id="new-prod-wholesale" name="wholesale_price" required class="field-input text-end">
+                    <input type="number" id="new-prod-wholesale" name="wholesale_price" min="0" step="0.01" required class="field-input text-end">
+                    <p data-error-for="wholesale_price" class="field-error hidden" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="new-prod-agency">Harga Agen</label>
+                    <input type="number" id="new-prod-agency" name="agency_price" min="0" step="0.01" placeholder="Opsional" class="field-input text-end">
+                    <p data-error-for="agency_price" class="field-error hidden" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="new-prod-status">Status</label>
+                    <select id="new-prod-status" name="status" class="field-input">
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Tidak Aktif</option>
+                    </select>
+                    <p data-error-for="status" class="field-error hidden" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="new-prod-image">URL / Path Gambar</label>
+                    <input type="text" id="new-prod-image" name="image_path" maxlength="255" placeholder="Opsional" class="field-input">
+                    <p data-error-for="image_path" class="field-error hidden" role="alert"></p>
                 </div>
             </div>
         </div>
         <div class="dlg-footer">
             <button type="button" onclick="closeAddProductModal()" class="btn btn-secondary">Batal</button>
-            <button type="submit" class="btn btn-primary">Simpan Produk Baru</button>
+            <button type="submit" id="new-product-submit" class="btn btn-primary">Simpan Produk Baru</button>
         </div>
     </form>
 </x-dialog>
