@@ -235,9 +235,34 @@ Hak akses:
 
 ### Status
 
-* Draft
+* Draft (di database: `pending`)
 * Completed
 * Cancelled
+
+Pembelian `completed` menambah stok gudang tujuan (`warehouse_id`) lewat `stock_mutations`. Pembelian `cancelled` tidak berefek pada stok. Status tidak boleh berubah diam-diam setelah ada pembayaran atau retur.
+
+### 4.9.1 Hutang ke Supplier
+
+Hutang adalah turunan dari pembelian, bukan saldo yang disimpan terpisah:
+
+hutang pembelian = total pembelian dikurangi total pembayaran dikurangi total retur pembelian
+
+* Status pembayaran per pembelian: `unpaid`, `partial`, `paid` (dihitung oleh sistem, tidak diisi pengguna)
+* Jatuh tempo per pembelian (opsional)
+* Pembayaran: tanggal, jumlah, metode, referensi, catatan
+* Jumlah pembayaran harus lebih dari nol dan tidak boleh melebihi sisa hutang pembelian itu
+* Pembayaran tidak dapat diubah atau dihapus; koreksi dilakukan dengan retur atau catatan pembatalan
+* Ringkasan per supplier: total hutang, hutang jatuh tempo, hutang terlambat
+* Daftar pembelian belum lunas dengan filter supplier dan status
+
+### 4.9.2 Retur Pembelian
+
+* Hanya pembelian berstatus `completed` yang dapat diretur
+* Jumlah retur per produk tidak boleh melebihi jumlah dibeli dikurangi retur sebelumnya
+* Retur mengurangi stok gudang penerima lewat `stock_mutations` dan menolak bila stok tidak cukup
+* Retur mengurangi hutang ke supplier
+* Retur tidak dapat diubah atau dihapus; koreksi dengan retur baru
+* Retur penjualan (4.11) belum dikerjakan karena belum ada tabel penjualan
 
 ---
 
@@ -413,7 +438,10 @@ Perubahan konfigurasi harus langsung diperbarui pada area preview.
 
 * Super Admin
 * Admin Toko
-* Gudang
+* Kasir (sudah ada di kode, dipertahankan)
+* Gudang (petugas gudang)
+
+Manajemen user hanya untuk Super Admin: tambah, ubah, ganti role, nonaktifkan dan aktifkan. User nonaktif tidak bisa login dan token API-nya dicabut. Super Admin terakhir tidak boleh dinonaktifkan atau diturunkan rolenya.
 
 ### Permission
 
@@ -434,6 +462,18 @@ Mencatat:
 * Adjustment Stok
 * Penjualan
 * Pembelian
+
+Cakupan tahap ini: hanya login dan logout yang dicatat (tabel `activity_logs`). Aksi lain menyusul.
+
+---
+
+## 4.20 Ekspor Data
+
+* Format CSV (UTF-8 dengan BOM agar terbaca Excel), di-stream, tanpa memuat seluruh data ke memori
+* Data: produk, stok per gudang, pembelian, hutang supplier, retur pembelian
+* Filter sama dengan halaman daftar (tanggal, gudang, kategori, supplier)
+* Hanya role dengan permission ekspor yang boleh mengunduh
+* Laporan penjualan dan laba rugi belum tersedia sampai ada data penjualan; tombolnya harus jujur menyatakan itu
 
 ---
 

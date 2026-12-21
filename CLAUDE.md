@@ -30,7 +30,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Code Architecture
 
 ### Overall Structure
-This is a Laravel 12 application following the MVC pattern with additional layers for separation of concerns:
+This is a Laravel 13 application following the MVC pattern with additional layers for separation of concerns:
 
 ```
 app/

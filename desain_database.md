@@ -298,3 +298,43 @@ warehouses.store_id
 sales.store_id
 purchases.store_id
 sehingga sistem langsung berubah menjadi multi cabang tanpa refactor besar.
+
+Rencana perubahan Desember 2026
+Semua lewat migrasi baru; migrasi lama tidak diubah.
+
+users
+Tambah: is_active (boolean, default true)
+
+suppliers
+Tabel sendiri (jika audit membuktikan belum ada): code, name, phone, email, address, notes
+purchases.supplier_id dipindahkan dari users ke suppliers dengan migrasi pindah data yang aman
+
+purchases
+Tambah: invoice_number (unik), warehouse_id fk, subtotal, discount, tax, total, due_date (nullable), payment_status (enum unpaid, partial, paid; diisi sistem), created_by fk
+
+supplier_payments
+Field	Type
+id	bigint
+purchase_id	fk
+paid_at	datetime
+amount	decimal
+method	varchar
+reference	varchar
+notes	text
+created_by	fk
+Pembayaran tidak boleh diubah atau dihapus.
+
+purchase_returns dan purchase_return_items
+Sesuai bagian Pembelian di atas. Retur tidak boleh diubah atau dihapus.
+
+activity_logs
+Field	Type
+id	bigint
+user_id	fk nullable
+action	varchar
+subject_type	varchar nullable
+subject_id	bigint nullable
+ip	varchar
+created_at	datetime
+
+Hutang tidak punya kolom saldo. Dihitung: total dikurangi sum(supplier_payments.amount) dikurangi sum(purchase_return_items.amount).
