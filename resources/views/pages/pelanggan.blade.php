@@ -47,9 +47,9 @@
             title: 'Tambah Pelanggan Baru',
             submitLabel: 'Simpan Pelanggan',
             fields: [
-                { name: 'name', label: 'Nama Pelanggan / Toko', type: 'text', required: true, placeholder: 'Nama Pelanggan / Toko' },
-                { name: 'type', label: 'Tipe Pelanggan', type: 'select', required: true, options: ['Retail', 'Agen', 'Distributor', 'Toko', 'Kantor'] },
-                { name: 'phone', label: 'No. Telepon', type: 'tel', placeholder: '08xxxxxxxxxx' },
+                { name: 'name', label: 'Nama Pelanggan / Toko', type: 'text', required: true, maxlength: 255, placeholder: 'Nama Pelanggan / Toko' },
+                { name: 'email', label: 'Email', type: 'email', required: true, maxlength: 255, placeholder: 'pelanggan@contoh.com' },
+                { name: 'phone', label: 'No. Telepon', type: 'tel', maxlength: 20, placeholder: '08xxxxxxxxxx' },
                 { name: 'address', label: 'Alamat / Wilayah', type: 'textarea', placeholder: 'Alamat / Wilayah' },
             ],
             onSubmit: async (payload) => {

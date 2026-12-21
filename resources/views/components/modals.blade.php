@@ -57,16 +57,15 @@
         <!-- Struk Paper Mockup -->
         <div class="border border-zinc-300 p-4 bg-zinc-50 rounded-xl text-zinc-800 text-[11px] font-mono space-y-2">
             <div class="text-center border-b border-dashed border-zinc-400 pb-2">
-                <p id="rec-header-title" class="font-bold text-xs uppercase">DEPOT AIR ELANGWATER</p>
-                <p id="rec-header-email" class="text-[9px] text-zinc-500">info@elangwater.com</p>
-                <p id="rec-header-address" class="text-[9px] text-zinc-500">Jl. H. Abdurrahman No. 12, Denpasar</p>
-                <p>HP: 0812-3456-7890</p>
+                <p id="rec-header-title" class="font-bold text-xs uppercase">-</p>
+                <p id="rec-header-email" class="text-[9px] text-zinc-500">-</p>
+                <p id="rec-header-address" class="text-[9px] text-zinc-500">-</p>
             </div>
             <div class="space-y-1">
-                <p>No: <span id="rec-no">TRX-20260623-01</span></p>
-                <p>Tgl: <span id="rec-date">23/06/2026 10:55</span></p>
-                <p>Ksr: <span id="rec-cashier">Lia Kasir</span></p>
-                <p>Cust: <span id="rec-customer">Retail / Pelanggan Umum</span></p>
+                <p>No: <span id="rec-no">-</span></p>
+                <p>Tgl: <span id="rec-date">-</span></p>
+                <p>Ksr: <span id="rec-cashier">{{ auth()->user()?->name ?? '-' }}</span></p>
+                <p>Cust: <span id="rec-customer">-</span></p>
             </div>
             <div class="border-t border-b border-dashed border-zinc-400 py-1 space-y-1" id="rec-items">
                 <!-- loaded dynamically -->
@@ -80,7 +79,7 @@
             </div>
             <div class="text-center border-t border-dashed border-zinc-400 pt-2 text-[10px]">
                 <p class="font-bold">TERIMA KASIH</p>
-                <p id="rec-footer-text">Air Bersih Sehat Keluarga Anda</p>
+                <p id="rec-footer-text"></p>
             </div>
         </div>
     </div>
@@ -151,35 +150,35 @@
     </form>
 </x-dialog>
 
-<!-- MODAL 4: SIMULATE WAREHOUSE TRANSFER -->
-<x-dialog id="transfer-modal" title="Permohonan Transfer Gudang" size="form" onclose="closeTransferModal()">
+<!-- MODAL 4: STOCK MUTATION / TRANSFER -->
+<x-dialog id="transfer-modal" title="Permohonan Mutasi / Transfer Stok" size="form" onclose="closeTransferModal()">
     <form id="transfer-form" onsubmit="saveTransfer(event)" class="flex flex-col flex-1 min-h-0">
         <div class="dlg-body">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
-                <div class="field">
-                    <label class="field-label" for="tf-source">Gudang Pengirim (Asal)</label>
-                    <select id="tf-source" name="from_warehouse_id" class="field-input">
-                        <option>Gudang Utama</option>
-                        <option>Depo Elang Utara</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label class="field-label" for="tf-dest">Gudang Penerima (Tujuan)</label>
-                    <select id="tf-dest" name="to_warehouse_id" class="field-input">
-                        <option>Depo Elang Utara</option>
-                        <option>Gudang Utama</option>
-                    </select>
-                </div>
-            </div>
             <div class="field">
-                <label class="field-label" for="tf-product">Pilih Produk</label>
-                <select id="tf-product" name="product_id" class="field-input">
-                    <!-- populated by JS -->
+                <label class="field-label" for="tf-warehouse">Gudang <span class="text-red-500">*</span></label>
+                <select id="tf-warehouse" name="warehouse_id" data-warehouse-select required class="field-input">
+                    <option value="">Pilih Gudang</option>
                 </select>
             </div>
             <div class="field">
-                <label class="field-label" for="tf-qty">Jumlah Qty Transfer <span class="text-red-500">*</span></label>
-                <input type="number" id="tf-qty" name="quantity" required min="1" class="field-input">
+                <label class="field-label" for="tf-product">Pilih Produk <span class="text-red-500">*</span></label>
+                <select id="tf-product" name="product_id" required class="field-input">
+                    <option value="">Pilih Produk</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+                <div class="field">
+                    <label class="field-label" for="tf-qty">Jumlah Qty <span class="text-red-500">*</span></label>
+                    <input type="number" id="tf-qty" name="quantity" required step="1" class="field-input" placeholder="Positif masuk, negatif keluar">
+                </div>
+                <div class="field">
+                    <label class="field-label" for="tf-ref">Nomor Referensi (opsional)</label>
+                    <input type="text" id="tf-ref" name="reference_number" maxlength="100" class="field-input" placeholder="Otomatis jika kosong">
+                </div>
+            </div>
+            <div class="field">
+                <label class="field-label" for="tf-notes">Catatan (opsional)</label>
+                <textarea id="tf-notes" name="notes" rows="2" class="field-input" placeholder="Keterangan atau alasan mutasi"></textarea>
             </div>
         </div>
         <div class="dlg-footer">

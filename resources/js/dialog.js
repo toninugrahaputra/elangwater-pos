@@ -198,7 +198,7 @@ function confirm({
             <h2 id="${titleId}" class="dlg-title">${esc(title)}</h2>
             ${text ? `<p id="${descId}" class="dlg-desc">${esc(text)}</p>` : ''}
           </div>
-          <div class="dlg-footer sm:justify-center">
+          <div class="dlg-footer dlg-confirm-footer sm:justify-center">
             <button type="button" data-dlg-cancel class="btn btn-secondary sm:flex-1">${esc(cancelLabel)}</button>
             <button type="button" data-dlg-confirm class="btn ${isDanger ? 'btn-danger' : 'btn-primary'} sm:flex-1">${esc(confirmLabel)}</button>
           </div>
