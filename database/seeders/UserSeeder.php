@@ -50,5 +50,16 @@ class UserSeeder extends Seeder
 
         // Assign the kasir role
         $kasir->assignRole('kasir');
+
+        // Create a gudang (petugas gudang) user
+        $gudang = User::updateOrCreate(
+            ['email' => 'gudang@elangwater.com'],
+            [
+                'name' => 'Petugas Gudang',
+                'password' => Hash::make('password'), // Dummy, ganti di produksi
+            ]
+        );
+
+        $gudang->assignRole('gudang');
     }
 }

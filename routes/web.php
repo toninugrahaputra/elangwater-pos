@@ -21,74 +21,75 @@ Route::middleware(['guest'])->group(function () {
 });
 
 // Protected Routes (Authenticated only)
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     // Logout harus di grup auth: middleware guest mengalihkan user yang sedang login.
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    $getViewWithUser = function ($viewName) {
-        $user = auth()->user();
-        if ($user) {
+    // Setiap halaman dijaga permission di server. Atribut data-permission di
+    // Blade hanya mengatur tampilan dan bukan pengaman.
+    $page = function (string $uri, string $view, string $permission, string $name) {
+        return Route::get($uri, function () use ($view) {
+            $user = auth()->user();
             $user->load(['roles', 'permissions']);
-        }
-        return view($viewName, ['user' => $user]);
+
+            return view($view, ['user' => $user]);
+        })->middleware('permission:'.$permission)->name($name);
     };
 
-    // Dashboard
-    Route::get('/', fn() => $getViewWithUser('pages.dashboard'))->name('dashboard');
+    $page('/', 'pages.dashboard', 'reports.view', 'dashboard');
 
     // Master Data
-    Route::prefix('master')->name('master.')->group(function () use ($getViewWithUser) {
-        Route::get('/produk', fn() => $getViewWithUser('pages.master.produk'))->name('produk');
-        Route::get('/harga', fn() => $getViewWithUser('pages.master.harga'))->name('harga');
-        Route::get('/kategori', fn() => $getViewWithUser('pages.master.kategori'))->name('kategori');
-        Route::get('/brand', fn() => $getViewWithUser('pages.master.brand'))->name('brand');
-        Route::get('/satuan', fn() => $getViewWithUser('pages.master.satuan'))->name('satuan');
+    Route::prefix('master')->name('master.')->group(function () use ($page) {
+        $page('/produk', 'pages.master.produk', 'products.index', 'produk');
+        $page('/harga', 'pages.master.harga', 'products.index', 'harga');
+        $page('/kategori', 'pages.master.kategori', 'categories.index', 'kategori');
+        $page('/brand', 'pages.master.brand', 'brands.index', 'brand');
+        $page('/satuan', 'pages.master.satuan', 'units.index', 'satuan');
     });
 
     // Inventori
-    Route::prefix('inventori')->name('inventori.')->group(function () use ($getViewWithUser) {
-        Route::get('/gudang', fn() => $getViewWithUser('pages.inventori.gudang'))->name('gudang');
-        Route::get('/stok', fn() => $getViewWithUser('pages.inventori.stok'))->name('stok');
-        Route::get('/masuk', fn() => $getViewWithUser('pages.inventori.masuk'))->name('masuk');
-        Route::get('/keluar', fn() => $getViewWithUser('pages.inventori.keluar'))->name('keluar');
-        Route::get('/transfer', fn() => $getViewWithUser('pages.inventori.transfer'))->name('transfer');
-        Route::get('/opname', fn() => $getViewWithUser('pages.inventori.opname'))->name('opname');
-        Route::get('/kartu-stok', fn() => $getViewWithUser('pages.inventori.kartu-stok'))->name('kartu-stok');
+    Route::prefix('inventori')->name('inventori.')->group(function () use ($page) {
+        $page('/gudang', 'pages.inventori.gudang', 'warehouses.index', 'gudang');
+        $page('/stok', 'pages.inventori.stok', 'product-stocks.index', 'stok');
+        $page('/masuk', 'pages.inventori.masuk', 'stock-mutations.index', 'masuk');
+        $page('/keluar', 'pages.inventori.keluar', 'stock-mutations.index', 'keluar');
+        $page('/transfer', 'pages.inventori.transfer', 'transfers.index', 'transfer');
+        $page('/opname', 'pages.inventori.opname', 'stock-mutations.index', 'opname');
+        $page('/kartu-stok', 'pages.inventori.kartu-stok', 'stock-mutations.index', 'kartu-stok');
     });
 
     // Pelanggan & Supplier
-    Route::get('/pelanggan', fn() => $getViewWithUser('pages.pelanggan'))->name('pelanggan');
-    Route::get('/supplier', fn() => $getViewWithUser('pages.supplier'))->name('supplier');
+    $page('/pelanggan', 'pages.pelanggan', 'customers.index', 'pelanggan');
+    $page('/supplier', 'pages.supplier', 'suppliers.index', 'supplier');
 
     // Pembelian
-    Route::prefix('pembelian')->name('pembelian.')->group(function () use ($getViewWithUser) {
-        Route::get('/po', fn() => $getViewWithUser('pages.pembelian.po'))->name('po');
-        Route::get('/retur', fn() => $getViewWithUser('pages.pembelian.retur'))->name('retur');
+    Route::prefix('pembelian')->name('pembelian.')->group(function () use ($page) {
+        $page('/po', 'pages.pembelian.po', 'purchases.index', 'po');
+        $page('/retur', 'pages.pembelian.retur', 'purchase-returns.index', 'retur');
     });
 
     // Live POS Kasir
-    Route::get('/pos', fn() => $getViewWithUser('pages.pos'))->name('pos');
+    $page('/pos', 'pages.pos', 'pos.access', 'pos');
 
     // Distribusi & Pengiriman
-    Route::prefix('distribusi')->name('distribusi.')->group(function () use ($getViewWithUser) {
-        Route::get('/do', fn() => $getViewWithUser('pages.distribusi.do'))->name('do');
-        Route::get('/bukti', fn() => $getViewWithUser('pages.distribusi.bukti'))->name('bukti');
+    Route::prefix('distribusi')->name('distribusi.')->group(function () use ($page) {
+        $page('/do', 'pages.distribusi.do', 'sales.index', 'do');
+        $page('/bukti', 'pages.distribusi.bukti', 'sales.index', 'bukti');
     });
 
     // Keuangan
-    Route::prefix('keuangan')->name('keuangan.')->group(function () use ($getViewWithUser) {
-        Route::get('/kas', fn() => $getViewWithUser('pages.keuangan.kas'))->name('kas');
-        Route::get('/tagihan', fn() => $getViewWithUser('pages.keuangan.tagihan'))->name('tagihan');
-        Route::get('/hutang', fn() => $getViewWithUser('pages.keuangan.hutang'))->name('hutang');
+    Route::prefix('keuangan')->name('keuangan.')->group(function () use ($page) {
+        $page('/kas', 'pages.keuangan.kas', 'cash-transactions.index', 'kas');
+        $page('/tagihan', 'pages.keuangan.tagihan', 'cash-transactions.index', 'tagihan');
+        $page('/hutang', 'pages.keuangan.hutang', 'payables.index', 'hutang');
     });
 
     // Laporan
-    Route::get('/laporan', fn() => $getViewWithUser('pages.laporan'))->name('laporan');
+    $page('/laporan', 'pages.laporan', 'reports.view', 'laporan');
 
     // Sistem / Settings
-    Route::get('/sistem', fn() => $getViewWithUser('pages.sistem'))->name('sistem');
+    $page('/sistem', 'pages.sistem', 'settings.view', 'sistem');
 });
 
-// Redirect root to login if not authenticated (handled by middleware groups above)
 // Redirect home/dashboard to root if authenticated
 Route::redirect('/home', '/');

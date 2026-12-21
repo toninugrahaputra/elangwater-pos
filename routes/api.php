@@ -15,135 +15,121 @@ use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthController;
 
-Route::middleware('auth:sanctum')->group(function () {
+/*
+|--------------------------------------------------------------------------
+| API
+|--------------------------------------------------------------------------
+| Pembatasan akses memakai permission (middleware `permission:`), bukan role,
+| supaya bisa diatur per aksi. Pemetaan default role ada di
+| database/seeders/PermissionSeeder.php dan docs/PERMISSIONS.md.
+| Middleware `active` menolak user yang dinonaktifkan.
+*/
+
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
+    Route::get('user', [UserController::class, 'me']);
 
-    // Read-only routes accessible to all roles (superadmin, admin-toko, kasir)
-    Route::middleware('role:superadmin|admin-toko|kasir')->group(function () {
-        // Product read
-        Route::get('products', [ProductController::class, 'index']);
-        Route::get('products/{id}', [ProductController::class, 'show']);
-        Route::get('products/sku/{sku}', [ProductController::class, 'getBySku']);
-        Route::get('products/barcode/{barcode}', [ProductController::class, 'getByBarcode']);
-        Route::get('products/{productId}/stock/{warehouseId}', [ProductController::class, 'getStock']);
+    // Manajemen user (default: hanya superadmin)
+    Route::get('users', [UserController::class, 'index'])->middleware('permission:users.index');
+    Route::post('users', [UserController::class, 'store'])->middleware('permission:users.create');
+    Route::get('users/{id}', [UserController::class, 'show'])->middleware('permission:users.index');
+    Route::put('users/{id}', [UserController::class, 'update'])->middleware('permission:users.edit');
+    Route::patch('users/{id}', [UserController::class, 'update'])->middleware('permission:users.edit');
+    Route::put('users/{id}/role', [UserController::class, 'updateRole'])->middleware('permission:users.edit');
+    Route::post('users/{id}/deactivate', [UserController::class, 'deactivate'])->middleware('permission:users.deactivate');
+    Route::post('users/{id}/activate', [UserController::class, 'activate'])->middleware('permission:users.deactivate');
 
-        // Category read
-        Route::get('categories', [CategoryController::class, 'index']);
-        Route::get('categories/{id}', [CategoryController::class, 'show']);
+    // Produk: rute khusus harus sebelum products/{id}
+    Route::get('products/sku/{sku}', [ProductController::class, 'getBySku'])->middleware('permission:products.index');
+    Route::get('products/barcode/{barcode}', [ProductController::class, 'getByBarcode'])->middleware('permission:products.index');
+    Route::get('products/{productId}/stock/{warehouseId}', [ProductController::class, 'getStock'])->middleware('permission:products.view-stock');
+    Route::post('products/{productId}/stock/{warehouseId}', [ProductController::class, 'updateStock'])->middleware('permission:product-stocks.edit');
 
-        // Brand read
-        Route::get('brands', [BrandController::class, 'index']);
-        Route::get('brands/{id}', [BrandController::class, 'show']);
+    // products
+    Route::get('products', [ProductController::class, 'index'])->middleware('permission:products.index');
+    Route::get('products/{id}', [ProductController::class, 'show'])->middleware('permission:products.index');
+    Route::post('products', [ProductController::class, 'store'])->middleware('permission:products.create');
+    Route::put('products/{id}', [ProductController::class, 'update'])->middleware('permission:products.edit');
+    Route::patch('products/{id}', [ProductController::class, 'update'])->middleware('permission:products.edit');
+    Route::delete('products/{id}', [ProductController::class, 'destroy'])->middleware('permission:products.delete');
 
-        // Warehouse read
-        Route::get('warehouses', [WarehouseController::class, 'index']);
-        Route::get('warehouses/{id}', [WarehouseController::class, 'show']);
+    // categories
+    Route::get('categories', [CategoryController::class, 'index'])->middleware('permission:categories.index');
+    Route::get('categories/{id}', [CategoryController::class, 'show'])->middleware('permission:categories.index');
+    Route::post('categories', [CategoryController::class, 'store'])->middleware('permission:categories.create');
+    Route::put('categories/{id}', [CategoryController::class, 'update'])->middleware('permission:categories.edit');
+    Route::patch('categories/{id}', [CategoryController::class, 'update'])->middleware('permission:categories.edit');
+    Route::delete('categories/{id}', [CategoryController::class, 'destroy'])->middleware('permission:categories.delete');
 
-        // Product stock read
-        Route::get('product-stocks', [ProductStockController::class, 'index']);
-        Route::get('product-stocks/{id}', [ProductStockController::class, 'show']);
+    // brands
+    Route::get('brands', [BrandController::class, 'index'])->middleware('permission:brands.index');
+    Route::get('brands/{id}', [BrandController::class, 'show'])->middleware('permission:brands.index');
+    Route::post('brands', [BrandController::class, 'store'])->middleware('permission:brands.create');
+    Route::put('brands/{id}', [BrandController::class, 'update'])->middleware('permission:brands.edit');
+    Route::patch('brands/{id}', [BrandController::class, 'update'])->middleware('permission:brands.edit');
+    Route::delete('brands/{id}', [BrandController::class, 'destroy'])->middleware('permission:brands.delete');
 
-        // Stock mutation read
-        Route::get('stock-mutations', [StockMutationController::class, 'index']);
-        Route::get('stock-mutations/{id}', [StockMutationController::class, 'show']);
+    // units
+    Route::get('units', [UnitController::class, 'index'])->middleware('permission:units.index');
+    Route::get('units/{id}', [UnitController::class, 'show'])->middleware('permission:units.index');
+    Route::post('units', [UnitController::class, 'store'])->middleware('permission:units.create');
+    Route::put('units/{id}', [UnitController::class, 'update'])->middleware('permission:units.edit');
+    Route::patch('units/{id}', [UnitController::class, 'update'])->middleware('permission:units.edit');
+    Route::delete('units/{id}', [UnitController::class, 'destroy'])->middleware('permission:units.delete');
 
-        // Unit read
-        Route::get('units', [UnitController::class, 'index']);
-        Route::get('units/{id}', [UnitController::class, 'show']);
+    // warehouses
+    Route::get('warehouses', [WarehouseController::class, 'index'])->middleware('permission:warehouses.index');
+    Route::get('warehouses/{id}', [WarehouseController::class, 'show'])->middleware('permission:warehouses.index');
+    Route::post('warehouses', [WarehouseController::class, 'store'])->middleware('permission:warehouses.create');
+    Route::put('warehouses/{id}', [WarehouseController::class, 'update'])->middleware('permission:warehouses.edit');
+    Route::patch('warehouses/{id}', [WarehouseController::class, 'update'])->middleware('permission:warehouses.edit');
+    Route::delete('warehouses/{id}', [WarehouseController::class, 'destroy'])->middleware('permission:warehouses.delete');
 
-        // Customer read
-        Route::get('customers', [CustomerController::class, 'index']);
-        Route::get('customers/{id}', [CustomerController::class, 'show']);
+    // product-stocks
+    Route::get('product-stocks', [ProductStockController::class, 'index'])->middleware('permission:product-stocks.index');
+    Route::get('product-stocks/{id}', [ProductStockController::class, 'show'])->middleware('permission:product-stocks.index');
+    Route::post('product-stocks', [ProductStockController::class, 'store'])->middleware('permission:product-stocks.create');
+    Route::put('product-stocks/{id}', [ProductStockController::class, 'update'])->middleware('permission:product-stocks.edit');
+    Route::patch('product-stocks/{id}', [ProductStockController::class, 'update'])->middleware('permission:product-stocks.edit');
+    Route::delete('product-stocks/{id}', [ProductStockController::class, 'destroy'])->middleware('permission:product-stocks.delete');
 
-        // Supplier read
-        Route::get('suppliers', [SupplierController::class, 'index']);
-        Route::get('suppliers/{id}', [SupplierController::class, 'show']);
+    // customers
+    Route::get('customers', [CustomerController::class, 'index'])->middleware('permission:customers.index');
+    Route::get('customers/{id}', [CustomerController::class, 'show'])->middleware('permission:customers.index');
+    Route::post('customers', [CustomerController::class, 'store'])->middleware('permission:customers.create');
+    Route::put('customers/{id}', [CustomerController::class, 'update'])->middleware('permission:customers.edit');
+    Route::patch('customers/{id}', [CustomerController::class, 'update'])->middleware('permission:customers.edit');
+    Route::delete('customers/{id}', [CustomerController::class, 'destroy'])->middleware('permission:customers.delete');
 
-        // Purchase read
-        Route::get('purchases', [PurchaseController::class, 'index']);
-        Route::get('purchases/{id}', [PurchaseController::class, 'show']);
+    // suppliers
+    Route::get('suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers.index');
+    Route::get('suppliers/{id}', [SupplierController::class, 'show'])->middleware('permission:suppliers.index');
+    Route::post('suppliers', [SupplierController::class, 'store'])->middleware('permission:suppliers.create');
+    Route::put('suppliers/{id}', [SupplierController::class, 'update'])->middleware('permission:suppliers.edit');
+    Route::patch('suppliers/{id}', [SupplierController::class, 'update'])->middleware('permission:suppliers.edit');
+    Route::delete('suppliers/{id}', [SupplierController::class, 'destroy'])->middleware('permission:suppliers.delete');
 
-        // Cash transaction read
-        Route::get('cash-transactions', [CashTransactionController::class, 'index']);
-        Route::get('cash-transactions/{id}', [CashTransactionController::class, 'show']);
+    // stock-mutations
+    Route::get('stock-mutations', [StockMutationController::class, 'index'])->middleware('permission:stock-mutations.index');
+    Route::get('stock-mutations/{id}', [StockMutationController::class, 'show'])->middleware('permission:stock-mutations.index');
+    Route::post('stock-mutations', [StockMutationController::class, 'store'])->middleware('permission:stock-mutations.create');
+    Route::put('stock-mutations/{id}', [StockMutationController::class, 'update'])->middleware('permission:stock-mutations.edit');
+    Route::patch('stock-mutations/{id}', [StockMutationController::class, 'update'])->middleware('permission:stock-mutations.edit');
+    Route::delete('stock-mutations/{id}', [StockMutationController::class, 'destroy'])->middleware('permission:stock-mutations.delete');
 
-        // Current user
-        Route::get('/user', [UserController::class, 'me']);
-    });
+    // purchases
+    Route::get('purchases', [PurchaseController::class, 'index'])->middleware('permission:purchases.index');
+    Route::get('purchases/{id}', [PurchaseController::class, 'show'])->middleware('permission:purchases.index');
+    Route::post('purchases', [PurchaseController::class, 'store'])->middleware('permission:purchases.create');
+    Route::put('purchases/{id}', [PurchaseController::class, 'update'])->middleware('permission:purchases.edit');
+    Route::patch('purchases/{id}', [PurchaseController::class, 'update'])->middleware('permission:purchases.edit');
+    Route::delete('purchases/{id}', [PurchaseController::class, 'destroy'])->middleware('permission:purchases.delete');
 
-    // Write operations accessible to superadmin and admin-toko
-    Route::middleware('role:superadmin|admin-toko')->group(function () {
-        // Update stock quantity via product/stock endpoint
-        Route::post('products/{productId}/stock/{warehouseId}', [ProductController::class, 'updateStock']);
-        // Create stock mutations (goods receipt/issue)
-        Route::post('stock-mutations', [StockMutationController::class, 'store']);
-    });
-
-    // Super Admin only write operations (Full CRUD)
-    Route::middleware('role:superadmin')->group(function () {
-        // Product CRUD
-        Route::post('products', [ProductController::class, 'store']);
-        Route::put('products/{id}', [ProductController::class, 'update']);
-        Route::patch('products/{id}', [ProductController::class, 'update']);
-        Route::delete('products/{id}', [ProductController::class, 'destroy']);
-
-        // Category CRUD
-        Route::post('categories', [CategoryController::class, 'store']);
-        Route::put('categories/{id}', [CategoryController::class, 'update']);
-        Route::patch('categories/{id}', [CategoryController::class, 'update']);
-        Route::delete('categories/{id}', [CategoryController::class, 'destroy']);
-
-        // Brand CRUD
-        Route::post('brands', [BrandController::class, 'store']);
-        Route::put('brands/{id}', [BrandController::class, 'update']);
-        Route::patch('brands/{id}', [BrandController::class, 'update']);
-        Route::delete('brands/{id}', [BrandController::class, 'destroy']);
-
-        // Warehouse CRUD
-        Route::post('warehouses', [WarehouseController::class, 'store']);
-        Route::put('warehouses/{id}', [WarehouseController::class, 'update']);
-        Route::patch('warehouses/{id}', [WarehouseController::class, 'update']);
-        Route::delete('warehouses/{id}', [WarehouseController::class, 'destroy']);
-
-        // ProductStock CRUD
-        Route::post('product-stocks', [ProductStockController::class, 'store']);
-        Route::put('product-stocks/{id}', [ProductStockController::class, 'update']);
-        Route::patch('product-stocks/{id}', [ProductStockController::class, 'update']);
-        Route::delete('product-stocks/{id}', [ProductStockController::class, 'destroy']);
-
-        // StockMutation CRUD (update, delete)
-        Route::put('stock-mutations/{id}', [StockMutationController::class, 'update']);
-        Route::patch('stock-mutations/{id}', [StockMutationController::class, 'update']);
-        Route::delete('stock-mutations/{id}', [StockMutationController::class, 'destroy']);
-
-        // Unit CRUD
-        Route::post('units', [UnitController::class, 'store']);
-        Route::put('units/{id}', [UnitController::class, 'update']);
-        Route::patch('units/{id}', [UnitController::class, 'update']);
-        Route::delete('units/{id}', [UnitController::class, 'destroy']);
-
-        // Customer CRUD
-        Route::post('customers', [CustomerController::class, 'store']);
-        Route::put('customers/{id}', [CustomerController::class, 'update']);
-        Route::patch('customers/{id}', [CustomerController::class, 'update']);
-        Route::delete('customers/{id}', [CustomerController::class, 'destroy']);
-
-        // Supplier CRUD
-        Route::post('suppliers', [SupplierController::class, 'store']);
-        Route::put('suppliers/{id}', [SupplierController::class, 'update']);
-        Route::patch('suppliers/{id}', [SupplierController::class, 'update']);
-        Route::delete('suppliers/{id}', [SupplierController::class, 'destroy']);
-
-        // Purchase CRUD
-        Route::post('purchases', [PurchaseController::class, 'store']);
-        Route::put('purchases/{id}', [PurchaseController::class, 'update']);
-        Route::patch('purchases/{id}', [PurchaseController::class, 'update']);
-        Route::delete('purchases/{id}', [PurchaseController::class, 'destroy']);
-
-        // CashTransaction CRUD
-        Route::post('cash-transactions', [CashTransactionController::class, 'store']);
-        Route::put('cash-transactions/{id}', [CashTransactionController::class, 'update']);
-        Route::patch('cash-transactions/{id}', [CashTransactionController::class, 'update']);
-        Route::delete('cash-transactions/{id}', [CashTransactionController::class, 'destroy']);
-    });
+    // cash-transactions
+    Route::get('cash-transactions', [CashTransactionController::class, 'index'])->middleware('permission:cash-transactions.index');
+    Route::get('cash-transactions/{id}', [CashTransactionController::class, 'show'])->middleware('permission:cash-transactions.index');
+    Route::post('cash-transactions', [CashTransactionController::class, 'store'])->middleware('permission:cash-transactions.create');
+    Route::put('cash-transactions/{id}', [CashTransactionController::class, 'update'])->middleware('permission:cash-transactions.edit');
+    Route::patch('cash-transactions/{id}', [CashTransactionController::class, 'update'])->middleware('permission:cash-transactions.edit');
+    Route::delete('cash-transactions/{id}', [CashTransactionController::class, 'destroy'])->middleware('permission:cash-transactions.delete');
 });

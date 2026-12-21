@@ -121,7 +121,7 @@
             <div id="submenu-keuangan" class="{{ request()->routeIs('keuangan.*') ? '' : 'hidden' }} pl-8 pr-2 py-1 space-y-1">
                 <a href="{{ route('keuangan.kas') }}" class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('keuangan.kas') ? 'text-primary-dark font-bold bg-primary/10' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="cash-transactions.index">Kas Masuk & Keluar</a>
                 <a href="{{ route('keuangan.tagihan') }}" class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('keuangan.tagihan') ? 'text-primary-dark font-bold bg-primary/10' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="cash-transactions.index">Pembayaran Tagihan</a>
-                <a href="{{ route('keuangan.hutang') }}" class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('keuangan.hutang') ? 'text-primary-dark font-bold bg-primary/10' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="cash-transactions.index">Pembayaran Hutang</a>
+                <a href="{{ route('keuangan.hutang') }}" class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('keuangan.hutang') ? 'text-primary-dark font-bold bg-primary/10' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="payables.index">Pembayaran Hutang</a>
             </div>
         </div>
 

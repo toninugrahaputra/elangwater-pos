@@ -1,6 +1,5 @@
-// Base API URL
-// Ubah menjadi bersih seperti ini:
-const API_BASE_URL = 'http://elangwater-pos.test/api'||'http://localhost:8000/api'; // Ganti dengan URL API Anda
+// Base API URL: jalur relatif agar cookie sesi Sanctum terkirim ke host yang sama dengan halaman.
+const API_BASE_URL = '/api';
 // Helper function for API requests with proper authentication and error handling
 function getCookie(name) {
   const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
@@ -29,17 +28,23 @@ async function apiFetch(endpoint, options = {}) {
       throw new Error('Unauthorized - Redirecting to login');
     }
 
-    // Handle other HTTP errors
+    // Handle other HTTP errors. Status dan galat validasi disimpan pada error
+    // agar pemanggil bisa menampilkan pesan dari API (mis. 422).
     if (!response.ok) {
       let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+      let errorBag = null;
       try {
         const errorData = await response.json();
         errorMessage = errorData.message || errorMessage;
+        errorBag = errorData.errors || null;
       } catch (e) {
         // If response is not JSON, use status text
         // errorMessage remains as set above
       }
-      throw new Error(errorMessage);
+      const error = new Error(errorMessage);
+      error.status = response.status;
+      error.errors = errorBag;
+      throw error;
     }
 
     // Return parsed JSON, automatically unwrap 'data' wrapper if present
@@ -91,19 +96,19 @@ document.addEventListener('DOMContentLoaded', () => {
 async function loadDashboardData() {
   try {
     // Load all data in parallel using apiFetch
+    // Pakai allSettled: user dengan permission terbatas boleh mendapat 403 pada
+    // sebagian endpoint, dan halaman tetap harus tampil dengan data yang boleh dilihat.
+    const endpoints = ['/products', '/categories', '/brands', '/units',
+                       '/warehouses', '/product-stocks', '/stock-mutations',
+                       '/customers', '/suppliers'];
+    const results = await Promise.allSettled(endpoints.map(e => apiFetch(e)));
+    const failed = results.filter(r => r.status === 'rejected' && r.reason?.status !== 403);
+    if (failed.length > 0) {
+      throw failed[0].reason;
+    }
     const [products, categories, brands, units,
            warehouses, productStocks, stockMutations,
-           customers, suppliers] = await Promise.all([
-      apiFetch('/products'),
-      apiFetch('/categories'),
-      apiFetch('/brands'),
-      apiFetch('/units'),
-      apiFetch('/warehouses'),
-      apiFetch('/product-stocks'),
-      apiFetch('/stock-mutations'),
-      apiFetch('/customers'),
-      apiFetch('/suppliers')
-    ]);
+           customers, suppliers] = results.map(r => r.status === 'fulfilled' ? r.value : []);
 
     // Populate state
     state.products = products;

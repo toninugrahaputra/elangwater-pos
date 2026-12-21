@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -58,7 +60,7 @@ class LoginController extends Controller
 
     protected function credentials(Request $request): array
     {
-        return $request->only('email', 'password');
+        return $request->only('email', 'password') + ['is_active' => true];
     }
 
     public function username(): string
@@ -89,7 +91,7 @@ class LoginController extends Controller
 
     protected function guard()
     {
-        return Auth::guard();
+        return Auth::guard('web');
     }
 
     public function logout(Request $request)
@@ -146,10 +148,17 @@ class LoginController extends Controller
 
     protected function sendFailedLoginResponse(Request $request)
     {
+        // Pesan khusus hanya diberikan bila kata sandi benar, agar tidak
+        // membuka informasi akun kepada orang yang tidak punya kata sandi.
+        $user = User::where('email', $request->input('email'))->first();
+        $message = ($user && ! $user->is_active && Hash::check((string) $request->input('password'), $user->password))
+            ? 'Akun Anda dinonaktifkan. Hubungi administrator.'
+            : 'Email atau kata sandi salah.';
+
         return back()
             ->withInput($request->only('email', 'remember'))
             ->withErrors([
-                'email' => 'Email atau kata sandi salah.',
+                'email' => $message,
             ]);
     }
 
