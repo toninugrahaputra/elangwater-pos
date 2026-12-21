@@ -72,6 +72,10 @@ Jangan menjalankan `db:seed` pada deploy rutin. Jangan pernah menjalankan `migra
 
 `php artisan db:seed --class=PermissionSeeder --force` hanya dijalankan bila daftar permission di kode bertambah. Seeder itu mengembalikan permission setiap role ke default (lihat `docs/PERMISSIONS.md`), jadi perubahan role yang dilakukan manual di database ikut tertimpa.
 
+## Migrasi tabel pembelian (item 9)
+
+Migrasi `2026_12_21_100300_upgrade_purchases_for_payables` mengubah tabel `purchases` dan `purchase_items` (nama kolom `total_amount` menjadi `total`, `quantity` menjadi `qty`, dan `supplier_id` pindah dari `users` ke `suppliers`). Migrasi ini sengaja berhenti dengan galat yang jelas bila `purchases` sudah berisi data, karena data lama tidak bisa dipindahkan otomatis tanpa memetakan supplier dari `users`. Pada database kosong (kondisi produksi saat ini) migrasi berjalan normal. Jangan menghapus pengaman itu tanpa rencana pemindahan data.
+
 ## Pemeriksaan setelah deploy
 
 - `GET /up` membalas 200.

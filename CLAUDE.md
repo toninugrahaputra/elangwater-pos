@@ -90,8 +90,20 @@ The application uses MySQL with the following key tables (based on PRD requireme
 - **warehouses** - Multi-warehouse inventory system
 - **product_stocks** - Current stock levels per product per warehouse
 - **stock_mutations** - Stock movement history (incoming, outgoing, adjustments)
-- **users** - Authentication (Laravel default)
+- **users** - Authentication (Laravel default); `is_active` false blocks login and API
+- **suppliers** - Supplier sendiri (bukan baris `users`); `purchases.supplier_id` mengacu ke sini dengan `restrict`
+- **purchases / purchase_items** - Status satu arah: `pending` ke `completed` (stok bertambah) atau `cancelled`; hanya `pending` yang boleh diubah atau dihapus
+- **supplier_payments** - Pembayaran hutang; immutable (tanpa update/delete)
+- **purchase_returns / purchase_return_items** - Retur pembelian; immutable, mengurangi stok dan hutang
+- **activity_logs** - Log login dan logout
 - **roles & permissions** - Using Spatie Laravel Permission package
+
+### Aturan yang tidak boleh dilanggar
+- Uang dihitung dalam sen (`App\Support\Money`), bukan float. Kolom uang `decimal(15,2)`.
+- Hutang supplier adalah turunan: `total - sum(pembayaran) - sum(retur)`. Jangan membuat kolom saldo. `purchases.payment_status` hanya diubah oleh `PayableService::refreshPaymentStatus()`.
+- Setiap perubahan stok lewat `StockService` di dalam `DB::transaction` milik pemanggil, agar stok, `stock_mutations`, dan dokumen asal berhasil atau gagal bersama.
+- FK lama memakai `onDelete('cascade')`, jadi aturan "tidak bisa dihapus bila dipakai" harus ada di service (`BusinessRuleException`, 422), bukan mengandalkan database.
+- Akses ditentukan permission (lihat `docs/PERMISSIONS.md`), bukan nama role. `data-permission` di Blade hanya untuk tampilan.
 
 ## Configuration
 - Environment variables in `.env` file
