@@ -30,3 +30,71 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    let cashFlow = [
+        { journalNo: 'JRN-2026-045', date: '2026-06-23', type: 'Masuk', category: 'Penjualan POS', remark: 'Penjualan POS Cash Shift Pagi', amount: 3500000 },
+        { journalNo: 'JRN-2026-046', date: '2026-06-23', type: 'Keluar', category: 'Operasional', remark: 'Beli Bensin Delivery Truck', amount: 250000 }
+    ];
+
+    function renderKeuanganKas() {
+        let table = document.getElementById('keu-kas-table-body');
+        if (!table) return;
+        table.innerHTML = '';
+        cashFlow.forEach(j => {
+            let badgeClass = j.type === 'Masuk' ? 'text-green-600 bg-green-50' : 'text-red-500 bg-red-50';
+            table.innerHTML += `
+                <tr>
+                    <td class="py-3 px-4 font-mono font-bold">${j.journalNo}</td>
+                    <td class="py-3 px-4 text-zinc-500">${j.date}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${badgeClass}">${j.type}</span></td>
+                    <td class="py-3 px-4 font-semibold">${j.category}</td>
+                    <td class="py-3 px-4 text-zinc-600">${j.remark}</td>
+                    <td class="py-3 px-4 text-right font-black ${j.type === 'Masuk' ? 'text-green-600' : 'text-red-500'}">
+                        Rp ${j.amount.toLocaleString('id-ID')}
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function openCashFlowModal() {
+        const values = await Dialog.form({
+            title: 'Catat Kas Arus Keuangan',
+            submitLabel: 'Simpan Jurnal',
+            fields: [
+                {
+                    name: 'type',
+                    label: 'Jenis Arus Kas',
+                    type: 'select',
+                    required: true,
+                    options: [
+                        { value: 'Masuk', label: 'Kas Masuk (Pemasukan)' },
+                        { value: 'Keluar', label: 'Kas Keluar (Pengeluaran)' },
+                    ],
+                },
+                { name: 'category', label: 'Kategori Kas', type: 'text', required: true, placeholder: 'e.g. Listrik, Operasional, POS' },
+                { name: 'remark', label: 'Keterangan Rinci', type: 'textarea', placeholder: 'Keterangan rinci transaksi' },
+                { name: 'amount', label: 'Jumlah (Rupiah)', type: 'number', min: 1, step: 1, required: true, placeholder: '0' },
+            ],
+        });
+        if (values) {
+            cashFlow.unshift({
+                journalNo: 'JRN-2026-0' + (47 + cashFlow.length),
+                date: new Date().toISOString().slice(0, 10),
+                type: values.type,
+                category: values.category,
+                remark: values.remark || '-',
+                amount: parseInt(values.amount, 10) || 0
+            });
+            renderKeuanganKas();
+            toast.success('Arus kas berhasil dibukukan.', 'Tercatat');
+        }
+    }
+
+    function pageInit() {
+        renderKeuanganKas();
+    }
+</script>
+@endpush

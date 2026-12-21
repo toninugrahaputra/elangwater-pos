@@ -183,7 +183,7 @@ async function submitPay(event) {
     await apiRequest(`/purchases/${state.payingId}/payments`, { method: 'POST', body: JSON.stringify(body) });
     closePay();
     await refresh();
-    window.Swal?.fire({ icon: 'success', title: 'Berhasil', text: 'Pembayaran berhasil dicatat.', timer: 1600, showConfirmButton: false });
+    window.toast?.success('Pembayaran berhasil dicatat.');
   } catch (error) {
     showPayErrors(error.status === 403 ? new Error('Anda tidak memiliki izin untuk aksi ini.') : error);
   } finally {

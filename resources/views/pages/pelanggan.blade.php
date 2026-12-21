@@ -37,60 +37,51 @@
 
 @push('scripts')
 <script>
-    function getXsrfToken() {
-        const match = document.cookie.match(/(^| )XSRF-TOKEN=([^;]+)/);
-        return match ? decodeURIComponent(match[2]) : '';
+    function renderCustomers() {
+        let table = document.getElementById('customer-table-body');
+        if (!table) return;
+        table.innerHTML = '';
+        customers.forEach((c, idx) => {
+            table.innerHTML += `
+                <tr>
+                    <td class="py-3 px-4 font-bold">${c.name}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded font-semibold text-[10px]">${c.type}</span></td>
+                    <td class="py-3 px-4 font-mono">${c.phone}</td>
+                    <td class="py-3 px-4 text-zinc-500">${c.address}</td>
+                    <td class="py-3 px-4 font-semibold">Rp ${c.spend.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-4 font-bold ${c.debt > 0 ? 'text-red-500' : 'text-green-600'}">Rp ${c.debt.toLocaleString('id-ID')}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button type="button" onclick="Dialog.show({ title: 'Riwayat Belanja', html: '<p class=&quot;text-sm text-zinc-600&quot;>Riwayat pembelian customer ini akan ditarik dari database di backend.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
+                    </td>
+                </tr>
+            `;
+        });
     }
 
     async function openAddCustomerModal() {
-        const res = await Swal.fire({
+        const values = await Dialog.form({
             title: 'Tambah Pelanggan Baru',
-            html: `
-                <input id="c-name" class="swal2-input" placeholder="Nama Pelanggan / Toko">
-                <select id="c-type" class="swal2-input">
-                    <option>Retail</option>
-                    <option>Agen</option>
-                    <option>Distributor</option>
-                    <option>Toko</option>
-                    <option>Kantor</option>
-                </select>
-                <input id="c-phone" class="swal2-input" placeholder="No. Telp">
-                <input id="c-address" class="swal2-input" placeholder="Alamat / Wilayah">
-            `,
-            showCancelButton: true,
-            confirmButtonText: 'Simpan',
-            cancelButtonText: 'Batal',
-            preConfirm: async () => {
-                const payload = {
-                    name: document.getElementById('c-name').value.trim(),
-                    type: document.getElementById('c-type').value,
-                    phone: document.getElementById('c-phone').value.trim() || null,
-                    address: document.getElementById('c-address').value.trim() || null,
-                };
-                try {
-                    const response = await fetch('/api/customers', {
-                        method: 'POST',
-                        credentials: 'include',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-XSRF-TOKEN': getXsrfToken(),
-                        },
-                        body: JSON.stringify(payload),
-                    });
-                    const body = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        const firstError = body.errors ? Object.values(body.errors)[0]?.[0] : null;
-                        Swal.showValidationMessage(firstError || body.message || 'Gagal menyimpan pelanggan.');
-                        return false;
-                    }
-                    return body;
-                } catch (e) {
-                    Swal.showValidationMessage(e.message || 'Gagal terhubung ke server.');
-                    return false;
-                }
-            }
+            submitLabel: 'Simpan Pelanggan',
+            fields: [
+                { name: 'name', label: 'Nama Pelanggan / Toko', type: 'text', required: true, placeholder: 'Nama Pelanggan / Toko' },
+                { name: 'type', label: 'Tipe Pelanggan', type: 'select', required: true, options: ['Retail', 'Agen', 'Distributor', 'Toko', 'Kantor'] },
+                { name: 'phone', label: 'No. Telepon', type: 'tel', placeholder: '08xxxxxxxxxx' },
+                { name: 'address', label: 'Alamat / Wilayah', type: 'textarea', placeholder: 'Alamat / Wilayah' },
+            ],
         });
+        if (values) {
+            customers.unshift({
+                name: values.name,
+                type: values.type,
+                phone: values.phone || '-',
+                address: values.address || '-',
+                spend: 0,
+                debt: 0
+            });
+            renderCustomers();
+            toast.success('Pelanggan baru terdaftar.');
+        }
+    }
 
         if (res.isConfirmed) {
             Swal.fire('Berhasil', 'Pelanggan baru berhasil disimpan!', 'success');

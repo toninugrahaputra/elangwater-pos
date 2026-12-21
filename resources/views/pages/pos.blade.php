@@ -135,39 +135,29 @@
         renderPOSCart();
     }
 
-    function simulateBarcodeScan() {
-        Swal.fire({
+    async function simulateBarcodeScan() {
+        const result = await Dialog.form({
             title: 'Scan Barcode',
-            input: 'text',
-            inputPlaceholder: 'Masukkan kode barcode produk',
-            showCancelButton: true,
-            confirmButtonText: 'Cari',
-            cancelButtonText: 'Batal',
-        }).then(async (res) => {
-            if (!res.isConfirmed || !res.value) return;
-            try {
-                const response = await fetch(`/api/products/barcode/${encodeURIComponent(res.value.trim())}`, {
-                    credentials: 'include',
-                    headers: { Accept: 'application/json' },
-                });
-                if (!response.ok) {
-                    Swal.fire('Tidak Ditemukan', 'Produk dengan barcode tersebut tidak ditemukan.', 'warning');
-                    return;
-                }
-                const json = await response.json();
-                const product = json.data || json;
-                if (product && product.id) {
-                    addToPOSCart(product.id);
-                }
-            } catch (err) {
-                Swal.fire('Error', err.message, 'error');
-            }
+            description: 'Masukkan atau pindai kode barcode produk.',
+            submitLabel: 'Tambahkan',
+            values: { barcode: '8991234560012' },
+            fields: [
+                { name: 'barcode', label: 'Kode Barcode', type: 'text', required: true, placeholder: '8991234560012' },
+            ],
         });
+        if (!result) return;
+        const product = products.find(p => p.barcode === result.barcode);
+        if (product) {
+            addToPOSCart(product.id);
+            toast.success(`${product.name} ditambahkan ke keranjang.`, 'Barcode ditemukan');
+        } else {
+            toast.warning(`Produk dengan barcode "${result.barcode}" tidak ditemukan.`, 'Tidak ditemukan');
+        }
     }
 
     function holdActiveBill() {
-        if (typeof posCart === 'undefined' || posCart.length === 0) {
-            Swal.fire('Keranjang Kosong', 'Tambahkan item ke keranjang sebelum menangguhkan transaksi.', 'warning');
+        if (posCart.length === 0) {
+            toast.warning('Tambahkan item ke keranjang sebelum menangguhkan transaksi.', 'Keranjang Kosong');
             return;
         }
         const custSel = document.getElementById('pos-customer-select');
@@ -180,30 +170,29 @@
         });
         clearPOSCart();
         document.getElementById('hold-bills-count').innerText = holdBills.length;
-        Swal.fire('Bill Ditangguhkan', 'Transaksi berhasil disimpan sementara.', 'success');
+        toast.success('Transaksi berhasil disimpan sementara.', 'Bill Ditangguhkan');
     }
 
     function openHoldBillsModal() {
         if (holdBills.length === 0) {
-            Swal.fire('Tidak ada Hold Bills', 'Belum ada struk transaksi yang ditangguhkan.', 'info');
+            toast.info('Belum ada struk transaksi yang ditangguhkan.', 'Tidak ada Hold Bills');
             return;
         }
 
-        let listHTML = holdBills.map((hb, idx) => `
-            <div class="flex items-center justify-between p-3 border-b border-cream-dark text-xs">
-                <div>
-                    <p class="font-bold">Customer: ${hb.customer}</p>
-                    <p class="text-zinc-500">Jam: ${hb.date} (${hb.cart.length} item)</p>
+        const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        let listHTML = holdBills.map((hb) => `
+            <div class="flex items-center justify-between gap-3 py-3 border-b border-cream-dark last:border-b-0 text-sm">
+                <div class="min-w-0">
+                    <p class="font-bold text-zinc-900 truncate">Customer: ${escHtml(hb.customer)}</p>
+                    <p class="text-xs text-zinc-500">Jam: ${escHtml(hb.date)} (${hb.cart.length} item)</p>
                 </div>
-                <button onclick="resumeBill(${hb.id})" class="bg-primary hover:bg-primary-dark font-bold text-xs px-3 py-1.5 rounded-lg">Buka</button>
+                <button type="button" onclick="resumeBill(${hb.id})" class="btn btn-primary shrink-0">Buka</button>
             </div>
         `).join('');
 
-        Swal.fire({
+        Dialog.show({
             title: 'Daftar Hold Bills',
-            html: `<div class="text-left max-h-60 overflow-y-auto">${listHTML}</div>`,
-            showConfirmButton: false,
-            showCloseButton: true
+            html: `<div class="divide-y divide-cream-dark">${listHTML}</div>`,
         });
     }
 
@@ -215,7 +204,7 @@
             document.getElementById('hold-bills-count').innerText = holdBills.length;
             recalculatePOSCartTotal();
             renderPOSCart();
-            Swal.close();
+            Dialog.close();
         }
     }
 

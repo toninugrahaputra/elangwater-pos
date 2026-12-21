@@ -77,74 +77,69 @@
 </div>
 
 <!-- Modal pembayaran -->
-<div id="hutang-pay-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
-            <span class="font-bold text-base">Catat Pembayaran Hutang</span>
-            <button type="button" onclick="hutangClosePay()" class="p-1 rounded-lg hover:bg-primary-dark" aria-label="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-        <form id="hutang-pay-form" class="p-6 space-y-4" novalidate>
-            <div class="bg-cream/50 border border-cream-dark rounded-xl p-3 text-sm">
-                <p id="hutang-pay-invoice" class="font-bold"></p>
-                <p class="text-xs text-zinc-500 mt-1">Sisa hutang: <b id="hutang-pay-outstanding" class="text-red-500"></b></p>
+<x-dialog id="hutang-pay-modal" title="Catat Pembayaran Hutang" size="form" onclose="hutangClosePay()">
+    <form id="hutang-pay-form" class="flex flex-col flex-1 min-h-0" novalidate>
+        <div class="dlg-body">
+            <div class="bg-cream/60 border border-cream-dark rounded-xl px-4 py-3 text-sm">
+                <p id="hutang-pay-invoice" class="font-bold text-zinc-900"></p>
+                <p class="text-xs text-zinc-500 mt-1">Sisa hutang: <b id="hutang-pay-outstanding" class="text-red-600"></b></p>
             </div>
-            <div>
-                <label class="text-xs font-bold text-zinc-500 block mb-1" for="hutang-pay-amount">Jumlah Dibayar <span class="text-red-500">*</span></label>
+            <div class="field">
+                <label class="field-label" for="hutang-pay-amount">Jumlah Dibayar <span class="text-red-500">*</span></label>
                 <div class="flex gap-2">
-                    <input id="hutang-pay-amount" name="amount" type="text" inputmode="decimal" required class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white">
-                    <button type="button" id="hutang-pay-full" class="px-3 rounded-xl border border-cream-dark text-xs font-bold hover:bg-cream whitespace-nowrap">Lunasi</button>
+                    <input id="hutang-pay-amount" name="amount" type="text" inputmode="decimal" required class="field-input flex-1 min-w-0">
+                    <button type="button" id="hutang-pay-full" class="btn btn-secondary">Lunasi</button>
                 </div>
-                <p data-error-for="amount" class="text-[11px] text-red-600 mt-1 hidden"></p>
+                <p data-error-for="amount" class="field-error hidden" role="alert"></p>
             </div>
-            <div>
-                <label class="text-xs font-bold text-zinc-500 block mb-1" for="hutang-pay-date">Tanggal Bayar</label>
-                <input id="hutang-pay-date" name="paid_at" type="date" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm">
-                <p data-error-for="paid_at" class="text-[11px] text-red-600 mt-1 hidden"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+                <div class="field">
+                    <label class="field-label" for="hutang-pay-date">Tanggal Bayar</label>
+                    <input id="hutang-pay-date" name="paid_at" type="date" class="field-input">
+                    <p data-error-for="paid_at" class="field-error hidden" role="alert"></p>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="hutang-pay-method">Metode <span class="text-red-500">*</span></label>
+                    <input id="hutang-pay-method" name="method" type="text" list="hutang-methods" maxlength="50" required class="field-input">
+                    <datalist id="hutang-methods"><option value="Transfer"><option value="Tunai"><option value="Giro"></datalist>
+                    <p data-error-for="method" class="field-error hidden" role="alert"></p>
+                </div>
             </div>
-            <div>
-                <label class="text-xs font-bold text-zinc-500 block mb-1" for="hutang-pay-method">Metode <span class="text-red-500">*</span></label>
-                <input id="hutang-pay-method" name="method" type="text" list="hutang-methods" maxlength="50" required class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm">
-                <datalist id="hutang-methods"><option value="Transfer"><option value="Tunai"><option value="Giro"></datalist>
-                <p data-error-for="method" class="text-[11px] text-red-600 mt-1 hidden"></p>
+            <div class="field">
+                <label class="field-label" for="hutang-pay-reference">Nomor Referensi</label>
+                <input id="hutang-pay-reference" name="reference" type="text" maxlength="255" class="field-input">
+                <p data-error-for="reference" class="field-error hidden" role="alert"></p>
             </div>
-            <div>
-                <label class="text-xs font-bold text-zinc-500 block mb-1" for="hutang-pay-reference">Nomor Referensi</label>
-                <input id="hutang-pay-reference" name="reference" type="text" maxlength="255" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm">
-                <p data-error-for="reference" class="text-[11px] text-red-600 mt-1 hidden"></p>
+            <div class="field">
+                <label class="field-label" for="hutang-pay-notes">Catatan</label>
+                <textarea id="hutang-pay-notes" name="notes" rows="2" class="field-input"></textarea>
             </div>
-            <div>
-                <label class="text-xs font-bold text-zinc-500 block mb-1" for="hutang-pay-notes">Catatan</label>
-                <textarea id="hutang-pay-notes" name="notes" rows="2" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 w-full text-sm"></textarea>
-            </div>
-            <p id="hutang-pay-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2" role="alert"></p>
-            <div class="flex gap-2 pt-1">
-                <button type="button" onclick="hutangClosePay()" class="flex-1 py-2.5 rounded-xl border border-cream-dark text-sm font-bold hover:bg-cream">Batal</button>
-                <button type="submit" id="hutang-pay-submit" class="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-zinc-900 text-sm font-bold disabled:opacity-60">Simpan Pembayaran</button>
-            </div>
-        </form>
-    </div>
-</div>
+            <p id="hutang-pay-error" class="hidden field-summary-error" role="alert"></p>
+        </div>
+        <div class="dlg-footer">
+            <button type="button" onclick="hutangClosePay()" class="btn btn-secondary">Batal</button>
+            <button type="submit" id="hutang-pay-submit" class="btn btn-primary">Simpan Pembayaran</button>
+        </div>
+    </form>
+</x-dialog>
 
 <!-- Modal riwayat -->
-<div id="hutang-history-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl border border-cream-dark w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div class="bg-primary p-4 text-zinc-900 flex items-center justify-between">
-            <span id="hutang-history-title" class="font-bold text-base">Riwayat Pembayaran</span>
-            <button type="button" onclick="hutangCloseHistory()" class="p-1 rounded-lg hover:bg-primary-dark" aria-label="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-        <div class="p-6 space-y-4">
-            <div id="hutang-history-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[480px] text-left">
-                    <thead>
-                        <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
-                            <th class="py-2 px-3">Tanggal</th><th class="py-2 px-3">Jumlah</th><th class="py-2 px-3">Metode</th><th class="py-2 px-3">Referensi</th><th class="py-2 px-3">Dicatat oleh</th>
-                        </tr>
-                    </thead>
-                    <tbody class="text-xs divide-y divide-cream-dark" id="hutang-history-body"></tbody>
-                </table>
-            </div>
+<x-dialog id="hutang-history-modal" title="Riwayat Pembayaran" title-id="hutang-history-title" size="wide" onclose="hutangCloseHistory()">
+    <div class="dlg-body">
+        <div id="hutang-history-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[480px] text-start">
+                <thead>
+                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                        <th class="py-2 px-3">Tanggal</th><th class="py-2 px-3">Jumlah</th><th class="py-2 px-3">Metode</th><th class="py-2 px-3">Referensi</th><th class="py-2 px-3">Dicatat oleh</th>
+                    </tr>
+                </thead>
+                <tbody class="text-xs divide-y divide-cream-dark" id="hutang-history-body"></tbody>
+            </table>
         </div>
     </div>
-</div>
+    <x-slot:footer>
+        <button type="button" onclick="hutangCloseHistory()" class="btn btn-secondary">Tutup</button>
+    </x-slot:footer>
+</x-dialog>
 @endsection

@@ -33,8 +33,8 @@
                     </thead>
                     <tbody>
                         <tr class="border-b border-cream/50"><td class="py-2 font-semibold">admin.elang</td><td class="py-2">Super Admin</td><td class="py-2">Semua Fitur</td><td class="py-2 text-right text-zinc-400">Default</td></tr>
-                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">lia.kasir</td><td class="py-2">Kasir</td><td class="py-2">POS, Kas Kecil</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="Swal.fire('Info', 'User default tidak bisa dihapus', 'info')">Hapus</td></tr>
-                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">budi.driver</td><td class="py-2">Distributor / Driver</td><td class="py-2">DO, Upload Bukti</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="Swal.fire('Info', 'User default tidak bisa dihapus', 'info')">Hapus</td></tr>
+                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">lia.kasir</td><td class="py-2">Kasir</td><td class="py-2">POS, Kas Kecil</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="toast.info('User default tidak bisa dihapus.')">Hapus</td></tr>
+                        <tr class="border-b border-cream/50"><td class="py-2 font-semibold">budi.driver</td><td class="py-2">Distributor / Driver</td><td class="py-2">DO, Upload Bukti</td><td class="py-2 text-right text-red-500 cursor-pointer" onclick="toast.info('User default tidak bisa dihapus.')">Hapus</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -94,7 +94,7 @@
                     </div>
                     <div>
                         <label class="font-bold text-zinc-500 block mb-1">Upload File Logo Struk</label>
-                        <button onclick="Swal.fire('Upload File', 'Pilih file logo untuk struk belanja Anda', 'info')" class="bg-cream border border-cream-dark text-zinc-700 font-bold px-4 py-2 rounded-xl w-full flex items-center justify-center gap-1">
+                        <button type="button" onclick="toast.info('Pilih file logo untuk struk belanja Anda.', 'Upload File')" class="bg-cream border border-cream-dark text-zinc-700 font-bold px-4 py-2 rounded-xl w-full flex items-center justify-center gap-1">
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pilih Gambar Logo
                         </button>
                     </div>
