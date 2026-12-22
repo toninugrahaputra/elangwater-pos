@@ -777,6 +777,7 @@ function clearProductFormErrors(form) {
   });
   form?.querySelectorAll('.field-input').forEach((input) => {
     input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
     input.classList.remove('field-invalid');
   });
 }
@@ -794,11 +795,13 @@ function showProductFormErrors(form, error) {
     if (p) {
       p.textContent = msg;
       p.classList.remove('hidden');
+      if (!p.id) p.id = `new-prod-${field}-error`;
     }
     const input = form?.querySelector(`[name="${field}"]`);
     if (input) {
       input.setAttribute('aria-invalid', 'true');
       input.classList.add('field-invalid');
+      if (p?.id) input.setAttribute('aria-describedby', p.id);
       if (!firstInvalid) firstInvalid = input;
     }
   });
