@@ -643,6 +643,9 @@ function syncStaticDialog(backdrop) {
   const isRegistered = openStack.some((item) => item.backdrop === backdrop);
 
   if (!isHidden && !isRegistered) {
+    if (backdrop.parentElement && backdrop.parentElement !== document.body) {
+      document.body.appendChild(backdrop);
+    }
     const prev = document.activeElement;
     if (prev && prev !== document.body && !backdrop.contains(prev)) {
       staticTriggers.set(backdrop, prev);
@@ -672,6 +675,9 @@ function initStaticDialogs() {
   const bind = (backdrop) => {
     if (backdrop.dataset.dlgBound) return;
     backdrop.dataset.dlgBound = '1';
+    if (backdrop.parentElement && backdrop.parentElement !== document.body) {
+      document.body.appendChild(backdrop);
+    }
     backdrop.addEventListener('mousedown', (event) => {
       if (event.target === backdrop) {
         closeStaticDialog(backdrop);
