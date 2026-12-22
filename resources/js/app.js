@@ -1,10 +1,11 @@
-import { apiFetch, API_BASE_URL } from './api.js';
+import { apiFetch, apiFetchAll, API_BASE_URL } from './api.js';
 import { Dialog, toast } from './dialog.js';
 import './master-data.js';
 import './payables.js';
 import './purchase-returns.js';
 import './exports.js';
 import './sidebar.js';
+import { initPagers } from './table-pager.js';
 import { showLoading, clearLoading, showEmpty, showFetchError, failPendingLoading } from './ui-states.js';
 
 // State management - will be populated from API
@@ -35,6 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
+  // Dipasang sebelum data dimuat agar baris langsung terbagi per halaman.
+  initPagers();
+
   // Load initial data
   loadDashboardData();
 
@@ -63,7 +67,7 @@ async function loadDashboardData() {
     // sebagian endpoint, dan halaman tetap harus tampil dengan data yang boleh dilihat.
     const endpoints = ['/products?per_page=1000', '/categories?per_page=100', '/brands?per_page=100', '/units?per_page=100',
                        '/warehouses?per_page=100', '/product-stocks?per_page=1000', '/stock-mutations',
-                       '/customers', '/suppliers'];
+                       '/customers?per_page=100', '/suppliers?per_page=100'];
     const results = await Promise.allSettled(endpoints.map(e => apiFetch(e)));
     const failed = results.filter(r => r.status === 'rejected' && r.reason?.status !== 403);
     if (failed.length > 0) {
@@ -367,7 +371,7 @@ async function renderKartuStok() {
 // Customer Management Functions
 async function renderCustomers() {
   try {
-    const customers = await apiFetch('/customers');
+    const customers = await apiFetchAll('/customers');
     state.customers = customers;
 
     let table = document.getElementById('customer-table-body');
@@ -402,7 +406,7 @@ async function renderCustomers() {
 // Supplier Management Functions
 async function renderSuppliers() {
   try {
-    const suppliers = await apiFetch('/suppliers');
+    const suppliers = await apiFetchAll('/suppliers');
     state.suppliers = suppliers;
 
     let table = document.getElementById('supplier-table-body');
@@ -437,10 +441,10 @@ async function renderSuppliers() {
 // Purchase Management Functions
 async function renderPembelian() {
   try {
-    const purchases = await apiFetch('/purchases');
-
     let table = document.getElementById('po-table-body');
     if (!table) return;
+
+    const purchases = await apiFetchAll('/purchases');
 
     clearLoading(table);
     if (!purchases.length) {
@@ -1244,8 +1248,10 @@ function filterPOSCategory(e, cat) {
 
   let cards = document.querySelectorAll('#pos-catalog-grid > div');
   cards.forEach(card => {
-    let category = card.querySelector('span').innerText;
-    if (cat === '' || category === cat.toUpperCase()) {
+    // textContent: kartu di halaman lain tersembunyi, sehingga innerText-nya tidak konsisten.
+    // Awalan dipakai agar "Botol" mencakup "Botol Besar", "Botol Kecil", dan seterusnya.
+    let category = (card.querySelector('span')?.textContent || '').trim().toLowerCase();
+    if (cat === '' || category.startsWith(cat.toLowerCase())) {
       card.style.display = 'flex';
     } else {
       card.style.display = 'none';
