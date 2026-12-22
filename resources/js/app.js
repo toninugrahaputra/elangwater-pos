@@ -8,6 +8,7 @@ import './exports.js';
 import { saleTotals, showReceipt } from './sales.js';
 import { today } from './deliveries.js';
 import { priceCart } from './wholesale.js';
+import './stock-opname.js';
 import './account.js';
 import './sidebar.js';
 import { initPagers } from './table-pager.js';
@@ -130,7 +131,7 @@ const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
 // Product Management Functions
 const MUTATION_LABELS = {
   adjustment: 'Penyesuaian', purchase: 'Pembelian', purchase_return: 'Retur pembelian',
-  sale: 'Penjualan', sale_cancel: 'Pembatalan penjualan',
+  sale: 'Penjualan', sale_cancel: 'Pembatalan penjualan', stock_opname: 'Stock opname',
   transfer: 'Permohonan transfer', transfer_in: 'Transfer masuk', transfer_out: 'Transfer keluar',
 };
 const mutationLabel = (type) => escHtml(MUTATION_LABELS[type] ?? type ?? '-');

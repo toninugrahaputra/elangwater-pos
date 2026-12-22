@@ -70,7 +70,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         $page('/masuk', 'pages.inventori.masuk', 'stock-mutations.index', 'masuk');
         $page('/keluar', 'pages.inventori.keluar', 'stock-mutations.index', 'keluar');
         $page('/transfer', 'pages.inventori.transfer', 'transfers.index', 'transfer');
-        $page('/opname', 'pages.inventori.opname', 'stock-mutations.index', 'opname');
+        $page('/opname', 'pages.inventori.opname', 'stock-mutations.create', 'opname');
         $page('/kartu-stok', 'pages.inventori.kartu-stok', 'stock-mutations.index', 'kartu-stok');
     });
 

@@ -57,6 +57,7 @@ class WarehouseRepository implements WarehouseRepositoryInterface
     {
         return \App\Models\ProductStock::where('warehouse_id', $id)->where('quantity', '!=', 0)->count()
             + \App\Models\StockMutation::where('warehouse_id', $id)->count()
-            + \App\Models\Purchase::where('warehouse_id', $id)->count();
+            + \App\Models\Purchase::where('warehouse_id', $id)->count()
+            + \App\Models\StockOpname::where('warehouse_id', $id)->count();
     }
 }

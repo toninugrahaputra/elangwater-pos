@@ -19,6 +19,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\StockOpnameController;
 use App\Http\Controllers\WholesaleController;
 use App\Http\Controllers\DeliveryController;
 
@@ -162,6 +163,21 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id')->middleware('permission:sales.index');
     Route::post('sales', [SaleController::class, 'store'])->middleware('permission:pos.checkout');
     Route::post('sales/{id}/cancel', [SaleController::class, 'cancel'])->whereNumber('id')->middleware('permission:sales.delete');
+
+    // Stock opname. Stok hanya berubah lewat approve.
+    Route::prefix('stock-opnames')->middleware('permission:stock-mutations.create')->group(function () {
+        Route::get('/', [StockOpnameController::class, 'index']);
+        Route::post('/', [StockOpnameController::class, 'store']);
+        Route::get('{id}', [StockOpnameController::class, 'show'])->whereNumber('id');
+        Route::put('{id}/items/{itemId}/count', [StockOpnameController::class, 'count'])->whereNumber(['id', 'itemId']);
+        Route::put('{id}/items/{itemId}/reason', [StockOpnameController::class, 'explain'])->whereNumber(['id', 'itemId']);
+        Route::post('{id}/submit', [StockOpnameController::class, 'submit'])->whereNumber('id');
+        Route::post('{id}/cancel', [StockOpnameController::class, 'cancel'])->whereNumber('id');
+        Route::middleware('permission:stock-mutations.approve')->group(function () {
+            Route::post('{id}/send-back', [StockOpnameController::class, 'sendBack'])->whereNumber('id');
+            Route::post('{id}/approve', [StockOpnameController::class, 'approve'])->whereNumber('id');
+        });
+    });
 
     // Delivery Order. Status hanya berubah lewat aksi di bawah; tidak ada rute DELETE.
     Route::post('sales/{saleId}/delivery', [DeliveryController::class, 'store'])->whereNumber('saleId')->middleware('permission:sales.create');

@@ -110,7 +110,8 @@ Catatan keputusan:
 | `/master/satuan` | `units.index` |
 | `/inventori/gudang` | `warehouses.index` |
 | `/inventori/stok` | `product-stocks.index` |
-| `/inventori/masuk`, `/keluar`, `/opname`, `/kartu-stok` | `stock-mutations.index` |
+| `/inventori/masuk`, `/keluar`, `/kartu-stok` | `stock-mutations.index` |
+| `/inventori/opname` | `stock-mutations.create` (setujui: `stock-mutations.approve`) |
 | `/inventori/transfer` | `transfers.index` |
 | `/pelanggan` | `customers.index` |
 | `/supplier` | `suppliers.index` |
