@@ -20,7 +20,7 @@ Sumber kebenaran: `database/seeders/PermissionSeeder.php`. Tabel di bawah dibuat
 
 Catatan keputusan:
 
-- `kasir` tetap boleh membaca pembelian, supplier, dan kas lewat API karena rute lama (`role:superadmin|admin-toko|kasir`) mengizinkannya, dan `app.js` memuat endpoint itu di setiap halaman. Disarankan ditinjau: cukup hapus permission `suppliers.index`, `purchases.index`, `cash-transactions.index`, dan `stock-mutations.index` dari role `kasir` di seeder, karena halaman sudah tahan terhadap 403.
+- `kasir` tetap boleh membaca pembelian dan supplier lewat API karena rute lama (`role:superadmin|admin-toko|kasir`) mengizinkannya, dan `app.js` memuat endpoint itu di setiap halaman. Disarankan ditinjau: cukup hapus permission `suppliers.index`, `purchases.index`, dan `stock-mutations.index` dari role `kasir` di seeder, karena halaman sudah tahan terhadap 403.
 - Seeder lama memberi `admin-toko` permission `*.create`, `*.edit`, `*.delete` untuk data master, padahal API menolaknya (hanya `superadmin`). Seeder baru menyamakan dengan perilaku API sehingga tombol tidak tampil lalu gagal 403. Bila pemilik ingin `admin-toko` mengelola produk atau pembelian, tambahkan permission-nya di `roleMap()`.
 - Seeder memakai `syncPermissions`, jadi menjalankannya ulang mengembalikan role ke default ini. Jangan dijalankan ulang di server yang permission role-nya sudah diubah manual.
 
@@ -36,10 +36,10 @@ Catatan keputusan:
 | `brands.delete` | ya | - | - | - |
 | `brands.edit` | ya | - | - | - |
 | `brands.index` | ya | ya | ya | ya |
-| `cash-transactions.create` | ya | - | - | - |
-| `cash-transactions.delete` | ya | - | - | - |
+| `cash-transactions.create` | ya | ya | - | - |
+| `cash-transactions.delete` (batalkan) | ya | ya | - | - |
 | `cash-transactions.edit` | ya | - | - | - |
-| `cash-transactions.index` | ya | ya | ya | - |
+| `cash-transactions.index` | ya | ya | - | - |
 | `categories.create` | ya | - | - | - |
 | `categories.delete` | ya | - | - | - |
 | `categories.edit` | ya | - | - | - |

@@ -203,6 +203,7 @@
                 <select id="sel-rep-fin" onchange="loadReport('keuangan', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
                     <option value="pendapatan">Pendapatan</option>
                     <option value="laba-kotor">Laba Kotor</option>
+                    <option value="laba-bersih">Laba Bersih</option>
                     <option value="arus-kas">Arus Kas</option>
                     <option value="pengeluaran">Pengeluaran</option>
                 </select>

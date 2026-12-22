@@ -204,9 +204,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     // cash-transactions
     Route::get('cash-transactions', [CashTransactionController::class, 'index'])->middleware('permission:cash-transactions.index');
-    Route::get('cash-transactions/{id}', [CashTransactionController::class, 'show'])->middleware('permission:cash-transactions.index');
+    Route::get('cash-transactions/report', [CashTransactionController::class, 'report'])->middleware('permission:cash-transactions.index');
     Route::post('cash-transactions', [CashTransactionController::class, 'store'])->middleware('permission:cash-transactions.create');
-    Route::put('cash-transactions/{id}', [CashTransactionController::class, 'update'])->middleware('permission:cash-transactions.edit');
-    Route::patch('cash-transactions/{id}', [CashTransactionController::class, 'update'])->middleware('permission:cash-transactions.edit');
-    Route::delete('cash-transactions/{id}', [CashTransactionController::class, 'destroy'])->middleware('permission:cash-transactions.delete');
+    Route::post('cash-transactions/{id}/cancel', [CashTransactionController::class, 'cancel'])->whereNumber('id')->middleware('permission:cash-transactions.delete');
 });

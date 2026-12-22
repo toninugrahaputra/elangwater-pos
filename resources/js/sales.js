@@ -4,6 +4,7 @@ import { apiRequest } from './api.js';
 import { Dialog, esc, toast } from './dialog.js';
 import { renderServerPager, tablePageSize } from './pagination.js';
 import { printDocument } from './print.js';
+import { cashReportHtml, isCashReport } from './cash.js';
 import { createDeliveryFor, deliveryLabel, today } from './deliveries.js';
 
 const el = (id) => document.getElementById(id);
@@ -286,18 +287,19 @@ async function loadFinance() {
   const request = ++finance.request;
   const box = el('table-rep-fin-container');
   const type = TYPES[finance.report];
-  if (!type) {
-    box.innerHTML = notice('Belum tersedia karena kas masuk, kas keluar, dan biaya operasional belum dicatat.');
-    return;
-  }
   box.innerHTML = notice('Memuat data...');
   try {
+    if (isCashReport(finance.report)) {
+      const html = await cashReportHtml(finance.report, finance.from, finance.to);
+      if (request === finance.request) box.innerHTML = html || notice('Belum ada transaksi kas di rentang tanggal ini.');
+      return;
+    }
     const rows = await fetchReport(type, finance.from, finance.to);
     if (request !== finance.request) return;
     const profit = finance.report === 'laba-kotor';
     box.innerHTML = !rows.some((r) => r.qty > 0) ? notice('Belum ada penjualan di rentang tanggal ini.')
       : reportTable(type, rows, profit ? ['revenue', 'cost', 'profit'] : ['count', 'discount', 'revenue'], false)
-        + (profit ? '<p class="text-xs text-zinc-500 mt-3">Laba kotor = omzet setelah diskon dikurangi harga beli saat barang terjual. Biaya operasional belum dihitung.</p>' : '');
+        + (profit ? '<p class="text-xs text-zinc-500 mt-3">Laba kotor = omzet setelah diskon dikurangi harga beli saat barang terjual. Biaya operasional dihitung di laporan Laba Bersih.</p>' : '');
   } catch (error) {
     if (request === finance.request) box.innerHTML = notice(`Gagal memuat laporan: ${error.message}`);
   }

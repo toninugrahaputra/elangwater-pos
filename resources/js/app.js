@@ -9,6 +9,7 @@ import { saleTotals, showReceipt } from './sales.js';
 import { today } from './deliveries.js';
 import { priceCart } from './wholesale.js';
 import './stock-opname.js';
+import './cash.js';
 import './account.js';
 import './sidebar.js';
 import { initPagers } from './table-pager.js';
@@ -29,8 +30,7 @@ let state = {
   purchases: [],
   purchaseItems: [],
   sales: [],
-  saleItems: [],
-  cashTransactions: []
+  saleItems: []
 };
 
 // Initialize the application
@@ -64,7 +64,7 @@ const LOADING_TARGETS = [
   'master-produk-table-body', 'realtime-stock-table-body', 'transfer-stock-table-body',
   'incoming-stock-table-body', 'outgoing-stock-table-body', 'kartu-stok-table-body',
   'customer-table-body', 'supplier-table-body', 'po-table-body',
-  'dash-min-stock-table-body', 'keu-kas-table-body', 'pos-catalog-grid'
+  'dash-min-stock-table-body', 'pos-catalog-grid'
 ];
 
 async function loadDashboardData() {
@@ -118,7 +118,6 @@ function renderAllComponents() {
   renderCustomers();
   renderSuppliers();
   renderPembelian();
-  renderKeuanganKas();
   renderDashboard();
   renderPOSCatalog();
   populateSelects();
@@ -529,38 +528,6 @@ window.receivePurchase = async function (id) {
     toast.error(error.message, 'Gagal menerima barang');
   }
 };
-
-// Financial Functions
-async function renderKeuanganKas() {
-  const table = document.getElementById('keu-kas-table-body');
-  if (!table) return;
-
-  try {
-    const transactions = await apiFetch('/cash-transactions');
-    state.cashTransactions = Array.isArray(transactions) ? transactions : [];
-    clearLoading(table);
-    if (!state.cashTransactions.length) {
-      showEmpty(table, { icon: 'wallet', title: 'Belum ada transaksi kas', text: 'Belum ada data transaksi kas dari server.' });
-      return;
-    }
-    table.innerHTML = state.cashTransactions.map(j => {
-      const isIn = j.type === 'income' || j.type === 'Masuk';
-      const badgeClass = isIn ? 'text-green-600 bg-green-50' : 'text-red-500 bg-red-50';
-      return `
-        <tr>
-          <td class="py-3 px-4 font-mono font-bold">${escHtml(j.reference || j.id)}</td>
-          <td class="py-3 px-4 text-zinc-500">${escHtml((j.date || j.transaction_date || '-').toString().slice(0, 10))}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${badgeClass}">${isIn ? 'Masuk' : 'Keluar'}</span></td>
-          <td class="py-3 px-4 font-semibold">${escHtml(j.category || '-')}</td>
-          <td class="py-3 px-4 text-zinc-600">${escHtml(j.description || '-')}</td>
-          <td class="py-3 px-4 text-right font-black ${isIn ? 'text-green-600' : 'text-red-500'}">Rp ${Number(j.amount || 0).toLocaleString('id-ID')}</td>
-        </tr>`;
-    }).join('');
-  } catch (error) {
-    console.error('Error rendering kas:', error);
-    showFetchError('keu-kas-table-body', error);
-  }
-}
 
 // Dashboard Functions
 async function renderDashboard() {

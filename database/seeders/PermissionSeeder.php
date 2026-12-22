@@ -83,7 +83,7 @@ class PermissionSeeder extends Seeder
         $readAll = [
             'products.index', 'products.view-stock', 'categories.index', 'brands.index',
             'units.index', 'warehouses.index', 'product-stocks.index', 'stock-mutations.index',
-            'customers.index', 'suppliers.index', 'purchases.index', 'cash-transactions.index',
+            'customers.index', 'suppliers.index', 'purchases.index',
         ];
 
         return [
@@ -93,6 +93,7 @@ class PermissionSeeder extends Seeder
                 'product-stocks.edit', 'stock-mutations.create', 'stock-mutations.approve',
                 'purchases.receive',
                 'payables.index', 'payables.pay',
+                'cash-transactions.index', 'cash-transactions.create', 'cash-transactions.delete',
                 'purchase-returns.index', 'purchase-returns.create',
                 'sales.index', 'sales.create', 'sales.delete',
                 'pos.access', 'pos.checkout',

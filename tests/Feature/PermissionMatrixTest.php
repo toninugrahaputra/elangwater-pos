@@ -24,7 +24,7 @@ class PermissionMatrixTest extends TestCase
             ['GET', '/api/suppliers', true, true, true, false],
             ['GET', '/api/customers', true, true, true, false],
             ['GET', '/api/purchases', true, true, true, true],
-            ['GET', '/api/cash-transactions', true, true, true, false],
+            ['GET', '/api/cash-transactions', true, true, false, false],
             ['GET', '/api/stock-mutations', true, true, true, true],
             ['POST', '/api/products', true, false, false, false],
             ['POST', '/api/categories', true, false, false, false],
@@ -89,7 +89,7 @@ class PermissionMatrixTest extends TestCase
             ['/inventori/transfer', true, true, false, true],
             ['/pembelian/po', true, true, true, true],
             ['/pembelian/retur', true, true, false, true],
-            ['/keuangan/kas', true, true, true, false],
+            ['/keuangan/kas', true, true, false, false],
             ['/keuangan/hutang', true, true, false, false],
             ['/sistem', true, true, false, false],
         ];
