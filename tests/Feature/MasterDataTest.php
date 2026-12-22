@@ -265,7 +265,7 @@ class MasterDataTest extends TestCase
         $this->assertStringContainsString('id="'.$container.'"', $html);
         $this->assertStringContainsString('id="master-search"', $html);
         $this->assertStringContainsString('id="master-pagination"', $html);
-        $this->assertStringContainsString('id="master-modal"', $html);
+        // Formulir tambah/ubah dibuat dinamis oleh Dialog.form (resources/js/dialog.js), bukan markup statis.
         $this->assertStringContainsString('onclick="masterOpenCreate()"', $html);
     }
 }
