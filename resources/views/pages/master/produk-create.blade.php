@@ -9,7 +9,7 @@
             <span>Kembali ke Daftar Produk</span>
         </a>
         <div class="space-y-1">
-            <h2 class="text-2xl font-extrabold tracking-tight text-zinc-900">{{ $isEdit ? 'Edit Produk' : 'Tambah Produk Baru' }}</h2>
+            <h2 class="text-2xl font-extrabold tracking-tight text-zinc-900">{{ $isEdit ? 'Ubah Produk' : 'Tambah Produk Baru' }}</h2>
             <p class="text-zinc-500 text-sm">{{ $isEdit ? 'Perbarui informasi produk, harga, status, atau gambar produk.' : 'Lengkapi identitas produk, kategori, satuan, harga beli/jual, dan gambar produk.' }}</p>
         </div>
     </header>

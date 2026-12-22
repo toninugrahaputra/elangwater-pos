@@ -376,6 +376,62 @@
         color: #71717a;
     }
 
+    /* ── Menu titik tiga di baris tabel (action-menu.js) ───── */
+    .action-menu-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        margin-inline-start: 0.5rem;
+        vertical-align: middle;
+        border-radius: 0.5rem;
+        color: #52525b;
+        cursor: pointer;
+    }
+
+    .action-menu-trigger:hover,
+    .action-menu-trigger:has(+ [data-open]) {
+        background-color: var(--color-cream-dark);
+        color: #18181b;
+    }
+
+    .action-menu {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        min-width: 10rem;
+        padding: 0.25rem;
+        text-align: start;
+        background-color: #fff;
+        border: 1px solid var(--color-cream-dark);
+        border-radius: 0.75rem;
+        box-shadow: 0 8px 24px -6px rgb(24 24 27 / 0.18);
+    }
+
+    .action-menu-item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #27272a;
+        cursor: pointer;
+    }
+
+    .action-menu-item:hover { background-color: var(--color-cream); }
+    .action-menu-item.is-danger { color: #b91c1c; }
+    .action-menu-item.is-danger:hover { background-color: #fef2f2; }
+
+    .action-menu-trigger:focus-visible,
+    .action-menu-item:focus-visible {
+        outline: 2px solid var(--color-primary-dark);
+        outline-offset: -2px;
+    }
+
     /* ── Dedicated Form Page Surfaces & Navigation ─────────── */
     .surface-card {
         background-color: #fff;

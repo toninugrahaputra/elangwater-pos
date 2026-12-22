@@ -145,6 +145,7 @@ async function renderProducts() {
       return;
     }
     const canEdit = window.userPermissions?.includes('products.edit') ?? false;
+    const canDelete = window.userPermissions?.includes('products.delete') ?? false;
     state.products.forEach(p => {
       const productStocks = state.productStocks.filter(ps => ps.product_id === p.id);
       const totalStock = productStocks.reduce((sum, ps) => sum + parseInt(ps.quantity || 0), 0);
@@ -169,8 +170,8 @@ async function renderProducts() {
             <span class="px-2 py-0.5 ${p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-zinc-200 text-zinc-600'} rounded-full font-bold text-[10px]">${p.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</span>
           </td>
           <td class="py-4 px-6 text-right whitespace-nowrap">
-            ${canEdit ? `<a href="/master/produk/${p.id}/edit" class="text-primary-dark hover:underline font-bold mr-3">Edit</a>` : ''}
-            <button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold">Hapus</button>
+            ${canEdit ? `<a href="/master/produk/${p.id}/edit" class="text-primary-dark hover:underline font-bold mr-3">Ubah</a>` : ''}
+            ${canDelete ? `<button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold">Hapus</button>` : ''}
           </td>
         </tr>
       `;
@@ -223,7 +224,7 @@ async function renderStockTable() {
           <td class="py-3 px-4 text-zinc-500">${reorderPoint} ${escHtml(unitName)}</td>
           <td class="py-3 px-4">${shortage}</td>
           <td class="py-3 px-4 text-right">
-            <button onclick="adjustStock(${ps.product_id}, ${ps.warehouse_id}, '${sku}', '${warehouseName}', ${ps.quantity})" class="text-primary-dark hover:underline font-bold">Adjust</button>
+            <button onclick="adjustStock(${ps.product_id}, ${ps.warehouse_id}, '${sku}', '${warehouseName}', ${ps.quantity})" class="text-primary-dark hover:underline font-bold">Sesuaikan</button>
           </td>
         </tr>
       `;
@@ -264,7 +265,7 @@ async function renderTransfers() {
           <td class="py-3 px-4 text-zinc-500">${tf.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusBadge}">${tf.status}</span></td>
           <td class="py-3 px-4 text-right">
-            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-primary px-3 py-1 rounded font-bold text-[10px] text-zinc-900">Approve</button>` : '<span class="text-zinc-400">Selesai</span>'}
+            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-primary px-3 py-1 rounded font-bold text-[10px] text-zinc-900">Setujui</button>` : '<span class="text-zinc-400">Selesai</span>'}
           </td>
         </tr>
       `;

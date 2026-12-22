@@ -93,7 +93,7 @@ async function loadList() {
           <td class="py-3 px-4">${statusBadge(r)}</td>
           <td class="py-3 px-4 text-right whitespace-nowrap">
             <button type="button" onclick="hutangHistory(${r.id})" class="text-zinc-600 hover:underline font-bold text-xs">Riwayat</button>
-            ${can('payables.pay') ? `<button type="button" onclick="hutangPay(${r.id})" class="bg-primary text-[10px] font-bold px-3 py-1 rounded ml-2">Bayar</button>` : ''}
+            ${can('payables.pay') ? `<button type="button" onclick="hutangPay(${r.id})" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold text-xs px-3 py-1.5 rounded-lg ml-2">Bayar</button>` : ''}
           </td>
         </tr>`).join('');
     }

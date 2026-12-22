@@ -1,6 +1,7 @@
 // Penjualan: hitungan keranjang, struk, serta tab Penjualan dan Keuangan di Laporan Analitis.
 // Total yang sah selalu dari server; hitungan di sini hanya untuk tampilan dan pembanding.
 import { apiRequest } from './api.js';
+import { actionMenu } from './action-menu.js';
 import { Dialog, esc, toast } from './dialog.js';
 import { renderServerPager, tablePageSize } from './pagination.js';
 import { printDocument } from './print.js';
@@ -108,12 +109,13 @@ function renderRows() {
         <td class="py-3 px-4 font-bold whitespace-nowrap ${cancelled ? 'line-through text-zinc-400' : ''}">${rupiah(s.total)}</td>
         <td class="py-3 px-4">${cancelled
     ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Dibatalkan</span><p class="text-zinc-500 mt-1">${esc(s.cancel_reason ?? '')} (${esc(s.cancelled_by ?? '-')})</p>`
-    : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">Selesai</span>'}</td>
+    : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">Selesai</span>'}${s.delivery ? `<p class="mt-1"><a href="/distribusi/do?search=${encodeURIComponent(s.delivery.number)}" class="text-primary-dark hover:underline font-bold">DO: ${esc(deliveryLabel(s.delivery.status))}</a></p>` : ''}</td>
         <td class="py-3 px-4 text-right whitespace-nowrap">
-          ${s.delivery ? `<a href="/distribusi/do?search=${encodeURIComponent(s.delivery.number)}" class="text-primary-dark hover:underline font-bold text-xs mr-3">DO: ${esc(deliveryLabel(s.delivery.status))}</a>`
-    : !cancelled && can('sales.create') ? `<button type="button" data-delivery="${s.id}" class="text-primary-dark hover:underline font-bold text-xs mr-3">Buat DO</button>` : ''}
           <button type="button" data-receipt="${s.id}" class="text-primary-dark hover:underline font-bold text-xs">Struk</button>
-          ${!cancelled && can('sales.delete') ? `<button type="button" data-cancel="${s.id}" class="text-red-500 hover:text-red-700 font-bold text-xs ml-3">Batalkan</button>` : ''}
+          ${actionMenu(`sale-menu-${s.id}`, s.invoice_number, [
+    !s.delivery && !cancelled && can('sales.create') && { text: 'Buat DO', attr: `data-delivery="${s.id}"` },
+    !cancelled && can('sales.delete') && { text: 'Batalkan', attr: `data-cancel="${s.id}"`, danger: true },
+  ])}
         </td>
       </tr>`;
   }).join('');

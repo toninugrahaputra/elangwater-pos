@@ -1,4 +1,5 @@
 // Pelanggan: halaman daftar, pilihan pelanggan di kasir, dan laporan pelanggan.
+import { actionMenu } from './action-menu.js';
 import { apiRequest } from './api.js';
 import { Dialog, esc, toast } from './dialog.js';
 import { renderServerPager, tablePageSize } from './pagination.js';
@@ -171,10 +172,12 @@ const rowHtml = (c) => `
     <td class="py-3 px-4 font-mono whitespace-nowrap">${esc(c.phone ?? '-')}</td>
     <td class="py-3 px-4 text-zinc-600">${esc(c.address ?? '-')}</td>
     <td class="py-3 px-4 text-zinc-600">${esc(c.notes ?? '-')}</td>
-    <td class="py-3 px-4 text-right whitespace-nowrap space-x-3">
+    <td class="py-3 px-4 text-right whitespace-nowrap">
       ${can('sales.index') ? `<button type="button" data-history="${c.id}" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>` : ''}
-      ${can('customers.edit') ? `<button type="button" data-edit="${c.id}" class="text-primary-dark hover:underline font-bold text-xs">Ubah</button>` : ''}
-      ${can('customers.delete') ? `<button type="button" data-delete="${c.id}" class="text-red-500 hover:text-red-700 font-bold text-xs">Hapus</button>` : ''}
+      ${actionMenu(`customer-menu-${c.id}`, c.name, [
+    can('customers.edit') && { text: 'Ubah', attr: `data-edit="${c.id}"` },
+    can('customers.delete') && { text: 'Hapus', attr: `data-delete="${c.id}"`, danger: true },
+  ])}
     </td>
   </tr>`;
 
@@ -255,7 +258,7 @@ function initPage() {
   el('customers-add').addEventListener('click', () => edit());
   el('customers-search').addEventListener('input', debounce((e) => { page.search = e.target.value.trim(); page.number = 1; load(); }));
   el('customers-body').addEventListener('click', (e) => {
-    const button = e.target.closest('button');
+    const button = e.target.closest('button[data-history], button[data-edit], button[data-delete]');
     if (!button) return;
     const { history: h, edit: u, delete: d } = button.dataset;
     const customer = page.rows.find((c) => String(c.id) === (h ?? u ?? d));
