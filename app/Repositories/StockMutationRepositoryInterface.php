@@ -4,7 +4,8 @@ namespace App\Repositories;
 
 interface StockMutationRepositoryInterface
 {
-    public function all();
+    /** @param string|null $type incoming, outgoing, atau transfer; null untuk semua mutasi. */
+    public function all(?string $type = null);
 
     public function find($id);
 

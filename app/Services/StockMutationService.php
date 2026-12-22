@@ -13,9 +13,9 @@ class StockMutationService
         $this->stockMutationRepository = $stockMutationRepository;
     }
 
-    public function all()
+    public function all(?string $type = null)
     {
-        return $this->stockMutationRepository->all();
+        return $this->stockMutationRepository->all($type);
     }
 
     public function find($id)

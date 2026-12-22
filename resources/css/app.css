@@ -636,3 +636,6 @@
 .nav-flyout a:hover,
 .nav-flyout a:focus-visible { background: var(--color-cream); color: #18181b; outline: none; }
 .nav-flyout a[aria-current="page"] { background: var(--color-primary-light); color: #18181b; font-weight: 700; }
+
+/* Baris di luar halaman aktif (table-pager.js); !important agar menang atas style.display dari filter. */
+.pager-hidden { display: none !important; }

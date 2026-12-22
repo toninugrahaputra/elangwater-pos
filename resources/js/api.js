@@ -70,3 +70,22 @@ export async function apiFetch(endpoint, options = {}) {
   const json = await apiRequest(endpoint, options);
   return json && Object.prototype.hasOwnProperty.call(json, 'data') ? json.data : json;
 }
+
+/**
+ * Ambil semua halaman dari endpoint daftar yang memakai meta.last_page.
+ * Endpoint tanpa meta dianggap satu halaman.
+ */
+export async function apiFetchAll(endpoint, perPage = 100) {
+  const sep = endpoint.includes('?') ? '&' : '?';
+  const rows = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const json = await apiRequest(`${endpoint}${sep}per_page=${perPage}&page=${page}`);
+    const data = Array.isArray(json?.data) ? json.data : json?.data?.data;
+    rows.push(...(data ?? []));
+    lastPage = json?.meta?.last_page ?? json?.data?.meta?.last_page ?? 1;
+    page += 1;
+  } while (page <= lastPage);
+  return rows;
+}

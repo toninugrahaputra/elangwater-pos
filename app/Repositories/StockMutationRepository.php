@@ -16,9 +16,19 @@ class StockMutationRepository implements StockMutationRepositoryInterface
         $this->model->with(['product', 'warehouse']);
     }
 
-    public function all()
+    /**
+     * Baris 'transfer' adalah permohonan yang belum menggerakkan stok, jadi tidak dihitung
+     * sebagai barang masuk atau keluar. Pergerakan nyatanya bertipe transfer_in / transfer_out.
+     */
+    public function all(?string $type = null)
     {
-        return $this->model->with(['product', 'warehouse'])->get();
+        return $this->model->with(['product', 'warehouse'])
+            ->when($type === 'incoming', fn ($q) => $q->where('quantity', '>', 0)->where('reference_type', '!=', 'transfer'))
+            ->when($type === 'outgoing', fn ($q) => $q->where('quantity', '<', 0)->where('reference_type', '!=', 'transfer'))
+            ->when($type === 'transfer', fn ($q) => $q->whereIn('reference_type', ['transfer', 'transfer_in', 'transfer_out']))
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
     }
 
     public function find($id)

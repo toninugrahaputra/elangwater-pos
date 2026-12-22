@@ -20,9 +20,10 @@ class StockMutationController extends Controller
     /**
      * Display a listing of the stock mutations.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $stockMutations = $this->stockMutationService->all();
+        $type = $request->query('type');
+        $stockMutations = $this->stockMutationService->all(is_string($type) ? $type : null);
         return response()->json([
             'success' => true,
             'data' => $stockMutations
