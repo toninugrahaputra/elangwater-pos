@@ -4,9 +4,7 @@
 <aside id="main-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-cream-dark flex flex-col overflow-hidden transform -translate-x-full transition-transform duration-300 md:static md:translate-x-0 md:w-64 md:h-full shrink-0" aria-label="Menu samping">
     <!-- Brand -->
     <div data-sidebar-brand class="h-16 shrink-0 flex items-center gap-3 px-4 border-b border-cream-dark" title="Elang Water POS &amp; ERP, Sistem Informasi Penjualan &amp; Distribusi Air">
-        <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-sm shrink-0">
-            <i data-lucide="droplet" class="w-5 h-5 text-white"></i>
-        </div>
+        <img src="{{ asset('brand/logo.png') }}" alt="" width="40" height="40" class="w-10 h-10 rounded-xl shadow-sm shrink-0">
         <div data-sidebar-brand-text class="min-w-0">
             <p class="font-bold text-base leading-tight tracking-tight truncate">Elang Water</p>
             <p class="text-xs text-zinc-500 font-medium truncate">POS &amp; ERP</p>

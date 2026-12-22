@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk - Elang Water POS & ERP</title>
+    <link rel="icon" href="{{ asset('favicon-32.png') }}" type="image/png" sizes="32x32">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#050202">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -35,9 +39,7 @@
         <!-- Header -->
         <div class="text-center mb-8">
             <div class="flex justify-center mb-4">
-                <div class="w-16 h-16 bg-primary flex items-center justify-center rounded-2xl shadow-md animate-pulse">
-                    <i data-lucide="droplet" class="w-8 h-8 text-white"></i>
-                </div>
+                <img src="{{ asset('brand/logo.png') }}" alt="Elang Water" width="64" height="64" class="w-16 h-16 rounded-2xl shadow-md">
             </div>
             <h1 class="text-3xl font-extrabold tracking-tight text-zinc-900 mb-2 dark:text-zinc-100">Masuk ke Akun Anda</h1>
             <p class="text-zinc-500 text-base mt-0 dark:text-zinc-400">Selamat datang kembali ke Elang Water POS & ERP</p>
