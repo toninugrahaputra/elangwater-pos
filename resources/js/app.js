@@ -317,7 +317,7 @@ async function renderOutgoingStock() {
           <td class="py-3 px-4">${item.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4">${warehouse.name}</td>
           <td class="py-3 px-4">${item.reference_type || 'Penjualan'}</td>
-          <td class="py-3 px-4">${product.name} (${item.quantity} ${escHtml(product.unit || '')})</td>
+          <td class="py-3 px-4">${product.name} (${Math.abs(item.quantity)} ${escHtml(product.unit || '')})</td>
           <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-bold text-[10px]">Dikirim</span></td>
         </tr>
       `;
@@ -328,6 +328,27 @@ async function renderOutgoingStock() {
   }
 }
 
+// Saldo berjalan per produk dan gudang, terbaru di atas. Saldo awal dihitung dari stok aktual
+// supaya baris terakhir selalu sama dengan halaman stok. Permohonan 'transfer' dilewati
+// karena belum menggerakkan stok.
+function withRunningBalance(mutations) {
+  const key = (row) => `${row.product_id}-${row.warehouse_id}`;
+  const moves = mutations
+    .filter(m => m.reference_type !== 'transfer')
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at) || a.id - b.id);
+
+  const balance = {};
+  state.productStocks.forEach(ps => { balance[key(ps)] = Number(ps.quantity) || 0; });
+  const recorded = {};
+  moves.forEach(m => { recorded[key(m)] = (recorded[key(m)] || 0) + m.quantity; });
+  Object.keys(recorded).forEach(k => { balance[k] = k in balance ? balance[k] - recorded[k] : 0; });
+
+  return moves.map(m => {
+    balance[key(m)] += m.quantity;
+    return { ...m, balance: balance[key(m)] };
+  }).reverse();
+}
+
 async function renderKartuStok() {
   try {
     const mutations = await apiFetch('/stock-mutations');
@@ -336,19 +357,17 @@ async function renderKartuStok() {
     if (!table) return;
 
     clearLoading(table);
-    if (!mutations.length) {
+    const sortedMutations = withRunningBalance(mutations);
+    if (!sortedMutations.length) {
       showEmpty(table, { icon: 'file-text', title: 'Belum ada mutasi stok', text: 'Riwayat pergerakan stok akan tampil di sini.' });
       return;
     }
-    // Sort by date descending
-    const sortedMutations = [...mutations].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
     sortedMutations.forEach(m => {
       const product = state.products.find(p => p.id === m.product_id) || { name: '-', sku: '' };
       const warehouse = state.warehouses.find(w => w.id === m.warehouse_id) || { name: '-' };
 
-      const qtyIn = m.transaction_type === 'in' ? m.quantity : 0;
-      const qtyOut = m.transaction_type === 'out' ? m.quantity : 0;
+      const qtyIn = Math.max(m.quantity, 0);
+      const qtyOut = Math.max(-m.quantity, 0);
 
       table.innerHTML += `
         <tr>
@@ -358,7 +377,7 @@ async function renderKartuStok() {
           <td class="py-3 px-4">${m.reference_type || '-'}</td>
           <td class="py-3 px-4 text-center">${qtyIn > 0 ? qtyIn : '-'}</td>
           <td class="py-3 px-4 text-center">${qtyOut > 0 ? qtyOut : '-'}</td>
-          <td class="py-3 px-4 text-right font-bold">0</td>
+          <td class="py-3 px-4 text-right font-bold">${m.balance}</td>
         </tr>
       `;
     });
@@ -389,7 +408,7 @@ async function renderCustomers() {
           <td class="py-3 px-4"><span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded font-semibold text-[10px]">${c.type}</span></td>
           <td class="py-3 px-4 font-mono">${c.phone || '-'}</td>
           <td class="py-3 px-4 text-zinc-500">${c.address || '-'}</td>
-          <td class="py-3 px-4 font-semibold">Rp ${(c.credit_limit || 0).toLocaleString('id-ID')}</td>
+          <td class="py-3 px-4 font-semibold">Rp ${Number(c.credit_limit || 0).toLocaleString('id-ID')}</td>
           <td class="py-3 px-4 font-bold ${(c.credit_limit || 0) > 0 ? 'text-red-500' : 'text-green-600'}">Rp 0</td>
           <td class="py-3 px-4 text-right">
             <button type="button" onclick="Dialog.show({ title: 'Riwayat Belanja', html: '<p class=&quot;text-sm text-zinc-600&quot;>Riwayat pembelian customer ini akan ditarik dari database di backend.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
@@ -642,7 +661,7 @@ function renderPOSCatalog() {
               <h4 class="font-bold text-xs leading-tight text-zinc-950 truncate" title="${p.name}">${p.name}</h4>
             </div>
             <div class="flex items-end justify-between mt-2 pt-2 border-t border-cream-dark/50">
-              <span class="font-black text-sm text-zinc-900">Rp ${(p.retail_price || 0).toLocaleString('id-ID')}</span>
+              <span class="font-black text-sm text-zinc-900">Rp ${Number(p.retail_price || 0).toLocaleString('id-ID')}</span>
               <span class="text-[10px] font-bold ${totalStock <= 15 ? 'text-red-500 bg-red-50 px-1.5 py-0.5 rounded' : 'text-zinc-500'}">Stok: ${totalStock}</span>
             </div>
           </div>
@@ -745,7 +764,7 @@ function renderPOSCart() {
       <div class="bg-white border border-cream-dark p-3 rounded-xl flex items-center justify-between shadow-sm">
         <div>
           <h5 class="font-bold text-xs">${item.product.name}</h5>
-          <p class="text-[10px] text-zinc-500">Rp ${(price || 0).toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}</p>
+          <p class="text-[10px] text-zinc-500">Rp ${Number(price || 0).toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">-</button>
