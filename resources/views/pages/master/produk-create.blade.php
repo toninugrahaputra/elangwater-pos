@@ -103,11 +103,6 @@
                             <input type="number" id="new-prod-wholesale" name="wholesale_price" min="0" step="0.01" required placeholder="0" class="field-input text-end tabular-nums">
                             <p id="new-prod-wholesale-error" data-error-for="wholesale_price" class="field-error hidden"></p>
                         </div>
-                        <div class="field">
-                            <label class="field-label" for="new-prod-agency">Harga Agen</label>
-                            <input type="number" id="new-prod-agency" name="agency_price" min="0" step="0.01" placeholder="Opsional" class="field-input text-end tabular-nums">
-                            <p id="new-prod-agency-error" data-error-for="agency_price" class="field-error hidden"></p>
-                        </div>
                         <div class="field sm:col-span-2 sm:max-w-[calc(50%-0.625rem)]">
                             <label class="field-label" for="new-prod-min-stock">Stok Minimum</label>
                             <input type="number" id="new-prod-min-stock" name="minimum_stock" min="0" step="1" value="0" aria-describedby="new-prod-min-stock-hint" data-base-describedby="new-prod-min-stock-hint" class="field-input text-end tabular-nums">

@@ -25,6 +25,7 @@ class SaleService
         protected SaleRepositoryInterface $sales,
         protected StockService $stock,
         protected DeliveryService $deliveries,
+        protected WholesaleService $wholesale,
     ) {
     }
 
@@ -58,15 +59,25 @@ class SaleService
         $warehouse = $this->warehouse();
         $products = Product::query()->whereIn('id', array_column($data['items'], 'product_id'))->get()->keyBy('id');
 
-        $subtotal = 0;
-        $lines = [];
         foreach ($data['items'] as $index => $item) {
             $product = $products->get($item['product_id']);
             if (! $product || $product->status !== 'active') {
                 throw ValidationException::withMessages(["items.{$index}.product_id" => ($product?->name ?? 'Produk').' sudah tidak dijual. Hapus dari keranjang.']);
             }
+        }
 
-            $price = Money::toCents($product->retail_price);
+        // Grosir bergantung pada jumlah seluruh keranjang, jadi harga ditentukan sekaligus.
+        $prices = $this->wholesale->price(array_map(function ($item) use ($products) {
+            $product = $products->get($item['product_id']);
+
+            return ['unit' => $product->unit, 'qty' => (int) $item['qty'], 'retail' => $product->retail_price, 'wholesale' => $product->wholesale_price];
+        }, array_values($data['items'])));
+
+        $subtotal = 0;
+        $lines = [];
+        foreach (array_values($data['items']) as $index => $item) {
+            $product = $products->get($item['product_id']);
+            $price = $prices[$index]['cents'];
             $lineTotal = $price * (int) $item['qty'];
             $subtotal += $lineTotal;
             $lines[] = [
@@ -78,6 +89,7 @@ class SaleService
                 'unit_price' => Money::fromCents($price),
                 'cost_price' => Money::fromCents(Money::toCents($product->purchase_price)),
                 'total' => Money::fromCents($lineTotal),
+                'promo_name' => $prices[$index]['wholesale'] ? WholesaleService::LABEL : null,
             ];
         }
 

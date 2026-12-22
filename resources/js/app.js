@@ -7,6 +7,7 @@ import './purchase-returns.js';
 import './exports.js';
 import { saleTotals, showReceipt } from './sales.js';
 import { today } from './deliveries.js';
+import { priceCart } from './wholesale.js';
 import './account.js';
 import './sidebar.js';
 import { initPagers } from './table-pager.js';
@@ -710,9 +711,16 @@ function posStock(productId) {
     .reduce((sum, ps) => sum + parseInt(ps.quantity || 0, 10), 0);
 }
 
+/** Harga tiap baris keranjang. Aturan grosir dikirim bersama halaman kasir. */
+function posPricing() {
+  const rule = document.getElementById('pos-catalog-grid')?.dataset.wholesale;
+  return priceCart(posCart, rule ? JSON.parse(rule) : null);
+}
+
 function posTotals() {
+  const { lines } = posPricing();
   return saleTotals(
-    posCart.map(item => ({ price: item.product.retail_price || 0, qty: item.qty })),
+    posCart.map((item, i) => ({ price: lines[i].price, qty: item.qty })),
     document.getElementById('pos-discount-input')?.value,
   );
 }
@@ -776,11 +784,12 @@ function renderPOSCart() {
     return;
   }
 
+  const { lines, hints } = posPricing();
   container.innerHTML = posCart.map((item, idx) => `
       <div class="bg-white border border-cream-dark p-3 rounded-xl flex items-center justify-between shadow-sm">
         <div>
           <h5 class="font-bold text-xs">${escHtml(item.product.name)}</h5>
-          <p class="text-[10px] text-zinc-500">Rp ${Number(item.product.retail_price || 0).toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}</p>
+          <p class="text-[10px] text-zinc-500">${lines[idx].wholesale ? `<s>Rp ${Number(item.product.retail_price).toLocaleString('id-ID')}</s> ` : ''}Rp ${lines[idx].price.toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}${lines[idx].wholesale ? ' <span class="px-1.5 py-0.5 rounded bg-green-100 text-green-700 font-bold">Grosir</span>' : ''}</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" aria-label="Kurangi" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">-</button>
@@ -788,7 +797,7 @@ function renderPOSCart() {
           <button type="button" aria-label="Tambah" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">+</button>
         </div>
       </div>
-    `).join('');
+    `).join('') + hints.map(text => `<p role="status" class="text-xs font-semibold text-green-800 bg-green-50 rounded-xl px-3 py-2">${escHtml(text)}</p>`).join('');
 }
 
 function clearPOSCart() {
@@ -870,7 +879,6 @@ function fillProductForm(form, product) {
     purchase_price: asNumber(product.purchase_price),
     retail_price: asNumber(product.retail_price),
     wholesale_price: asNumber(product.wholesale_price),
-    agency_price: asNumber(product.agency_price),
     status: product.status,
   };
   Object.entries(values).forEach(([name, value]) => {
@@ -933,7 +941,6 @@ async function saveProduct(e) {
     purchase_price: numOrNull(formData.get('purchase_price')),
     retail_price: numOrNull(formData.get('retail_price')),
     wholesale_price: numOrNull(formData.get('wholesale_price')),
-    agency_price: numOrNull(formData.get('agency_price')),
     minimum_stock: numOrNull(formData.get('minimum_stock')) ?? 0,
     status: strOrNull(formData.get('status')) || 'active',
   };
@@ -1419,7 +1426,7 @@ function populateSelects() {
   // Customer select in POS
   let select = document.getElementById('pos-customer-select');
   if (select) {
-    // Nilai opsi = indeks di state.customers. -1 = pelanggan umum (level harga Retail),
+    // Nilai opsi = indeks di state.customers. -1 = pelanggan umum,
     // selalu tersedia walau belum ada pelanggan terdaftar.
     const previous = select.value;
     select.replaceChildren(new Option(GENERAL_CUSTOMER_LABEL, String(GENERAL_CUSTOMER_INDEX)));

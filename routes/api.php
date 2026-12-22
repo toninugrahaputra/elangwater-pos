@@ -19,6 +19,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\WholesaleController;
 use App\Http\Controllers\DeliveryController;
 
 /*
@@ -54,6 +55,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('products/{productId}/stock/{warehouseId}', [ProductController::class, 'getStock'])->middleware('permission:products.view-stock');
     Route::post('products/{productId}/stock/{warehouseId}', [ProductController::class, 'updateStock'])->middleware('permission:product-stocks.edit');
 
+    // Aturan harga grosir; izinnya sama dengan mengubah harga produk.
+    Route::put('pricing/wholesale', [WholesaleController::class, 'update'])->middleware('permission:products.edit');
     // products
     Route::get('products', [ProductController::class, 'index'])->middleware('permission:products.index');
     Route::get('products/{id}', [ProductController::class, 'show'])->middleware('permission:products.index');

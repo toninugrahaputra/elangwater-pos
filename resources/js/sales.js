@@ -36,7 +36,7 @@ export function showReceipt(sale) {
   el('rec-items').innerHTML = sale.items.map((i) => `
     <div>
       <p>${esc(i.name)}</p>
-      <div class="flex justify-between"><span>${esc(i.qty)} ${esc(i.unit ?? '')} x ${rupiah(i.unit_price)}</span><span>${rupiah(i.total)}</span></div>
+      <div class="flex justify-between"><span>${esc(i.qty)} ${esc(i.unit ?? '')} x ${rupiah(i.unit_price)}${i.promo_name ? ` (${esc(i.promo_name)})` : ''}</span><span>${rupiah(i.total)}</span></div>
     </div>`).join('');
   el('rec-subtotal').textContent = rupiah(sale.subtotal);
   el('rec-discount').textContent = Number(sale.discount) > 0 ? `-${rupiah(sale.discount)} (${Number(sale.discount_percent)}%)` : rupiah(0);

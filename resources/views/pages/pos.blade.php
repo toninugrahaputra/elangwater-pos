@@ -41,7 +41,7 @@
             <p id="pos-no-result" class="py-10 text-center text-sm text-zinc-500" role="status" hidden>Tidak ada produk yang cocok. Coba kata kunci atau kategori lain.</p>
 
             <!-- Catalog Grid -->
-            <div class="lg:flex-1 lg:overflow-y-auto lg:min-h-0 grid content-start grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-2" id="pos-catalog-grid" data-warehouse-code="{{ config('pos.warehouse_code') }}">
+            <div class="lg:flex-1 lg:overflow-y-auto lg:min-h-0 grid content-start grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-2" id="pos-catalog-grid" data-wholesale="{{ json_encode(app(\App\Services\WholesaleService::class)->rule()) }}" data-warehouse-code="{{ config('pos.warehouse_code') }}">
                 <!-- dynamically populated with premium product cards -->
             </div>
         </div>
@@ -59,7 +59,7 @@
 
                 <!-- Customer Selection -->
                 <div>
-                    <label class="text-[10px] font-bold text-zinc-400 block mb-1.5">Customer / Level Harga</label>
+                    <label class="text-[10px] font-bold text-zinc-400 block mb-1.5">Customer</label>
                     <select id="pos-customer-select" onchange="updatePOSCartPricing()" class="bg-cream border border-cream-dark text-sm rounded-3xl px-4 py-2.5 w-full font-bold focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white">
                         <!-- populated dynamically -->
                     </select>
