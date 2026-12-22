@@ -6,7 +6,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Informasi Stok Real-Time</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Status persediaan aktual di setiap gudang dengan Safety Stock & Reorder Point.</p>
+            <p class="text-zinc-500 text-sm mt-0.5">Stok aktual di setiap gudang, dibandingkan dengan Stok Minimum tiap produk.</p>
         </div>
     </div>
 
@@ -18,10 +18,11 @@
                         <th class="py-3 px-4">Nama Produk</th>
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">Stok Aktual</th>
-                        <th class="py-3 px-4">Safety Stock</th>
-                        <th class="py-3 px-4">Reorder Point</th>
-                        <th class="py-3 px-4">Status Kekurangan</th>
-                        <th class="py-3 px-4 text-right">Aksi</th>
+                        <th class="py-3 px-4">Stok Minimum</th>
+                        <th class="py-3 px-4">Status</th>
+                        @can('product-stocks.edit')
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                        @endcan
                     </tr>
                 </thead>
                 <tbody class="text-xs divide-y divide-cream-dark" id="realtime-stock-table-body">

@@ -196,23 +196,23 @@ async function renderStockTable() {
       showEmpty(table, { icon: 'boxes', title: 'Belum ada data stok', text: 'Stok per gudang akan tampil setelah ada barang masuk.' });
       return;
     }
+    const canAdjust = window.userPermissions?.includes('product-stocks.edit') ?? false;
     state.productStocks.forEach(ps => {
       const product = state.products.find(p => p.id === ps.product_id) || { name: '-', sku: '-' };
       const warehouse = state.warehouses.find(w => w.id === ps.warehouse_id) || { name: '-' };
-      const productCategory = product.category?.name || '';
-      const safetyLimit = productCategory === 'Galon' ? 10 : 30;
-      const reorderPoint = Math.round(safetyLimit * 1.5);
+      // Batas yang sama dengan Dashboard dan laporan Peringatan Sisa Stok.
+      const minimum = Number(product.minimum_stock ?? ps.product?.minimum_stock ?? 0);
       const unitName = product.unit || '';
       const sku = String(product.sku || '').replace(/'/g, "\\'");
       const warehouseName = String(warehouse.name || '').replace(/'/g, "\\'");
 
-      let shortage;
-      if (ps.quantity <= safetyLimit) {
-        shortage = '<span class="text-red-600 font-bold">Stok Kritis</span>';
-      } else if (ps.quantity <= reorderPoint) {
-        shortage = '<span class="text-yellow-600 font-semibold">Butuh Reorder</span>';
+      let status;
+      if (ps.quantity <= 0) {
+        status = '<span class="text-red-600 font-bold">Habis</span>';
+      } else if (ps.quantity <= minimum) {
+        status = '<span class="text-yellow-700 font-bold">Menipis</span>';
       } else {
-        shortage = '<span class="text-green-600">Cukup</span>';
+        status = '<span class="text-green-700">Cukup</span>';
       }
 
       table.innerHTML += `
@@ -220,12 +220,11 @@ async function renderStockTable() {
           <td class="py-3 px-4 font-bold text-zinc-900">${escHtml(product.name)}<p class="text-[10px] text-zinc-400">${escHtml(product.sku)}</p></td>
           <td class="py-3 px-4 text-zinc-600">${escHtml(warehouse.name)}</td>
           <td class="py-3 px-4 font-black">${ps.quantity} ${escHtml(unitName)}</td>
-          <td class="py-3 px-4 text-zinc-500">${safetyLimit} ${escHtml(unitName)}</td>
-          <td class="py-3 px-4 text-zinc-500">${reorderPoint} ${escHtml(unitName)}</td>
-          <td class="py-3 px-4">${shortage}</td>
-          <td class="py-3 px-4 text-right">
+          <td class="py-3 px-4 text-zinc-500">${minimum} ${escHtml(unitName)}</td>
+          <td class="py-3 px-4">${status}</td>
+          ${canAdjust ? `<td class="py-3 px-4 text-right">
             <button onclick="adjustStock(${ps.product_id}, ${ps.warehouse_id}, '${sku}', '${warehouseName}', ${ps.quantity})" class="text-primary-dark hover:underline font-bold">Sesuaikan</button>
-          </td>
+          </td>` : ''}
         </tr>
       `;
     });
