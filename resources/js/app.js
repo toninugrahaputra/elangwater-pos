@@ -1173,8 +1173,15 @@ function presetCashAmount(amt) {
 function calculateChange() {
   const received = Number(document.getElementById('cash-received-input').value) || 0;
   const change = received - posTotals().total;
-  document.getElementById('cash-change-display').innerText =
-    (change < 0 ? 'Kurang Rp ' : 'Rp ') + Math.abs(change).toLocaleString('id-ID');
+  const display = document.getElementById('cash-change-display');
+  display.innerText = (change < 0 ? 'Kurang Rp ' : 'Rp ') + Math.abs(change).toLocaleString('id-ID');
+  // Merah bila uang kurang, hijau bila pas atau ada kembalian.
+  const enough = change >= 0;
+  display.classList.toggle('text-red-600', !enough);
+  display.classList.toggle('text-green-700', enough);
+  const box = display.parentElement;
+  ['bg-red-50/60', 'border-red-100'].forEach(c => box.classList.toggle(c, !enough));
+  ['bg-green-50', 'border-green-200'].forEach(c => box.classList.toggle(c, enough));
 }
 
 // Kunci transaksi: tetap sama selama isi keranjang sama, sehingga klik ganda atau kirim ulang

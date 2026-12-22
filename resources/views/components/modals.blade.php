@@ -52,7 +52,7 @@
 <x-dialog id="receipt-modal" title="Pratinjau Struk" size="confirm" onclose="closeReceiptModal()">
     <div class="dlg-body">
         <!-- Struk Paper Mockup -->
-        <div id="receipt-paper" class="border border-zinc-300 p-4 bg-zinc-50 rounded-xl text-zinc-800 text-[11px] font-mono space-y-2">
+        <div id="receipt-paper" data-width-mm="{{ config('pos.receipt_width_mm') }}" class="border border-zinc-300 p-4 bg-zinc-50 rounded-xl text-zinc-800 text-[11px] font-mono space-y-2">
             <div class="text-center border-b border-dashed border-zinc-400 pb-2">
                 <p class="font-bold text-xs uppercase">{{ config('pos.store_name') }}</p>
                 <p id="rec-cancelled" class="font-bold" hidden>*** DIBATALKAN ***</p>
@@ -82,7 +82,7 @@
 
     <x-slot:footer>
         <button type="button" onclick="closeReceiptModal()" class="btn btn-secondary">Tutup</button>
-        <button type="button" onclick="window.print();" class="btn btn-primary">
+        <button type="button" onclick="printReceipt()" class="btn btn-primary">
             <i data-lucide="printer" class="w-4 h-4"></i> Cetak Struk
         </button>
     </x-slot:footer>

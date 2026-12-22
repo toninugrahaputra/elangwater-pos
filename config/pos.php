@@ -7,5 +7,8 @@ return [
     // Tanggal penjualan dan nomor struk mengikuti jam toko (WIB), bukan UTC milik server.
     'timezone' => env('POS_TIMEZONE', 'Asia/Jakarta'),
 
+    // Lebar kertas printer struk dalam milimeter: 58 atau 80.
+    'receipt_width_mm' => (int) env('POS_RECEIPT_WIDTH_MM', 58),
+
     'store_name' => env('POS_STORE_NAME', 'Elang Water'),
 ];

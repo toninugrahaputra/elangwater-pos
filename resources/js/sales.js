@@ -43,6 +43,48 @@ export function showReceipt(sale) {
   el('receipt-modal').classList.remove('hidden');
 }
 
+/*
+ * Struk dicetak dari iframe berisi kertas struk saja, supaya ukuran halamannya bukan A4.
+ * @page tidak mengenal tinggi otomatis bila lebarnya ditentukan, jadi tinggi isi diukur dulu.
+ */
+const RECEIPT_CSS = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { padding: 3mm 5mm; color: #000; background: #fff; font: 10px/1.35 'Courier New', Courier, monospace; overflow-wrap: anywhere; }
+  [hidden] { display: none; }
+  body > div { padding: 1.5mm 0; }
+  body > div + div { border-top: 1px dashed #000; }
+  .text-center { text-align: center; }
+  .text-end { text-align: right; }
+  .font-bold { font-weight: 700; }
+  .uppercase { text-transform: uppercase; font-size: 12px; }
+  .flex { display: flex; justify-content: space-between; gap: 2mm; }
+  .flex > :last-child { white-space: nowrap; }`;
+
+let printFrame = null;
+window.printReceipt = () => {
+  const paper = el('receipt-paper');
+  const width = Number(paper.dataset.widthMm) || 58;
+  printFrame?.remove();
+  printFrame = document.createElement('iframe');
+  printFrame.setAttribute('aria-hidden', 'true');
+  // Tetap dirender (bukan display:none) agar tingginya bisa diukur.
+  printFrame.style.cssText = `position:fixed;left:-9999px;top:0;width:${width}mm;height:10mm;border:0;`;
+  document.body.appendChild(printFrame);
+
+  const doc = printFrame.contentDocument;
+  doc.title = el('rec-no').textContent; // nama berkas saat disimpan sebagai PDF
+  const style = doc.createElement('style');
+  style.textContent = RECEIPT_CSS;
+  doc.head.appendChild(style);
+  doc.body.innerHTML = paper.innerHTML;
+
+  const height = Math.ceil(doc.body.getBoundingClientRect().height * 25.4 / 96) + 2;
+  // Tinggi minimal sedikit di atas lebar: halaman yang lebih pendek dari lebarnya dianggap lanskap.
+  style.textContent += `@page { size: ${width}mm ${Math.max(height, width + 1)}mm; margin: 0; }`;
+  printFrame.contentWindow.focus();
+  printFrame.contentWindow.print();
+};
+
 // --- Laporan > Penjualan: riwayat transaksi dan rekap ---
 const state = { page: 1, search: '', status: '', method: '', from: '', to: '', rows: [], request: 0 };
 
