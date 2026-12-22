@@ -61,8 +61,8 @@ async function loadDashboardData() {
     // Load all data in parallel using apiFetch
     // Pakai allSettled: user dengan permission terbatas boleh mendapat 403 pada
     // sebagian endpoint, dan halaman tetap harus tampil dengan data yang boleh dilihat.
-    const endpoints = ['/products', '/categories?per_page=100', '/brands?per_page=100', '/units?per_page=100',
-                       '/warehouses?per_page=100', '/product-stocks', '/stock-mutations',
+    const endpoints = ['/products?per_page=1000', '/categories?per_page=100', '/brands?per_page=100', '/units?per_page=100',
+                       '/warehouses?per_page=100', '/product-stocks?per_page=1000', '/stock-mutations',
                        '/customers', '/suppliers'];
     const results = await Promise.allSettled(endpoints.map(e => apiFetch(e)));
     const failed = results.filter(r => r.status === 'rejected' && r.reason?.status !== 403);
@@ -118,7 +118,7 @@ const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
 // Product Management Functions
 async function renderProducts() {
   try {
-    state.products = await apiFetch('/products');
+    state.products = await apiFetch('/products?per_page=1000');
 
     let table = document.getElementById('master-produk-table-body');
     if (!table) return;
@@ -168,7 +168,7 @@ async function renderProducts() {
 
 async function renderStockTable() {
   try {
-    state.productStocks = await apiFetch('/product-stocks');
+    state.productStocks = await apiFetch('/product-stocks?per_page=1000');
 
     const table = document.getElementById('realtime-stock-table-body');
     if (!table) return;
@@ -184,7 +184,7 @@ async function renderStockTable() {
       const productCategory = product.category?.name || '';
       const safetyLimit = productCategory === 'Galon' ? 10 : 30;
       const reorderPoint = Math.round(safetyLimit * 1.5);
-      const unitName = product.unit?.name || '';
+      const unitName = product.unit || '';
       const sku = String(product.sku || '').replace(/'/g, "\\'");
       const warehouseName = String(warehouse.name || '').replace(/'/g, "\\'");
 
@@ -280,7 +280,7 @@ async function renderIncomingStock() {
           <td class="py-3 px-4">${item.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4">${warehouse.name}</td>
           <td class="py-3 px-4">${item.reference_type || 'Pembelian'}</td>
-          <td class="py-3 px-4">${product.name} (${item.quantity} ${product.unit?.name || ''})</td>
+          <td class="py-3 px-4">${product.name} (${item.quantity} ${escHtml(product.unit || '')})</td>
           <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-bold text-[10px]">Diterima</span></td>
         </tr>
       `;
@@ -313,7 +313,7 @@ async function renderOutgoingStock() {
           <td class="py-3 px-4">${item.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4">${warehouse.name}</td>
           <td class="py-3 px-4">${item.reference_type || 'Penjualan'}</td>
-          <td class="py-3 px-4">${product.name} (${item.quantity} ${product.unit?.name || ''})</td>
+          <td class="py-3 px-4">${product.name} (${item.quantity} ${escHtml(product.unit || '')})</td>
           <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-bold text-[10px]">Dikirim</span></td>
         </tr>
       `;
@@ -741,7 +741,7 @@ function renderPOSCart() {
       <div class="bg-white border border-cream-dark p-3 rounded-xl flex items-center justify-between shadow-sm">
         <div>
           <h5 class="font-bold text-xs">${item.product.name}</h5>
-          <p class="text-[10px] text-zinc-500">Rp ${(price || 0).toLocaleString('id-ID')} / ${item.product.unit?.name || ''}</p>
+          <p class="text-[10px] text-zinc-500">Rp ${(price || 0).toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">-</button>
@@ -900,7 +900,7 @@ async function openTransferModal() {
   try {
     // Load products and warehouses for the form via apiFetch
     const [products, warehouses] = await Promise.all([
-      apiFetch('/products'),
+      apiFetch('/products?per_page=1000'),
       apiFetch('/warehouses?per_page=100')
     ]);
 
