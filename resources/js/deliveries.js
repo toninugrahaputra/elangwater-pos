@@ -39,7 +39,7 @@ export async function createDeliveryFor(sale) {
     description: `Untuk penjualan ${sale.invoice_number}. Stok tidak dipotong lagi.`,
     submitLabel: 'Buat DO',
     fields: addressFields(today()),
-    values: { scheduled_date: today() },
+    values: { scheduled_date: today(), recipient_name: sale.customer?.name, phone: sale.customer?.phone, address: sale.customer?.address },
     onSubmit: async (values) => (await apiRequest(`/sales/${sale.id}/delivery`, { method: 'POST', body: JSON.stringify(values) })).data,
   });
   if (delivery) toast.success(`${delivery.delivery_number} dibuat. Lanjutkan di menu Delivery Order.`, 'DO Dibuat');

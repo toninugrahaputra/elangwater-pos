@@ -86,11 +86,12 @@ class ExportRepository implements ExportRepositoryInterface
         return DB::table('sale_items as i')
             ->join('sales as s', 's.id', '=', 'i.sale_id')
             ->leftJoin('users as u', 'u.id', '=', 's.created_by')
+            ->leftJoin('customers as c', 'c.id', '=', 's.customer_id')
             ->when($filters['date_from'] ?? null, fn ($q, $v) => $q->where('s.sale_date', '>=', $v))
             ->when($filters['date_to'] ?? null, fn ($q, $v) => $q->where('s.sale_date', '<=', $v))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('s.status', $v))
             ->select([
-                's.invoice_number', 's.sale_date', 'u.name as cashier', 's.payment_method', 's.status', 's.discount_percent', 's.cancel_reason',
+                's.invoice_number', 's.sale_date', 'u.name as cashier', 'c.name as customer', 's.payment_method', 's.status', 's.discount_percent', 's.cancel_reason',
                 'i.sku', 'i.product_name', 'i.unit', 'i.qty', 'i.unit_price', 'i.total',
             ])
             ->orderBy('s.id')->orderBy('i.id')

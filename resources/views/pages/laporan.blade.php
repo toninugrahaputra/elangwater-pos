@@ -15,7 +15,7 @@
         <button onclick="switchLaporanSubTab('laporan-penjualan', 'riwayat')" id="btn-rep-sales" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm">Penjualan</button>
         <button onclick="switchLaporanSubTab('laporan-inventori', 'stok-tanggal')" id="btn-rep-inv" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Inventori / Stok</button>
         <button onclick="switchLaporanSubTab('laporan-pembelian', 'pembelian-supplier')" id="btn-rep-buy" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Pembelian Supplier</button>
-        <button onclick="switchLaporanSubTab('laporan-pelanggan', 'top-customer')" id="btn-rep-cust" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Top Pelanggan</button>
+        <button onclick="switchLaporanSubTab('laporan-pelanggan', 'top-customer')" id="btn-rep-cust" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Top Pelanggan</button>
         <button onclick="switchLaporanSubTab('laporan-keuangan', 'pendapatan')" id="btn-rep-fin" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Laba Rugi & Kas</button>
     </div>
 
@@ -170,7 +170,7 @@
     </div>
 
     <!-- SUB-REPORT: PELANGGAN -->
-    <div id="laporan-pelanggan" class="hidden space-y-4 laporan-sub-pane">
+    <div id="laporan-pelanggan" data-permission="sales.index" class="hidden space-y-4 laporan-sub-pane">
         <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
             <div class="flex items-center gap-3">
                 <label class="text-xs font-bold text-zinc-500">Jenis Laporan Pelanggan:</label>
@@ -179,12 +179,6 @@
                     <option value="customer-aktif">Customer Aktif</option>
                     <option value="customer-tidak-aktif">Customer Tidak Aktif</option>
                 </select>
-            </div>
-            <div class="text-right">
-                <button type="button" disabled aria-disabled="true" title="Menunggu data pelanggan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
-                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor belum tersedia
-                </button>
-                <p class="text-[10px] text-zinc-400 mt-1">Menunggu data pelanggan.</p>
             </div>
         </div>
 
@@ -286,6 +280,11 @@
         // Penjualan dan keuangan: resources/js/sales.js
         if (category === 'penjualan' || category === 'keuangan') {
             if (hasPermission('sales.index')) window.salesReport.load(category, reportType);
+            return;
+        }
+
+        if (category === 'pelanggan') { // resources/js/customers.js
+            if (hasPermission('sales.index')) window.customerReport.load(reportType);
             return;
         }
 
@@ -400,7 +399,7 @@
             return;
         }
 
-        container.innerHTML = emptyNotice(category === 'pelanggan' ? 'Laporan ini menunggu data pelanggan.' : 'Laporan ini belum tersedia.');
+        container.innerHTML = emptyNotice('Laporan ini belum tersedia.');
     }
 
     function pageInit() {

@@ -29,6 +29,7 @@ class SaleController extends Controller
             ->when($request->input('search'), fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('invoice_number', 'like', "%{$s}%")
                 ->orWhereHas('cashier', fn ($c) => $c->where('name', 'like', "%{$s}%"))
+                ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$s}%"))
                 ->orWhereHas('items', fn ($i) => $i->where('product_name', 'like', "%{$s}%"))))
             ->when(in_array($status, [Sale::STATUS_COMPLETED, Sale::STATUS_CANCELLED], true), fn ($q) => $q->where('status', $status))
             ->when(in_array($method, Sale::PAYMENT_METHODS, true), fn ($q) => $q->where('payment_method', $method))

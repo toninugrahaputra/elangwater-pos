@@ -110,11 +110,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     // customers
     Route::get('customers', [CustomerController::class, 'index'])->middleware('permission:customers.index');
-    Route::get('customers/{id}', [CustomerController::class, 'show'])->middleware('permission:customers.index');
+    Route::get('customers/report', [CustomerController::class, 'report'])->middleware('permission:sales.index');
+    Route::get('customers/{id}/sales', [CustomerController::class, 'history'])->whereNumber('id')->middleware('permission:sales.index');
+    Route::get('customers/{id}', [CustomerController::class, 'show'])->whereNumber('id')->middleware('permission:customers.index');
     Route::post('customers', [CustomerController::class, 'store'])->middleware('permission:customers.create');
-    Route::put('customers/{id}', [CustomerController::class, 'update'])->middleware('permission:customers.edit');
-    Route::patch('customers/{id}', [CustomerController::class, 'update'])->middleware('permission:customers.edit');
-    Route::delete('customers/{id}', [CustomerController::class, 'destroy'])->middleware('permission:customers.delete');
+    Route::put('customers/{id}', [CustomerController::class, 'update'])->whereNumber('id')->middleware('permission:customers.edit');
+    Route::patch('customers/{id}', [CustomerController::class, 'update'])->whereNumber('id')->middleware('permission:customers.edit');
+    Route::delete('customers/{id}', [CustomerController::class, 'destroy'])->whereNumber('id')->middleware('permission:customers.delete');
 
     // suppliers
     Route::get('suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers.index');

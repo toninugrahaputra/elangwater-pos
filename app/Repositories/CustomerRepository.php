@@ -2,63 +2,46 @@
 
 namespace App\Repositories;
 
-use App\Models\User;
+use App\Models\Customer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class CustomerRepository implements CustomerRepositoryInterface
 {
-    protected $model;
-
-    public function __construct(User $user)
+    public function __construct(protected Customer $model)
     {
-        $this->model = $user;
     }
 
     public function all(): Collection
     {
-        return $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'customer');
-        })->get();
+        return $this->model->newQuery()->orderBy('name')->get();
     }
 
     public function find($id)
     {
-        return $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'customer');
-        })->find($id);
+        return $this->model->newQuery()->find($id);
     }
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        return $this->model->newQuery()->create($data);
     }
 
     public function update($id, array $data)
     {
-        $user = $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'customer');
-        })->find($id);
+        $customer = $this->find($id);
+        $customer?->update($data);
 
-        if ($user) {
-            $user->update($data);
-            return $user;
-        }
-
-        return null;
+        return $customer;
     }
 
     public function delete($id)
     {
-        return $this->model->whereHas('roles', function ($query) {
-            $query->where('name', 'customer');
-        })->destroy($id);
+        return (bool) $this->find($id)?->delete();
     }
 
     public function getQuery(): Builder
     {
-        return $this->model->newQuery()->whereHas('roles', function ($query) {
-            $query->where('name', 'customer');
-        });
+        return $this->model->newQuery();
     }
 }

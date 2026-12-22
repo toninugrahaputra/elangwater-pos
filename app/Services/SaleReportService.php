@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SaleReportService
 {
-    public const TYPES = ['daily', 'monthly', 'yearly', 'sku', 'category', 'brand', 'top', 'slow'];
+    public const TYPES = ['daily', 'monthly', 'yearly', 'sku', 'category', 'brand', 'customer', 'top', 'slow'];
 
     private const LIMIT = 20;
 
@@ -27,6 +27,7 @@ class SaleReportService
             'sku' => $this->byProduct($from, $to)->orderByDesc('revenue')->orderBy('label')->get(),
             'top' => $this->byProduct($from, $to)->orderByDesc('qty')->orderByDesc('revenue')->limit(self::LIMIT)->get(),
             'slow' => $this->slowest($from, $to),
+            'customer' => $this->byCustomer($from, $to),
             'category' => $this->byGroup('categories', 'category_id', 'Tanpa kategori', $from, $to),
             'brand' => $this->byGroup('brands', 'brand_id', 'Tanpa brand', $from, $to),
         };
@@ -113,6 +114,20 @@ class SaleReportService
             ->selectRaw('coalesce(g.name, ?) as label, sum(i.qty) as qty, '.$this->revenueSql().' as revenue, sum(i.qty * i.cost_price) as cost', [$empty])
             ->groupBy('g.id', 'g.name')
             ->orderByDesc('revenue')->get();
+    }
+
+    private function byCustomer(string $from, string $to): Collection
+    {
+        // Dipisah seperti byPeriod() supaya total transaksi multi-barang tidak berlipat.
+        $items = $this->completed($this->items(), $from, $to)
+            ->selectRaw('coalesce(s.customer_id, 0) as id, sum(i.qty) as qty, sum(i.qty * i.cost_price) as cost')
+            ->groupBy('id')->get()->keyBy('id');
+
+        return $this->completed(DB::table('sales as s'), $from, $to)
+            ->leftJoin('customers as c', 'c.id', '=', 's.customer_id')
+            ->selectRaw("coalesce(s.customer_id, 0) as id, coalesce(max(c.name), 'Pelanggan Umum') as label, count(*) as count, sum(s.discount) as discount, sum(s.total) as revenue")
+            ->groupBy('id')->orderByDesc('revenue')->get()
+            ->map(fn ($r) => (array) $r + ['qty' => $items[$r->id]->qty ?? 0, 'cost' => $items[$r->id]->cost ?? 0]);
     }
 
     /** Produk aktif dengan penjualan paling sedikit, termasuk yang tidak terjual sama sekali. */

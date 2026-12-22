@@ -4,120 +4,84 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
-use App\Http\Resources\CustomerCollection;
 use App\Http\Resources\CustomerResource;
 use App\Services\CustomerService;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
-    protected $customerService;
-
-    public function __construct(CustomerService $customerService)
+    public function __construct(protected CustomerService $customerService)
     {
-        $this->customerService = $customerService;
     }
 
-    /**
-     * Display a listing of the customers.
-     */
     public function index(Request $request): JsonResponse
     {
-        $perPage = $request->input('per_page', 15);
-        $search = $request->input('search');
-
-        $query = $this->customerService->getQuery();
-
-        if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
-
-        $customers = $query->paginate($perPage)
-            ->appends(request()->query());
+        $customers = $this->customerService->getQuery()
+            ->when($request->input('search'), fn ($query, $search) => $query->where(fn ($q) => $q
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('address', 'like', "%{$search}%")))
+            ->when($request->boolean('active'), fn ($query) => $query->where('is_active', true))
+            ->orderBy('name')->orderBy('id')
+            ->paginate(min(max((int) $request->input('per_page', 15), 1), 100));
 
         return response()->json([
             'success' => true,
-            'data' => new CustomerCollection($customers)
+            'data' => CustomerResource::collection($customers->items()),
+            'meta' => [
+                'current_page' => $customers->currentPage(),
+                'from' => $customers->firstItem(),
+                'last_page' => $customers->lastPage(),
+                'per_page' => $customers->perPage(),
+                'to' => $customers->lastItem(),
+                'total' => $customers->total(),
+            ],
         ]);
     }
 
-    /**
-     * Store a newly created customer in storage.
-     */
+    public function report(Request $request): JsonResponse
+    {
+        $type = $request->validate(['type' => ['required', Rule::in(CustomerService::REPORTS)]])['type'];
+
+        return response()->json(['success' => true, 'data' => $this->customerService->report($type)]);
+    }
+
+    public function history(int $id): JsonResponse
+    {
+        $history = $this->customerService->history($id);
+        abort_if(! $history, 404, 'Pelanggan tidak ditemukan.');
+
+        return response()->json(['success' => true, 'data' => $history]);
+    }
+
     public function store(StoreCustomerRequest $request): JsonResponse
     {
-        $customer = $this->customerService->create($request->validated());
-
-        return response()->json([
-            'success' => true,
-            'data' => new CustomerResource($customer),
-            'message' => 'Customer created successfully'
-        ], 201);
+        return $this->respond($this->customerService->create($request->validated()), 201);
     }
 
-    /**
-     * Display the specified customer.
-     */
-    public function show(string $id): JsonResponse
+    public function show(int $id): JsonResponse
     {
-        $customer = $this->customerService->find($id);
-
-        if (!$customer) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Customer not found'
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => new CustomerResource($customer)
-        ]);
+        return $this->respond($this->customerService->find($id));
     }
 
-    /**
-     * Update the specified customer in storage.
-     */
-    public function update(UpdateCustomerRequest $request, string $id): JsonResponse
+    public function update(UpdateCustomerRequest $request, int $id): JsonResponse
     {
-        $customer = $this->customerService->update($id, $request->validated());
-
-        if (!$customer) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Customer not found'
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => new CustomerResource($customer),
-            'message' => 'Customer updated successfully'
-        ]);
+        return $this->respond($this->customerService->update($id, $request->validated()));
     }
 
-    /**
-     * Remove the specified customer from storage.
-     */
-    public function destroy(string $id): JsonResponse
+    public function destroy(int $id): JsonResponse
     {
-        $deleted = $this->customerService->delete($id);
+        abort_if(! $this->customerService->delete($id), 404, 'Pelanggan tidak ditemukan.');
 
-        if (!$deleted) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Customer not found'
-            ], 404);
-        }
+        return response()->json(['success' => true, 'message' => 'Pelanggan dihapus.']);
+    }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Customer deleted successfully'
-        ]);
+    private function respond($customer, int $status = 200): JsonResponse
+    {
+        abort_if(! $customer, 404, 'Pelanggan tidak ditemukan.');
+
+        return response()->json(['success' => true, 'data' => new CustomerResource($customer)], $status);
     }
 }

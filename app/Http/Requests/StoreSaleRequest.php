@@ -25,6 +25,7 @@ class StoreSaleRequest extends FormRequest
             'payment_method' => ['required', Rule::in(Sale::PAYMENT_METHODS)],
             'cash_received' => ['nullable', 'required_if:payment_method,cash', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999'],
             'expected_total' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
+            'customer_id' => ['nullable', 'integer', Rule::exists('customers', 'id')->where('is_active', 1)],
             'delivery' => ['nullable', 'array'],
         ] + ($this->filled('delivery') ? collect(DeliveryRequest::fields())->mapWithKeys(fn ($rules, $key) => ["delivery.{$key}" => $rules])->all() : []);
     }
@@ -38,6 +39,7 @@ class StoreSaleRequest extends FormRequest
             'discount_percent.between' => 'Diskon harus antara 0 dan 100 persen.',
             'discount_percent.decimal' => 'Diskon paling banyak 2 angka di belakang koma.',
             'payment_method.in' => 'Metode pembayaran tidak dikenal.',
+            'customer_id.exists' => 'Pelanggan ini sudah tidak aktif. Pilih pelanggan lain.',
             'cash_received.required_if' => 'Isi uang yang diterima.',
         ] + DeliveryRequest::texts('delivery.');
     }

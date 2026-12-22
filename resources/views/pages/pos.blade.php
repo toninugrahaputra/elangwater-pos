@@ -59,10 +59,13 @@
 
                 <!-- Customer Selection -->
                 <div>
-                    <label class="text-[10px] font-bold text-zinc-400 block mb-1.5">Customer</label>
-                    <select id="pos-customer-select" onchange="updatePOSCartPricing()" class="bg-cream border border-cream-dark text-sm rounded-3xl px-4 py-2.5 w-full font-bold focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white">
-                        <!-- populated dynamically -->
-                    </select>
+                    <label for="pos-customer-search" class="text-[10px] font-bold text-zinc-400 block mb-1.5">Pelanggan</label>
+                    <div class="relative">
+                        <input type="text" id="pos-customer-search" role="combobox" aria-expanded="false" aria-controls="pos-customer-list" aria-autocomplete="list" autocomplete="off" placeholder="Pelanggan Umum, ketik untuk mencari" class="bg-cream border border-cream-dark text-sm rounded-3xl pl-4 pr-16 py-2.5 w-full font-bold placeholder:font-medium placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white">
+                        <button type="button" id="pos-customer-clear" hidden class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-red-600 hover:underline">Hapus</button>
+                        <ul id="pos-customer-list" role="listbox" aria-label="Pelanggan" hidden class="absolute z-20 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-cream-dark rounded-2xl shadow-lg py-1"></ul>
+                    </div>
+                    <p id="pos-customer-info" hidden class="text-xs text-zinc-500 mt-1.5 truncate"></p>
                 </div>
             </div>
 
@@ -128,11 +131,6 @@
     // POS PAGE SPECIFIC SCRIPTS
     let holdBills = [];
 
-    function updatePOSCartPricing() {
-        recalculatePOSCartTotal();
-        renderPOSCart();
-    }
-
     async function simulateBarcodeScan() {
         const result = await Dialog.form({
             title: 'Scan Barcode',
@@ -168,11 +166,10 @@
             toast.warning('Tambahkan item ke keranjang sebelum menangguhkan transaksi.', 'Keranjang Kosong');
             return;
         }
-        const custSel = document.getElementById('pos-customer-select');
-        const custName = custSel?.options[custSel.selectedIndex]?.text || 'Pelanggan';
+        const customer = window.posCustomer.get();
         holdBills.push({
             id: Date.now(),
-            customer: custName,
+            customer,
             cart: [...posCart],
             date: new Date().toLocaleTimeString()
         });
@@ -191,7 +188,7 @@
         let listHTML = holdBills.map((hb) => `
             <div class="flex items-center justify-between gap-3 py-3 border-b border-cream-dark last:border-b-0 text-sm">
                 <div class="min-w-0">
-                    <p class="font-bold text-zinc-900 truncate">Customer: ${escHtml(hb.customer)}</p>
+                    <p class="font-bold text-zinc-900 truncate">Customer: ${escHtml(hb.customer?.name ?? 'Pelanggan Umum')}</p>
                     <p class="text-xs text-zinc-500">Jam: ${escHtml(hb.date)} (${hb.cart.length} item)</p>
                 </div>
                 <button type="button" onclick="resumeBill(${hb.id})" class="btn btn-primary shrink-0">Buka</button>
@@ -208,6 +205,7 @@
         let bill = holdBills.find(hb => hb.id === id);
         if (bill) {
             posCart = bill.cart;
+            window.posCustomer.set(bill.customer);
             holdBills = holdBills.filter(hb => hb.id !== id);
             document.getElementById('hold-bills-count').innerText = holdBills.length;
             recalculatePOSCartTotal();

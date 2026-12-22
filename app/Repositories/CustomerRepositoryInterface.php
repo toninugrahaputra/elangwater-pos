@@ -2,8 +2,6 @@
 
 namespace App\Repositories;
 
-use App\Models\User; // Assuming customers are users with customer role
-
 interface CustomerRepositoryInterface
 {
     public function all();

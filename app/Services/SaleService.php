@@ -30,7 +30,7 @@ class SaleService
     }
 
     /**
-     * @param  array{client_ref:string, items:list<array{product_id:int, qty:int}>, discount_percent?:mixed, payment_method:string, cash_received?:mixed, expected_total:mixed, delivery?:?array}  $data
+     * @param  array{client_ref:string, items:list<array{product_id:int, qty:int}>, discount_percent?:mixed, payment_method:string, cash_received?:mixed, expected_total:mixed, customer_id?:?int, delivery?:?array}  $data
      */
     public function checkout(array $data, int $userId): Sale
     {
@@ -113,6 +113,7 @@ class SaleService
             'invoice_number' => $number,
             'client_ref' => $data['client_ref'],
             'warehouse_id' => $warehouse->id,
+            'customer_id' => $data['customer_id'] ?? null,
             'sale_date' => $now->toDateString(),
             'subtotal' => Money::fromCents($subtotal),
             'discount_percent' => Money::fromCents($percent),

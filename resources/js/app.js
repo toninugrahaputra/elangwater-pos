@@ -10,6 +10,7 @@ import { today } from './deliveries.js';
 import { priceCart } from './wholesale.js';
 import './stock-opname.js';
 import './cash.js';
+import { fillDelivery, forgetDelivery, selectCustomer, selectedCustomer } from './customers.js';
 import './account.js';
 import './sidebar.js';
 import { initPagers } from './table-pager.js';
@@ -25,7 +26,6 @@ let state = {
   warehouses: [],
   productStocks: [],
   stockMutations: [],
-  customers: [],
   suppliers: [],
   purchases: [],
   purchaseItems: [],
@@ -55,15 +55,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Pilihan pelanggan bawaan di POS (tidak berasal dari database).
-const GENERAL_CUSTOMER_INDEX = -1;
-const GENERAL_CUSTOMER_LABEL = 'Pelanggan Umum (Retail)';
 
 // Load all initial data for the dashboard
 // Wadah yang menampilkan skeleton selama data dimuat (dilewati bila tidak ada di halaman).
 const LOADING_TARGETS = [
   'master-produk-table-body', 'realtime-stock-table-body', 'transfer-stock-table-body',
   'incoming-stock-table-body', 'outgoing-stock-table-body', 'kartu-stok-table-body',
-  'customer-table-body', 'supplier-table-body', 'po-table-body',
+  'supplier-table-body', 'po-table-body',
   'dash-min-stock-table-body', 'pos-catalog-grid'
 ];
 
@@ -75,7 +73,7 @@ async function loadDashboardData() {
     // sebagian endpoint, dan halaman tetap harus tampil dengan data yang boleh dilihat.
     const endpoints = ['/products?per_page=1000', '/categories?per_page=100', '/brands?per_page=100', '/units?per_page=100',
                        '/warehouses?per_page=100', '/product-stocks?per_page=1000', '/stock-mutations',
-                       '/customers?per_page=100', '/suppliers?per_page=100'];
+                       '/suppliers?per_page=100'];
     const results = await Promise.allSettled(endpoints.map(e => apiFetch(e)));
     const failed = results.filter(r => r.status === 'rejected' && r.reason?.status !== 403);
     if (failed.length > 0) {
@@ -83,7 +81,7 @@ async function loadDashboardData() {
     }
     const [products, categories, brands, units,
            warehouses, productStocks, stockMutations,
-           customers, suppliers] = results.map(r => r.status === 'fulfilled' ? r.value : []);
+           suppliers] = results.map(r => r.status === 'fulfilled' ? r.value : []);
 
     // Populate state
     state.products = products;
@@ -93,7 +91,6 @@ async function loadDashboardData() {
     state.warehouses = warehouses;
     state.productStocks = productStocks;
     state.stockMutations = stockMutations;
-    state.customers = customers;
     state.suppliers = suppliers;
 
     // Render all components
@@ -115,7 +112,6 @@ function renderAllComponents() {
   renderIncomingStock();
   renderOutgoingStock();
   renderKartuStok();
-  renderCustomers();
   renderSuppliers();
   renderPembelian();
   renderDashboard();
@@ -401,41 +397,6 @@ async function renderKartuStok() {
   } catch (error) {
     console.error('Error rendering kartu stok:', error);
     showFetchError('kartu-stok-table-body', error);
-  }
-}
-
-// Customer Management Functions
-async function renderCustomers() {
-  try {
-    const customers = await apiFetchAll('/customers');
-    state.customers = customers;
-
-    let table = document.getElementById('customer-table-body');
-    if (!table) return;
-
-    clearLoading(table);
-    if (!state.customers.length) {
-      showEmpty(table, { icon: 'users', title: 'Belum ada pelanggan', text: 'Pelanggan yang Anda tambahkan akan tampil di sini.' });
-      return;
-    }
-    state.customers.forEach(c => {
-      table.innerHTML += `
-        <tr>
-          <td class="py-3 px-4 font-bold">${c.name}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 bg-blue-50 text-blue-700 rounded font-semibold text-[10px]">${c.type}</span></td>
-          <td class="py-3 px-4 font-mono">${c.phone || '-'}</td>
-          <td class="py-3 px-4 text-zinc-500">${c.address || '-'}</td>
-          <td class="py-3 px-4 font-semibold">Rp ${Number(c.credit_limit || 0).toLocaleString('id-ID')}</td>
-          <td class="py-3 px-4 font-bold ${(c.credit_limit || 0) > 0 ? 'text-red-500' : 'text-green-600'}">Rp 0</td>
-          <td class="py-3 px-4 text-right">
-            <button type="button" onclick="Dialog.show({ title: 'Riwayat Belanja', html: '<p class=&quot;text-sm text-zinc-600&quot;>Riwayat pembelian customer ini akan ditarik dari database di backend.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>
-          </td>
-        </tr>
-      `;
-    });
-  } catch (error) {
-    console.error('Error rendering customers:', error);
-    showFetchError('customer-table-body', error);
   }
 }
 
@@ -770,6 +731,7 @@ function renderPOSCart() {
 
 function clearPOSCart() {
   posCart = [];
+  selectCustomer(null);
   resetDelivery(); // alamat tidak boleh terbawa ke pelanggan berikutnya
   recalculatePOSCartTotal();
   renderPOSCart();
@@ -1123,6 +1085,7 @@ function openPaymentModal() {
   if (!dateInput.value || dateInput.value < today()) dateInput.value = today();
   document.getElementById('payment-modal').classList.remove('hidden');
   selectPaymentMethod('Tunai');
+  toggleDelivery();
   calculateChange();
 }
 
@@ -1170,13 +1133,16 @@ let checkoutKey = { cart: '', ref: '' };
 let checkoutBusy = false;
 
 function toggleDelivery() {
-  document.getElementById('delivery-fields').hidden = !document.getElementById('delivery-toggle').checked;
+  const on = document.getElementById('delivery-toggle').checked;
+  document.getElementById('delivery-fields').hidden = !on;
+  if (on) fillDelivery();
 }
 window.toggleDelivery = toggleDelivery;
 
 function resetDelivery() {
   document.getElementById('delivery-toggle').checked = false;
   document.querySelectorAll('#delivery-fields [data-delivery]').forEach(input => { input.value = ''; });
+  forgetDelivery();
   toggleDelivery();
 }
 
@@ -1227,6 +1193,7 @@ async function processPOSCheckout() {
         payment_method: method,
         cash_received: method === 'cash' ? received : null,
         expected_total: totals.total,
+        customer_id: selectedCustomer()?.id ?? null,
         delivery,
       }),
     });
@@ -1391,20 +1358,6 @@ function filterPOSCatalog() {
 }
 
 function populateSelects() {
-  // Customer select in POS
-  let select = document.getElementById('pos-customer-select');
-  if (select) {
-    // Nilai opsi = indeks di state.customers. -1 = pelanggan umum,
-    // selalu tersedia walau belum ada pelanggan terdaftar.
-    const previous = select.value;
-    select.replaceChildren(new Option(GENERAL_CUSTOMER_LABEL, String(GENERAL_CUSTOMER_INDEX)));
-    state.customers.forEach((c, idx) => {
-      select.appendChild(new Option(`${c.name} (${c.type})`, String(idx)));
-    });
-    // Pertahankan pilihan kasir saat data dimuat ulang (mis. setelah checkout).
-    if ([...select.options].some(o => o.value === previous)) select.value = previous;
-  }
-
   // SKU filter in Kartu Stok
   let skuSelect = document.getElementById('kartu-stok-sku-filter');
   if (skuSelect) {

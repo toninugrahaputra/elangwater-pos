@@ -21,7 +21,7 @@ class Sale extends Model
     public const PAYMENT_METHODS = ['cash', 'qris', 'transfer'];
 
     protected $fillable = [
-        'invoice_number', 'client_ref', 'warehouse_id', 'sale_date', 'subtotal', 'discount_percent',
+        'invoice_number', 'client_ref', 'warehouse_id', 'customer_id', 'sale_date', 'subtotal', 'discount_percent',
         'discount', 'total', 'payment_method', 'paid_amount', 'change_amount', 'status', 'created_by',
         'cancelled_by', 'cancelled_at', 'cancel_reason',
     ];
@@ -49,6 +49,11 @@ class Sale extends Model
     public function delivery(): HasOne
     {
         return $this->hasOne(Delivery::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function cashier(): BelongsTo

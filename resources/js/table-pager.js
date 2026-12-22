@@ -12,7 +12,6 @@ const PAGERS = [
   { id: 'incoming-stock-table-body' },
   { id: 'outgoing-stock-table-body' },
   { id: 'kartu-stok-table-body' },
-  { id: 'customer-table-body' },
   { id: 'supplier-table-body' },
   { id: 'po-table-body' },
   { id: 'keu-kas-table-body' },

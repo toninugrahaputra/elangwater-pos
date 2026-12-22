@@ -29,7 +29,7 @@ export function showReceipt(sale) {
   el('rec-no').textContent = sale.invoice_number;
   el('rec-date').textContent = dateTime(sale.created_at);
   el('rec-cashier').textContent = sale.cashier ?? '-';
-  el('rec-customer').textContent = 'Pelanggan Umum';
+  el('rec-customer').textContent = sale.customer?.name ?? 'Pelanggan Umum';
   el('rec-method').textContent = METHOD_LABEL[sale.payment_method] ?? sale.payment_method;
   el('rec-delivery').hidden = !sale.delivery;
   el('rec-delivery').textContent = sale.delivery ? `Kirim: ${sale.delivery.number}, ${sale.delivery.recipient_name}, ${sale.delivery.address}` : '';
@@ -103,7 +103,7 @@ function renderRows() {
       <tr>
         <td class="py-3 px-4 font-mono font-bold">${esc(s.invoice_number)}<br><span class="font-sans font-medium text-zinc-500">${esc(dateTime(s.created_at))}</span></td>
         <td class="py-3 px-4">${esc(s.cashier ?? '-')}</td>
-        <td class="py-3 px-4 text-zinc-600">${s.items.map((i) => `${esc(i.name)} (${esc(i.qty)})`).join(', ')}</td>
+        <td class="py-3 px-4 text-zinc-600">${s.customer ? `<p class="font-bold text-zinc-900">${esc(s.customer.name)}</p>` : ''}${s.items.map((i) => `${esc(i.name)} (${esc(i.qty)})`).join(', ')}</td>
         <td class="py-3 px-4">${esc(METHOD_LABEL[s.payment_method] ?? s.payment_method)}</td>
         <td class="py-3 px-4 font-bold whitespace-nowrap ${cancelled ? 'line-through text-zinc-400' : ''}">${rupiah(s.total)}</td>
         <td class="py-3 px-4">${cancelled
@@ -171,7 +171,7 @@ async function cancelSale(sale) {
 const TYPES = {
   'penjualan-harian': 'daily', 'penjualan-bulanan': 'monthly', 'penjualan-tahunan': 'yearly',
   'penjualan-sku': 'sku', 'penjualan-kategori': 'category', 'penjualan-brand': 'brand',
-  'produk-terlaris': 'top', 'produk-kurang-laku': 'slow',
+  'penjualan-customer': 'customer', 'produk-terlaris': 'top', 'produk-kurang-laku': 'slow',
   pendapatan: 'daily', 'laba-kotor': 'daily',
 };
 const PERIODS = ['daily', 'monthly', 'yearly'];
@@ -202,7 +202,7 @@ const COLUMNS = {
 
 function reportTable(type, rows, columns, limited) {
   const product = ['sku', 'top', 'slow'].includes(type);
-  const first = PERIODS.includes(type) ? 'Periode' : { category: 'Kategori', brand: 'Brand' }[type] ?? 'Produk';
+  const first = PERIODS.includes(type) ? 'Periode' : { category: 'Kategori', brand: 'Brand', customer: 'Pelanggan' }[type] ?? 'Produk';
   const sum = (key) => rows.reduce((total, r) => total + Math.round(Number(r[key]) * 100), 0) / 100;
   const cell = (key, value, strong = '') => `<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap ${strong}">${COLUMNS[key][1](value)}</td>`;
   return `
@@ -262,11 +262,6 @@ async function loadSales() {
   if (isHistory) { loadHistory(); return; }
 
   const box = el('table-rep-sales-container');
-  if (!type) {
-    el('sales-chart-box').hidden = true;
-    box.innerHTML = notice('Laporan per customer menunggu data pelanggan.');
-    return;
-  }
   box.innerHTML = notice('Memuat data...');
   try {
     const rows = await fetchReport(type, state.from, state.to);
@@ -274,7 +269,7 @@ async function loadSales() {
     renderChart(type, rows);
     const empty = type !== 'slow' && !rows.some((r) => r.qty > 0);
     box.innerHTML = empty ? notice('Belum ada penjualan di rentang tanggal ini.')
-      : reportTable(type, rows, PERIODS.includes(type) ? ['count', 'qty', 'discount', 'revenue'] : ['qty', 'revenue'], type === 'top' || type === 'slow');
+      : reportTable(type, rows, PERIODS.includes(type) ? ['count', 'qty', 'discount', 'revenue'] : type === 'customer' ? ['count', 'qty', 'revenue'] : ['qty', 'revenue'], type === 'top' || type === 'slow');
   } catch (error) {
     if (request !== sales.request) return;
     el('sales-chart-box').hidden = true;

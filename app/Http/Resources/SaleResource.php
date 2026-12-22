@@ -26,6 +26,7 @@ class SaleResource extends JsonResource
             'cancelled_at' => $this->cancelled_at,
             'cancelled_by' => $this->canceller?->name,
             'cashier' => $this->cashier?->name,
+            'customer' => $this->customer?->only(['id', 'name', 'phone', 'address']),
             'created_at' => $this->created_at,
             'delivery' => $this->delivery ? [
                 'id' => $this->delivery->id,

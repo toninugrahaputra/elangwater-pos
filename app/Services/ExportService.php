@@ -121,13 +121,13 @@ class ExportService
 
     private function saleHeaders(): array
     {
-        return ['No. Struk', 'Tanggal', 'Kasir', 'Metode Bayar', 'Status', 'SKU', 'Nama Produk', 'Satuan', 'Qty', 'Harga', 'Total Barang', 'Diskon Transaksi (%)', 'Alasan Batal'];
+        return ['No. Struk', 'Tanggal', 'Kasir', 'Pelanggan', 'Metode Bayar', 'Status', 'SKU', 'Nama Produk', 'Satuan', 'Qty', 'Harga', 'Total Barang', 'Diskon Transaksi (%)', 'Alasan Batal'];
     }
 
     private function saleRow(object $r): array
     {
         return [
-            CsvExport::text($r->invoice_number), $this->date($r->sale_date), CsvExport::text($r->cashier),
+            CsvExport::text($r->invoice_number), $this->date($r->sale_date), CsvExport::text($r->cashier), CsvExport::text($r->customer ?? 'Pelanggan Umum'),
             ['cash' => 'Tunai', 'qris' => 'QRIS', 'transfer' => 'Transfer'][$r->payment_method] ?? $r->payment_method,
             $r->status === 'cancelled' ? 'Dibatalkan' : 'Selesai',
             CsvExport::text($r->sku), CsvExport::text($r->product_name), CsvExport::text($r->unit), (int) $r->qty,
