@@ -24,11 +24,12 @@ class SaleService
     public function __construct(
         protected SaleRepositoryInterface $sales,
         protected StockService $stock,
+        protected DeliveryService $deliveries,
     ) {
     }
 
     /**
-     * @param  array{client_ref:string, items:list<array{product_id:int, qty:int}>, discount_percent?:mixed, payment_method:string, cash_received?:mixed, expected_total:mixed}  $data
+     * @param  array{client_ref:string, items:list<array{product_id:int, qty:int}>, discount_percent?:mixed, payment_method:string, cash_received?:mixed, expected_total:mixed, delivery?:?array}  $data
      */
     public function checkout(array $data, int $userId): Sale
     {
@@ -118,6 +119,10 @@ class SaleService
             $this->stock->decrease($line['product_id'], $warehouse->id, $line['qty'], 'sale', $sale->id, $number, 'Penjualan kasir');
         }
 
+        if (! empty($data['delivery'])) {
+            $this->deliveries->createFor($sale, $data['delivery'], $userId);
+        }
+
         return $this->sales->find($sale->id);
     }
 
@@ -132,6 +137,7 @@ class SaleService
             if ($sale->status === Sale::STATUS_CANCELLED) {
                 throw new BusinessRuleException("Transaksi {$sale->invoice_number} sudah dibatalkan sebelumnya.");
             }
+            $this->deliveries->cancelForSale($sale->id, $userId);
 
             $sale->update([
                 'status' => Sale::STATUS_CANCELLED,

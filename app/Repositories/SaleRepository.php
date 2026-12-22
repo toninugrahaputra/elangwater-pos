@@ -14,7 +14,7 @@ class SaleRepository implements SaleRepositoryInterface
 
     public function query(): Builder
     {
-        return $this->model->newQuery()->with(['items', 'cashier:id,name', 'canceller:id,name']);
+        return $this->model->newQuery()->with(['items', 'cashier:id,name', 'canceller:id,name', 'delivery']);
     }
 
     public function find(int $id): ?Sale

@@ -266,6 +266,7 @@ function renderFieldControl(f, value) {
     f.min !== undefined && f.min !== null ? `min="${esc(f.min)}"` : '',
     f.max !== undefined && f.max !== null ? `max="${esc(f.max)}"` : '',
     f.step !== undefined && f.step !== null ? `step="${esc(f.step)}"` : '',
+    f.accept ? `accept="${esc(f.accept)}"` : '',
     f.autocomplete ? `autocomplete="${esc(f.autocomplete)}"` : '',
     hintId ? `aria-describedby="${hintId}" data-base-describedby="${hintId}"` : '',
   ].filter(Boolean).join(' ');
@@ -423,6 +424,11 @@ function form({
 
       fields.forEach((f) => {
         const raw = data.get(f.name);
+        if (f.type === 'file') {
+          collected[f.name] = raw?.size ? raw : null;
+          if (f.required && !raw?.size) clientErrors[f.name] = [`${f.label} wajib dipilih.`];
+          return;
+        }
         const trimmed = (raw ?? '').toString().trim();
         if (f.required && trimmed === '') {
           clientErrors[f.name] = [`${f.label} wajib diisi.`];

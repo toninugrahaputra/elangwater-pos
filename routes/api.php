@@ -19,6 +19,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\DeliveryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -158,6 +159,24 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id')->middleware('permission:sales.index');
     Route::post('sales', [SaleController::class, 'store'])->middleware('permission:pos.checkout');
     Route::post('sales/{id}/cancel', [SaleController::class, 'cancel'])->whereNumber('id')->middleware('permission:sales.delete');
+
+    // Delivery Order. Status hanya berubah lewat aksi di bawah; tidak ada rute DELETE.
+    Route::post('sales/{saleId}/delivery', [DeliveryController::class, 'store'])->whereNumber('saleId')->middleware('permission:sales.create');
+    Route::prefix('deliveries')->group(function () {
+        Route::middleware('permission:sales.index')->group(function () {
+            Route::get('/', [DeliveryController::class, 'index']);
+            Route::get('{id}', [DeliveryController::class, 'show'])->whereNumber('id');
+            Route::get('{id}/proof', [DeliveryController::class, 'proof'])->whereNumber('id');
+        });
+        Route::middleware('permission:sales.create')->group(function () {
+            Route::put('{id}', [DeliveryController::class, 'update'])->whereNumber('id');
+            Route::post('{id}/ship', [DeliveryController::class, 'ship'])->whereNumber('id');
+            Route::post('{id}/deliver', [DeliveryController::class, 'deliver'])->whereNumber('id');
+            Route::post('{id}/fail', [DeliveryController::class, 'fail'])->whereNumber('id');
+            Route::post('{id}/reschedule', [DeliveryController::class, 'reschedule'])->whereNumber('id');
+            Route::post('{id}/proof', [DeliveryController::class, 'uploadProof'])->whereNumber('id');
+        });
+    });
 
     // Ekspor CSV (stream). Permission khusus reports.export, bukan sekadar login.
     Route::get('exports/{dataset}', ExportController::class)

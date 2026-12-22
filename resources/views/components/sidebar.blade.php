@@ -105,20 +105,13 @@
             </div>
         </div>
 
-        <!-- Distribusi Menu -->
-        <div data-nav-group>
-            <button data-nav-item data-nav-group-btn onclick="toggleSubmenu('submenu-distribusi')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all relative active:scale-95 {{ request()->routeIs('distribusi.*') ? 'bg-cream text-zinc-900 font-bold' : 'text-zinc-700 hover:bg-cream hover:text-zinc-900' }}" data-permission="sales.index">
-                <span class="flex items-center gap-3">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i>
-                    <span data-nav-label>Distribusi & DO</span>
-                </span>
-                <i data-lucide="chevron-down" data-nav-chevron id="arrow-distribusi" class="w-4 h-4 transition-transform duration-200" style="{{ request()->routeIs('distribusi.*') ? 'transform: rotate(180deg);' : '' }}"></i>
-            </button>
-            <div id="submenu-distribusi" data-nav-submenu class="{{ request()->routeIs('distribusi.*') ? '' : 'hidden' }} pl-8 pr-2 py-1 space-y-1">
-                <a href="{{ route('distribusi.do') }}" {!! request()->routeIs('distribusi.do') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('distribusi.do') ? 'text-zinc-900 font-bold bg-primary-light' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="sales.create">Delivery Order</a>
-                <a href="{{ route('distribusi.bukti') }}" {!! request()->routeIs('distribusi.bukti') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('distribusi.bukti') ? 'text-zinc-900 font-bold bg-primary-light' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="sales.index">Bukti Kirim</a>
-            </div>
-        </div>
+        <!-- Delivery Order -->
+        <a data-nav-item href="{{ route('distribusi.do') }}" {!! request()->routeIs('distribusi.do') ? 'aria-current="page"' : '' !!} id="nav-delivery" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all relative active:scale-95 {{ request()->routeIs('distribusi.do') ? 'bg-primary-light text-zinc-900 font-bold before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-primary-dark' : 'text-zinc-700 hover:bg-cream hover:text-zinc-900' }}" data-permission="sales.index">
+            <span class="flex items-center gap-3">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                <span data-nav-label>Delivery Order</span>
+            </span>
+        </a>
 
         <!-- Keuangan Menu -->
         <div data-nav-group>

@@ -38,6 +38,40 @@
                 <span class="font-extrabold text-red-600 text-base" id="cash-change-display">Rp 0</span>
             </div>
         </div>
+
+        <!-- Pengiriman: membuat Delivery Order bersama penjualan -->
+        <div class="border-t border-cream-dark pt-4 flex flex-col gap-y-4">
+            <label class="flex items-center gap-3 text-sm font-bold cursor-pointer">
+                <input type="checkbox" id="delivery-toggle" onchange="toggleDelivery()" class="h-5 w-5 accent-primary">
+                Kirim ke alamat pelanggan
+            </label>
+            <div id="delivery-fields" class="flex flex-col gap-y-4" hidden>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="field">
+                        <label class="field-label" for="delivery-name">Nama penerima</label>
+                        <input id="delivery-name" data-delivery="recipient_name" data-label="nama penerima" required maxlength="100" autocomplete="off" class="field-input">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="delivery-phone">No. HP</label>
+                        <input id="delivery-phone" type="tel" data-delivery="phone" data-label="no. HP" required minlength="8" maxlength="30" autocomplete="off" placeholder="08..." class="field-input">
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="delivery-address">Alamat lengkap</label>
+                    <textarea id="delivery-address" data-delivery="address" data-label="alamat" required minlength="5" maxlength="500" rows="2" class="field-input"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="field">
+                        <label class="field-label" for="delivery-date">Jadwal kirim</label>
+                        <input id="delivery-date" type="date" data-delivery="scheduled_date" data-label="jadwal kirim" required class="field-input">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="delivery-notes">Catatan (opsional)</label>
+                        <input id="delivery-notes" data-delivery="notes" data-label="catatan" maxlength="255" autocomplete="off" placeholder="Patokan rumah" class="field-input">
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <x-slot:footer>
@@ -62,6 +96,7 @@
                 <p>Tgl: <span id="rec-date">-</span></p>
                 <p>Ksr: <span id="rec-cashier">{{ auth()->user()?->name ?? '-' }}</span></p>
                 <p>Cust: <span id="rec-customer">-</span></p>
+                <p id="rec-delivery" hidden></p>
             </div>
             <div class="border-t border-b border-dashed border-zinc-400 py-1 space-y-1" id="rec-items">
                 <!-- loaded dynamically -->

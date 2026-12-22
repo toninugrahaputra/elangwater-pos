@@ -89,11 +89,8 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     // Live POS Kasir
     $page('/pos', 'pages.pos', 'pos.access', 'pos');
 
-    // Distribusi & Pengiriman
-    Route::prefix('distribusi')->name('distribusi.')->group(function () use ($page) {
-        $page('/do', 'pages.distribusi.do', 'sales.index', 'do');
-        $page('/bukti', 'pages.distribusi.bukti', 'sales.index', 'bukti');
-    });
+    // Pengiriman
+    $page('/distribusi/do', 'pages.distribusi.do', 'sales.index', 'distribusi.do');
 
     // Keuangan
     Route::prefix('keuangan')->name('keuangan.')->group(function () use ($page) {

@@ -6,6 +6,7 @@ import './purchase-create.js';
 import './purchase-returns.js';
 import './exports.js';
 import { saleTotals, showReceipt } from './sales.js';
+import { today } from './deliveries.js';
 import './account.js';
 import './sidebar.js';
 import { initPagers } from './table-pager.js';
@@ -792,6 +793,7 @@ function renderPOSCart() {
 
 function clearPOSCart() {
   posCart = [];
+  resetDelivery(); // alamat tidak boleh terbawa ke pelanggan berikutnya
   recalculatePOSCartTotal();
   renderPOSCart();
 }
@@ -1141,6 +1143,9 @@ function openPaymentModal() {
   }
   recalculatePOSCartTotal();
   document.getElementById('cash-received-input').value = '';
+  const dateInput = document.getElementById('delivery-date');
+  dateInput.min = today();
+  if (!dateInput.value || dateInput.value < today()) dateInput.value = today();
   document.getElementById('payment-modal').classList.remove('hidden');
   selectPaymentMethod('Tunai');
   calculateChange();
@@ -1189,6 +1194,33 @@ function calculateChange() {
 let checkoutKey = { cart: '', ref: '' };
 let checkoutBusy = false;
 
+function toggleDelivery() {
+  document.getElementById('delivery-fields').hidden = !document.getElementById('delivery-toggle').checked;
+}
+window.toggleDelivery = toggleDelivery;
+
+function resetDelivery() {
+  document.getElementById('delivery-toggle').checked = false;
+  document.querySelectorAll('#delivery-fields [data-delivery]').forEach(input => { input.value = ''; });
+  toggleDelivery();
+}
+
+/** null = diambil sendiri, false = isian belum lengkap (pesan sudah ditampilkan). */
+function deliveryInput() {
+  if (!document.getElementById('delivery-toggle').checked) return null;
+  const inputs = [...document.querySelectorAll('#delivery-fields [data-delivery]')];
+  const invalid = inputs.find(input => {
+    input.value = input.value.trim();
+    return !input.checkValidity();
+  });
+  if (invalid) {
+    toast.error(`Periksa isian ${invalid.dataset.label}.`, 'Data Pengiriman Belum Lengkap');
+    invalid.focus();
+    return false;
+  }
+  return Object.fromEntries(inputs.map(input => [input.dataset.delivery, input.value || null]));
+}
+
 async function processPOSCheckout() {
   if (checkoutBusy || posCart.length === 0) return;
   const totals = posTotals();
@@ -1199,6 +1231,9 @@ async function processPOSCheckout() {
     toast.error('Pembayaran tunai yang diterima kurang dari total belanja.', 'Uang Kurang');
     return;
   }
+
+  const delivery = deliveryInput();
+  if (delivery === false) return;
 
   const items = posCart.map(item => ({ product_id: item.product.id, qty: item.qty }));
   const cart = JSON.stringify([items, totals.percent]);
@@ -1217,6 +1252,7 @@ async function processPOSCheckout() {
         payment_method: method,
         cash_received: method === 'cash' ? received : null,
         expected_total: totals.total,
+        delivery,
       }),
     });
     checkoutKey = { cart: '', ref: '' };

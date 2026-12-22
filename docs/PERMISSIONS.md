@@ -117,7 +117,7 @@ Catatan keputusan:
 | `/pembelian/po` | `purchases.index` |
 | `/pembelian/retur` | `purchase-returns.index` |
 | `/pos` | `pos.access` |
-| `/distribusi/do`, `/bukti` | `sales.index` |
+| `/distribusi/do` | `sales.index` |
 | `/keuangan/kas`, `/keuangan/tagihan` | `cash-transactions.index` |
 | `/keuangan/hutang` | `payables.index` |
 | `/sistem` | `settings.view` |

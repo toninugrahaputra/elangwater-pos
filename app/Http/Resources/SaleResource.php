@@ -27,6 +27,13 @@ class SaleResource extends JsonResource
             'cancelled_by' => $this->canceller?->name,
             'cashier' => $this->cashier?->name,
             'created_at' => $this->created_at,
+            'delivery' => $this->delivery ? [
+                'id' => $this->delivery->id,
+                'number' => $this->delivery->delivery_number,
+                'status' => $this->delivery->status,
+                'recipient_name' => $this->delivery->recipient_name,
+                'address' => $this->delivery->address,
+            ] : null,
             'items' => $this->items->map(fn ($i) => [
                 'product_id' => $i->product_id,
                 'name' => $i->product_name,

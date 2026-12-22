@@ -3,6 +3,8 @@
 import { apiRequest } from './api.js';
 import { Dialog, esc, toast } from './dialog.js';
 import { renderServerPager, tablePageSize } from './pagination.js';
+import { printDocument } from './print.js';
+import { createDeliveryFor, deliveryLabel, today } from './deliveries.js';
 
 const el = (id) => document.getElementById(id);
 const can = (permission) => Array.isArray(window.userPermissions) && window.userPermissions.includes(permission);
@@ -12,7 +14,6 @@ export const METHOD_LABEL = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer' 
 
 const TIME_ZONE = 'Asia/Jakarta';
 const dateTime = (iso) => new Date(iso).toLocaleString('id-ID', { timeZone: TIME_ZONE, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const today = () => new Date().toLocaleDateString('en-CA', { timeZone: TIME_ZONE }); // YYYY-MM-DD
 
 /** Rumus sama dengan SaleService::store(): bilangan bulat, diskon dibulatkan ke rupiah penuh. */
 export function saleTotals(lines, discountPercent) {
@@ -29,6 +30,8 @@ export function showReceipt(sale) {
   el('rec-cashier').textContent = sale.cashier ?? '-';
   el('rec-customer').textContent = 'Pelanggan Umum';
   el('rec-method').textContent = METHOD_LABEL[sale.payment_method] ?? sale.payment_method;
+  el('rec-delivery').hidden = !sale.delivery;
+  el('rec-delivery').textContent = sale.delivery ? `Kirim: ${sale.delivery.number}, ${sale.delivery.recipient_name}, ${sale.delivery.address}` : '';
   el('rec-cancelled').hidden = sale.status !== 'cancelled';
   el('rec-items').innerHTML = sale.items.map((i) => `
     <div>
@@ -60,29 +63,17 @@ const RECEIPT_CSS = `
   .flex { display: flex; justify-content: space-between; gap: 2mm; }
   .flex > :last-child { white-space: nowrap; }`;
 
-let printFrame = null;
 window.printReceipt = () => {
   const paper = el('receipt-paper');
   const width = Number(paper.dataset.widthMm) || 58;
-  printFrame?.remove();
-  printFrame = document.createElement('iframe');
-  printFrame.setAttribute('aria-hidden', 'true');
-  // Tetap dirender (bukan display:none) agar tingginya bisa diukur.
-  printFrame.style.cssText = `position:fixed;left:-9999px;top:0;width:${width}mm;height:10mm;border:0;`;
-  document.body.appendChild(printFrame);
-
-  const doc = printFrame.contentDocument;
-  doc.title = el('rec-no').textContent; // nama berkas saat disimpan sebagai PDF
-  const style = doc.createElement('style');
-  style.textContent = RECEIPT_CSS;
-  doc.head.appendChild(style);
-  doc.body.innerHTML = paper.innerHTML;
-
-  const height = Math.ceil(doc.body.getBoundingClientRect().height * 25.4 / 96) + 2;
-  // Tinggi minimal sedikit di atas lebar: halaman yang lebih pendek dari lebarnya dianggap lanskap.
-  style.textContent += `@page { size: ${width}mm ${Math.max(height, width + 1)}mm; margin: 0; }`;
-  printFrame.contentWindow.focus();
-  printFrame.contentWindow.print();
+  printDocument({
+    title: el('rec-no').textContent,
+    css: RECEIPT_CSS,
+    html: paper.innerHTML,
+    width: `${width}mm`,
+    // Tinggi minimal sedikit di atas lebar: halaman yang lebih pendek dari lebarnya dianggap lanskap.
+    pageRule: (px) => `@page { size: ${width}mm ${Math.max(Math.ceil(px * 25.4 / 96) + 2, width + 1)}mm; margin: 0; }`,
+  });
 };
 
 // --- Laporan > Penjualan: riwayat transaksi dan rekap ---
@@ -118,6 +109,8 @@ function renderRows() {
     ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Dibatalkan</span><p class="text-zinc-500 mt-1">${esc(s.cancel_reason ?? '')} (${esc(s.cancelled_by ?? '-')})</p>`
     : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">Selesai</span>'}</td>
         <td class="py-3 px-4 text-right whitespace-nowrap">
+          ${s.delivery ? `<a href="/distribusi/do?search=${encodeURIComponent(s.delivery.number)}" class="text-primary-dark hover:underline font-bold text-xs mr-3">DO: ${esc(deliveryLabel(s.delivery.status))}</a>`
+    : !cancelled && can('sales.create') ? `<button type="button" data-delivery="${s.id}" class="text-primary-dark hover:underline font-bold text-xs mr-3">Buat DO</button>` : ''}
           <button type="button" data-receipt="${s.id}" class="text-primary-dark hover:underline font-bold text-xs">Struk</button>
           ${!cancelled && can('sales.delete') ? `<button type="button" data-cancel="${s.id}" class="text-red-500 hover:text-red-700 font-bold text-xs ml-3">Batalkan</button>` : ''}
         </td>
@@ -370,10 +363,13 @@ function init() {
     timer = setTimeout(() => { state.search = e.target.value.trim(); reload(); }, 300);
   });
   el('sales-table-body').addEventListener('click', (e) => {
-    const button = e.target.closest('button[data-receipt], button[data-cancel]');
+    const button = e.target.closest('button[data-receipt], button[data-cancel], button[data-delivery]');
     if (!button) return;
-    const sale = state.rows.find((s) => String(s.id) === (button.dataset.receipt ?? button.dataset.cancel));
-    if (button.dataset.receipt) showReceipt(sale); else cancelSale(sale);
+    const { receipt, cancel, delivery } = button.dataset;
+    const sale = state.rows.find((s) => String(s.id) === (receipt ?? cancel ?? delivery));
+    if (receipt) showReceipt(sale);
+    else if (cancel) cancelSale(sale);
+    else createDeliveryFor(sale).then((created) => { if (created) loadHistory(); });
   });
 }
 

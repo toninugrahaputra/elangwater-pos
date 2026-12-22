@@ -2,7 +2,6 @@
 // unggahan dari HP cepat dan jauh di bawah batas ukuran server.
 import { apiFetch } from './api.js';
 
-const MAX_SIDE = 1000;
 const el = (id) => document.getElementById(id);
 const picked = { blob: null, removed: false, previewUrl: null, token: 0 };
 
@@ -28,13 +27,14 @@ function clearPicked() {
   showImageError('');
 }
 
-async function shrink(file) {
+/** Kecilkan foto di browser menjadi JPEG dengan sisi terpanjang maxSide piksel. */
+export async function shrinkImage(file, maxSide = 1000) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -56,7 +56,7 @@ async function onPick(event) {
   showImageError('');
   const token = ++picked.token;
   try {
-    const blob = await shrink(file);
+    const blob = await shrinkImage(file);
     if (token !== picked.token) return; // modal ditutup atau gambar lain dipilih
     if (picked.previewUrl) URL.revokeObjectURL(picked.previewUrl);
     Object.assign(picked, { blob, removed: false, previewUrl: URL.createObjectURL(blob) });
