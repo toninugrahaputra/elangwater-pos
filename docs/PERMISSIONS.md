@@ -135,3 +135,14 @@ Catatan keputusan:
 | `POST /api/users/{id}/activate` | `users.deactivate` | |
 
 Superadmin aktif terakhir tidak boleh dinonaktifkan atau diturunkan rolenya (422). User tidak dihapus lewat API, hanya dinonaktifkan.
+
+## Ganti kata sandi sendiri (semua akun, tanpa permission)
+
+Setiap user yang login dan aktif boleh mengganti kata sandinya sendiri, apa pun rolenya. Karena itu tidak ada permission khusus; yang menjaga hanya `auth` dan `active`.
+
+- Halaman: `GET /akun/password` (menu profil di navbar, "Ubah Kata Sandi").
+- API: `PUT /api/user/password` dengan `current_password`, `password`, `password_confirmation`. Selalu bekerja pada akun yang sedang login; id atau email di body diabaikan. Mengganti kata sandi akun lain tetap lewat `PUT /api/users/{id}` (permission `users.edit`, hanya superadmin).
+- Aturan kata sandi baru: 8 sampai 72 karakter, berbeda dari yang sekarang, dan bukan kata sandi umum (`App\Support\PasswordPolicy`).
+- Tebakan salah untuk kata sandi saat ini dibatasi 5 per menit per user (balasan 429). Kesalahan validasi bentuk tidak dihitung.
+- Setelah berhasil: token API lain dicabut (token yang dipakai tetap hidup), `remember_token` diganti, dan sesi browser lain keluar pada permintaan berikutnya karena rute web memakai `auth.session`. Dicatat di `activity_logs` dengan aksi `password_changed`.
+

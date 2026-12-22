@@ -14,6 +14,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PurchaseReturnController;
@@ -31,6 +32,9 @@ use App\Http\Controllers\PurchaseReturnController;
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('user', [UserController::class, 'me']);
+    // Ganti kata sandi sendiri: semua akun aktif, tanpa permission khusus. Tebakan salah untuk kata
+    // sandi saat ini dibatasi 5 per menit per user di UserService::changePassword().
+    Route::put('user/password', [PasswordController::class, 'update']);
 
     // Manajemen user (default: hanya superadmin)
     Route::get('users', [UserController::class, 'index'])->middleware('permission:users.index');

@@ -4,6 +4,7 @@ import './master-data.js';
 import './payables.js';
 import './purchase-returns.js';
 import './exports.js';
+import './account.js';
 import './sidebar.js';
 import { showLoading, clearLoading, showEmpty, showFetchError, failPendingLoading } from './ui-states.js';
 

@@ -21,7 +21,8 @@ Route::middleware(['guest'])->group(function () {
 });
 
 // Protected Routes (Authenticated only)
-Route::middleware(['auth', 'active'])->group(function () {
+// auth.session: sesi yang kata sandinya sudah diganti di perangkat lain otomatis dikeluarkan.
+Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     // Logout harus di grup auth: middleware guest mengalihkan user yang sedang login.
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
@@ -35,6 +36,14 @@ Route::middleware(['auth', 'active'])->group(function () {
             return view($view, ['user' => $user]);
         })->middleware('permission:'.$permission)->name($name);
     };
+
+    // Halaman akun: untuk semua user yang login, tanpa permission khusus.
+    Route::get('/akun/password', function () {
+        $user = auth()->user();
+        $user->load(['roles', 'permissions']);
+
+        return view('pages.akun.password', ['user' => $user]);
+    })->name('akun.password');
 
     $page('/', 'pages.dashboard', 'reports.view', 'dashboard');
 

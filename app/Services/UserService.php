@@ -7,13 +7,23 @@ use App\Models\User;
 use App\Repositories\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class UserService
 {
     public const SUPERADMIN = 'superadmin';
 
-    public function __construct(protected UserRepositoryInterface $users)
-    {
+    private const PASSWORD_ATTEMPTS = 5;
+
+    public function __construct(
+        protected UserRepositoryInterface $users,
+        protected ActivityLogService $activityLog,
+    ) {
     }
 
     public function paginate(array $filters, int $perPage): LengthAwarePaginator
@@ -46,6 +56,48 @@ class UserService
         }
 
         return $this->users->update($user, $data)->load('roles');
+    }
+
+    /**
+     * User mengganti kata sandinya sendiri.
+     *
+     * Perangkat lain dikeluarkan: token API lain dicabut di sini, token "ingat saya" diganti, dan
+     * sesi browser lain tidak sah lagi karena middleware auth.session membandingkan hash kata sandi
+     * di sesi dengan hash terbaru. Token atau sesi yang dipakai untuk permintaan ini tetap hidup.
+     */
+    public function changePassword(User $user, string $current, string $new, ?string $ip): void
+    {
+        // Hanya tebakan salah untuk kata sandi saat ini yang dihitung: 5 kali per menit per user.
+        // Kesalahan validasi bentuk (terlalu pendek, tidak cocok) tidak membocorkan apa pun dan tidak dihitung.
+        $key = 'change-password:'.$user->id;
+        if (RateLimiter::tooManyAttempts($key, self::PASSWORD_ATTEMPTS)) {
+            $seconds = RateLimiter::availableIn($key);
+
+            throw new ThrottleRequestsException(
+                "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.", null, ['Retry-After' => $seconds]
+            );
+        }
+
+        if (! Hash::check($current, $user->getAuthPassword())) {
+            RateLimiter::hit($key, 60);
+
+            throw ValidationException::withMessages(['current_password' => 'Kata sandi saat ini salah.']);
+        }
+        RateLimiter::clear($key);
+
+        DB::transaction(function () use ($user, $new, $ip) {
+            $this->users->update($user, [
+                'password' => $new, // di-hash oleh cast `hashed` pada model
+                'remember_token' => Str::random(60),
+            ]);
+
+            $keep = $user->currentAccessToken();
+            $user->tokens()
+                ->when($keep instanceof PersonalAccessToken, fn ($q) => $q->where('id', '!=', $keep->id))
+                ->delete();
+
+            $this->activityLog->record('password_changed', $user->id, $ip, $user);
+        });
     }
 
     public function changeRole(User $user, string $role): User

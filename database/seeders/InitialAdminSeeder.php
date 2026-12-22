@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -19,8 +20,6 @@ use Spatie\Permission\Models\Role;
 class InitialAdminSeeder extends Seeder
 {
     private const MIN_PASSWORD_LENGTH = 10;
-
-    private const WEAK_PASSWORDS = ['password', 'password123', 'admin123', 'admin12345', '1234567890', 'qwertyuiop'];
 
     public function run(): void
     {
@@ -42,7 +41,7 @@ class InitialAdminSeeder extends Seeder
             $errors[] = 'INITIAL_ADMIN_PASSWORD kosong.';
         } elseif (mb_strlen($password) < self::MIN_PASSWORD_LENGTH) {
             $errors[] = 'INITIAL_ADMIN_PASSWORD terlalu pendek (minimal '.self::MIN_PASSWORD_LENGTH.' karakter).';
-        } elseif (in_array(mb_strtolower($password), self::WEAK_PASSWORDS, true)) {
+        } elseif (PasswordPolicy::isWeak($password)) {
             $errors[] = 'INITIAL_ADMIN_PASSWORD terlalu mudah ditebak.';
         }
 

@@ -60,6 +60,14 @@
                 <span class="inline-block mt-2 px-2 py-0.5 rounded-full bg-primary-light/70 text-zinc-800 text-[10px] font-bold">{{ $rolesText }}</span>
             </div>
             <div class="border-t border-cream-dark my-1.5"></div>
+            <a
+                href="{{ route('akun.password') }}"
+                role="menuitem"
+                class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-cream transition-colors"
+            >
+                <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+                <span>Ubah Kata Sandi</span>
+            </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button
