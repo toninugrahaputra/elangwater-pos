@@ -7,6 +7,7 @@ import './exports.js';
 import './account.js';
 import './sidebar.js';
 import { initPagers } from './table-pager.js';
+import { initProductImage, resetProductImage, saveProductImage } from './product-image.js';
 import { showLoading, clearLoading, showEmpty, showFetchError, failPendingLoading } from './ui-states.js';
 
 // State management - will be populated from API
@@ -39,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Dipasang sebelum data dimuat agar baris langsung terbagi per halaman.
   initPagers();
+  initProductImage();
 
   // Load initial data
   loadDashboardData();
@@ -134,13 +136,14 @@ async function renderProducts() {
       showEmpty(table, { icon: 'package', title: 'Belum ada produk', text: 'Produk yang Anda tambahkan akan tampil di sini.' });
       return;
     }
+    const canEdit = window.userPermissions?.includes('products.edit') ?? false;
     state.products.forEach(p => {
       const productStocks = state.productStocks.filter(ps => ps.product_id === p.id);
       const totalStock = productStocks.reduce((sum, ps) => sum + parseInt(ps.quantity || 0), 0);
       table.innerHTML += `
         <tr>
           <td class="py-4 px-6 font-bold flex items-center gap-3">
-            <img src="${escHtml(p.image_path || '')}" onerror="this.style.display='none'" class="w-10 h-10 object-cover rounded-lg border border-cream-dark bg-cream">
+            <img src="${escHtml(p.image_path || '')}" alt="" onerror="this.style.display='none'" class="w-10 h-10 shrink-0 object-contain rounded-lg border border-cream-dark bg-white">
             <div>
               <p class="text-sm font-bold text-zinc-900">${escHtml(p.name)}</p>
               <p class="text-[10px] text-zinc-400">Brand: ${escHtml(p.brand?.name || '-')}</p>
@@ -157,7 +160,8 @@ async function renderProducts() {
           <td class="py-4 px-6">
             <span class="px-2 py-0.5 ${p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-zinc-200 text-zinc-600'} rounded-full font-bold text-[10px]">${p.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</span>
           </td>
-          <td class="py-4 px-6 text-right">
+          <td class="py-4 px-6 text-right whitespace-nowrap">
+            ${canEdit ? `<button type="button" onclick="editProduct(${p.id})" class="text-primary-dark hover:underline font-bold mr-3">Edit</button>` : ''}
             <button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold">Hapus</button>
           </td>
         </tr>
@@ -645,13 +649,13 @@ function renderPOSCatalog() {
       let totalStock = productStocks.reduce((sum, ps) => sum + parseInt(ps.quantity || 0), 0);
       let iconName = 'package';
       if (p.category?.name?.toLowerCase() === 'galon') iconName = 'droplet';
-      else if (p.category?.name?.toLowerCase() === 'botol') iconName = 'glass-water';
-      else if (p.category?.name?.toLowerCase() === 'gelas') iconName = 'cup-soda';
+      else if (p.category?.name?.toLowerCase().startsWith('botol')) iconName = 'glass-water';
+      else if (p.category?.name?.toLowerCase().startsWith('gelas')) iconName = 'cup-soda';
 
       grid.innerHTML += `
         <div onclick="addToPOSCart(${p.id})" class="bg-white border border-cream-dark p-3 rounded-2xl cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all flex flex-col justify-between h-full">
           <div class="w-full aspect-square bg-white border border-cream-dark/30 rounded-xl mb-2 relative overflow-hidden flex items-center justify-center shrink-0">
-            <img src="${p.image || ''}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-2">
+            <img src="${escHtml(p.image_path || '')}" alt="" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-2">
             <div class="hidden absolute inset-0 bg-primary-light/30 flex flex-col items-center justify-center text-primary-dark/80">
               <i data-lucide="${iconName}" class="w-8 h-8 fill-primary/10"></i>
             </div>
@@ -833,6 +837,46 @@ function showProductFormErrors(form, error) {
 }
 
 // Product CRUD Functions
+function openProductForm(product = null) {
+  const form = document.getElementById('new-product-form');
+  form.reset();
+  clearProductFormErrors(form);
+  form.dataset.editId = product?.id ?? '';
+  document.getElementById('add-product-modal-title').textContent = product ? 'Edit Produk' : 'Tambah Produk Baru';
+  document.getElementById('new-product-submit').textContent = product ? 'Simpan Perubahan' : 'Simpan Produk Baru';
+
+  if (product) {
+    const asNumber = (v) => (v === null || v === undefined ? '' : Number(v)); // "19.00" menjadi 19
+    const values = {
+      name: product.name,
+      sku: product.sku,
+      barcode: product.barcode ?? '',
+      category_id: product.category?.id ?? '',
+      brand_id: product.brand?.id ?? '',
+      unit: product.unit,
+      volume: asNumber(product.volume),
+      minimum_stock: product.minimum_stock ?? 0,
+      purchase_price: asNumber(product.purchase_price),
+      retail_price: asNumber(product.retail_price),
+      wholesale_price: asNumber(product.wholesale_price),
+      agency_price: asNumber(product.agency_price),
+      status: product.status,
+    };
+    Object.entries(values).forEach(([name, value]) => { form.elements[name].value = value; });
+  }
+  resetProductImage(product?.image_path);
+  document.getElementById('add-product-modal').classList.remove('hidden');
+}
+
+function closeAddProductModal() {
+  document.getElementById('add-product-modal')?.classList.add('hidden');
+}
+
+function editProduct(id) {
+  const product = state.products.find(p => p.id === id);
+  if (product) openProductForm(product);
+}
+
 async function saveProduct(e) {
   e.preventDefault();
   const form = e.target;
@@ -864,23 +908,33 @@ async function saveProduct(e) {
     agency_price: numOrNull(formData.get('agency_price')),
     minimum_stock: numOrNull(formData.get('minimum_stock')) ?? 0,
     status: strOrNull(formData.get('status')) || 'active',
-    image_path: strOrNull(formData.get('image_path')),
   };
 
   const submitBtn = document.getElementById('new-product-submit');
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    await apiFetch('/products', {
-      method: 'POST',
+    const editId = form.dataset.editId;
+    const saved = await apiFetch(editId ? `/products/${editId}` : '/products', {
+      method: editId ? 'PUT' : 'POST',
       body: JSON.stringify(data),
     });
 
-    const modal = document.getElementById('add-product-modal');
-    if (modal) modal.classList.add('hidden');
-    form.reset();
+    // Produk sudah tersimpan di titik ini, jadi gambar yang gagal tidak membatalkannya.
+    let imageError = null;
+    try {
+      await saveProductImage(saved.id);
+    } catch (error) {
+      imageError = error;
+    }
+
+    closeAddProductModal();
     await loadDashboardData();
-    toast.success('Produk baru berhasil disimpan.');
+    if (imageError) {
+      toast.error(`Produk tersimpan, tetapi gambarnya gagal: ${imageError.message}`);
+    } else {
+      toast.success(editId ? 'Perubahan produk berhasil disimpan.' : 'Produk baru berhasil disimpan.');
+    }
   } catch (error) {
     console.error('Error saving product:', error);
     showProductFormErrors(form, error);
@@ -1321,6 +1375,14 @@ function populateSelects() {
     });
   });
 
+  // Filter kategori di halaman Produk mencocokkan nama, bukan id.
+  const categoryFilter = document.getElementById('prod-filter-category');
+  if (categoryFilter) {
+    const previous = categoryFilter.value;
+    categoryFilter.replaceChildren(new Option('Semua Kategori', ''), ...state.categories.map(c => new Option(c.name, c.name)));
+    categoryFilter.value = [...categoryFilter.options].some(o => o.value === previous) ? previous : '';
+  }
+
   // Brand selects
   let brandSelects = document.querySelectorAll('select[data-brand-select]');
   brandSelects.forEach(select => {
@@ -1356,6 +1418,9 @@ function populateSelects() {
 
 // Export functions for use in HTML windows
 window.saveProduct = saveProduct;
+window.openAddProductModal = () => openProductForm();
+window.closeAddProductModal = closeAddProductModal;
+window.editProduct = editProduct;
 window.deleteProduct = deleteProduct;
 window.loadDashboardData = loadDashboardData;
 window.openTransferModal = openTransferModal;

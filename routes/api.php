@@ -59,6 +59,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::put('products/{id}', [ProductController::class, 'update'])->middleware('permission:products.edit');
     Route::patch('products/{id}', [ProductController::class, 'update'])->middleware('permission:products.edit');
     Route::delete('products/{id}', [ProductController::class, 'destroy'])->middleware('permission:products.delete');
+    Route::post('products/{id}/image', [ProductController::class, 'uploadImage'])->whereNumber('id')->middleware('permission:products.edit');
+    Route::delete('products/{id}/image', [ProductController::class, 'deleteImage'])->whereNumber('id')->middleware('permission:products.edit');
 
     // categories
     Route::get('categories', [CategoryController::class, 'index'])->middleware('permission:categories.index');

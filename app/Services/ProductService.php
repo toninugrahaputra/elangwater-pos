@@ -9,9 +9,11 @@ class ProductService
 {
     protected $productRepository;
     protected $productStockService;
+    protected $productImageService;
 
-    public function __construct(ProductRepositoryInterface $productRepository, ProductStockService $productStockService)
+    public function __construct(ProductRepositoryInterface $productRepository, ProductStockService $productStockService, ProductImageService $productImageService)
     {
+        $this->productImageService = $productImageService;
         $this->productRepository = $productRepository;
         $this->productStockService = $productStockService;
     }
@@ -38,7 +40,13 @@ class ProductService
 
     public function delete($id)
     {
-        return $this->productRepository->delete($id);
+        $product = $this->productRepository->find($id);
+        $deleted = $this->productRepository->delete($id);
+        if ($deleted && $product) {
+            $this->productImageService->deleteFile($product->id, $product->image_path);
+        }
+
+        return $deleted;
     }
 
     public function findBySku($sku)

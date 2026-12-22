@@ -56,16 +56,6 @@
 
 @push('scripts')
 <script>
-    function openAddProductModal() {
-        const modal = document.getElementById('add-product-modal');
-        if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeAddProductModal() {
-        const modal = document.getElementById('add-product-modal');
-        if (modal) modal.classList.add('hidden');
-    }
-
     function filterProducts() {
         let q = document.getElementById('prod-search-input').value.toLowerCase();
         let cat = document.getElementById('prod-filter-category').value.toLowerCase();

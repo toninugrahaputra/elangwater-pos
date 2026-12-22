@@ -16,7 +16,8 @@ export async function apiRequest(endpoint, options = {}) {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include', // Important for Sanctum session authentication
       headers: {
-        'Content-Type': 'application/json',
+        // FormData: browser mengisi Content-Type sendiri beserta boundary-nya.
+        ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
         'Accept': 'application/json',
         'X-XSRF-TOKEN': getCookie('XSRF-TOKEN'),
         ...options.headers

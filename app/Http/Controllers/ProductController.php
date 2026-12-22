@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ProductImageRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductCollection;
 use App\Http\Resources\ProductResource;
+use App\Services\ProductImageService;
 use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -125,6 +127,36 @@ class ProductController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Product deleted successfully'
+        ]);
+    }
+
+    /**
+     * Unggah atau ganti gambar produk.
+     */
+    public function uploadImage(ProductImageRequest $request, ProductImageService $images, int $id): JsonResponse
+    {
+        $product = $this->productService->find($id);
+        abort_if(! $product, 404, 'Produk tidak ditemukan.');
+
+        return response()->json([
+            'success' => true,
+            'data' => new ProductResource($images->replace($product, $request->file('image'))),
+            'message' => 'Gambar produk berhasil disimpan.'
+        ]);
+    }
+
+    /**
+     * Hapus gambar produk.
+     */
+    public function deleteImage(ProductImageService $images, int $id): JsonResponse
+    {
+        $product = $this->productService->find($id);
+        abort_if(! $product, 404, 'Produk tidak ditemukan.');
+
+        return response()->json([
+            'success' => true,
+            'data' => new ProductResource($images->remove($product)),
+            'message' => 'Gambar produk berhasil dihapus.'
         ]);
     }
 

@@ -171,10 +171,23 @@
                     </select>
                     <p data-error-for="status" class="field-error hidden" role="alert"></p>
                 </div>
-                <div class="field">
-                    <label class="field-label" for="new-prod-image">URL / Path Gambar</label>
-                    <input type="text" id="new-prod-image" name="image_path" maxlength="255" placeholder="Opsional" class="field-input">
-                    <p data-error-for="image_path" class="field-error hidden" role="alert"></p>
+                <div class="field sm:col-span-2">
+                    <span class="field-label" id="new-prod-image-label">Gambar Produk</span>
+                    <div class="flex items-center gap-4" role="group" aria-labelledby="new-prod-image-label">
+                        <div class="w-24 h-24 shrink-0 rounded-xl bg-cream-dark overflow-hidden flex items-center justify-center text-zinc-400">
+                            <img id="new-prod-image-preview" alt="Pratinjau gambar produk" class="w-full h-full object-contain bg-white" hidden>
+                            <span id="new-prod-image-placeholder"><i data-lucide="image" class="w-7 h-7"></i></span>
+                        </div>
+                        <div class="space-y-2 min-w-0">
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="new-prod-image-pick" class="btn btn-secondary">Pilih Gambar</button>
+                                <button type="button" id="new-prod-image-remove" class="btn btn-secondary" hidden>Hapus Gambar</button>
+                            </div>
+                            <p class="field-hint">Opsional. JPG, PNG, atau WebP. Foto besar dikecilkan otomatis.</p>
+                        </div>
+                    </div>
+                    <input type="file" id="new-prod-image" accept="image/jpeg,image/png,image/webp" class="hidden" tabindex="-1" aria-hidden="true">
+                    <p data-error-for="image" class="field-error hidden" role="alert"></p>
                 </div>
             </div>
         </div>
