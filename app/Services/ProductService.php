@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exceptions\BusinessRuleException;
+use App\Models\SaleItem;
 use App\Repositories\ProductRepositoryInterface;
 use App\Services\ProductStockService;
 
@@ -41,6 +43,9 @@ class ProductService
     public function delete($id)
     {
         $product = $this->productRepository->find($id);
+        if (SaleItem::where('product_id', $id)->exists()) {
+            throw new BusinessRuleException('Produk tidak dapat dihapus karena sudah pernah terjual. Ubah statusnya menjadi nonaktif.');
+        }
         $deleted = $this->productRepository->delete($id);
         if ($deleted && $product) {
             $this->productImageService->deleteFile($product->id, $product->image_path);

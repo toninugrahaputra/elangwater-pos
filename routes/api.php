@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PurchaseReturnController;
+use App\Http\Controllers\SaleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -149,6 +150,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('purchase-returns/{id}', [PurchaseReturnController::class, 'show'])->middleware('permission:purchase-returns.index');
     Route::post('purchase-returns', [PurchaseReturnController::class, 'store'])->middleware('permission:purchase-returns.create');
     Route::get('purchases/{id}/returnable', [PurchaseReturnController::class, 'returnable'])->middleware('permission:purchase-returns.create');
+
+    // Penjualan kasir. Tanpa PUT atau DELETE: koreksi lewat pembatalan yang mengembalikan stok.
+    Route::get('sales/summary', [SaleController::class, 'summary'])->middleware('permission:sales.index');
+    Route::get('sales', [SaleController::class, 'index'])->middleware('permission:sales.index');
+    Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id')->middleware('permission:sales.index');
+    Route::post('sales', [SaleController::class, 'store'])->middleware('permission:pos.checkout');
+    Route::post('sales/{id}/cancel', [SaleController::class, 'cancel'])->whereNumber('id')->middleware('permission:sales.delete');
 
     // Ekspor CSV (stream). Permission khusus reports.export, bukan sekadar login.
     Route::get('exports/{dataset}', ExportController::class)

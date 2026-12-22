@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="page-form-shell max-w-6xl space-y-6" data-purchase-create data-redirect="{{ route('pembelian.po') }}" data-permission="purchases.create">
+<div class="page-form-shell w-full max-w-6xl mx-auto space-y-6" data-purchase-create data-redirect="{{ route('pembelian.po') }}" data-permission="purchases.create">
     <header class="space-y-3">
         <a href="{{ route('pembelian.po') }}" class="back-link">
             <i data-lucide="arrow-left" class="w-4 h-4 shrink-0 rtl:rotate-180"></i>

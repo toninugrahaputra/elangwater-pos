@@ -21,7 +21,7 @@
                 </div>
             </div>
             <p class="text-3xl font-extrabold" id="dash-sales-summary">-</p>
-            <p class="text-xs text-zinc-500 font-medium mt-2">API penjualan belum tersedia</p>
+            <p class="text-xs text-zinc-500 font-medium mt-2" id="dash-sales-sub">Memuat penjualan...</p>
         </div>
 
         <div class="bg-white border border-cream-dark p-6 rounded-2xl shadow hover:shadow-lg transition-shadow">

@@ -5,6 +5,7 @@ import './payables.js';
 import './purchase-create.js';
 import './purchase-returns.js';
 import './exports.js';
+import { saleTotals, showReceipt } from './sales.js';
 import './account.js';
 import './sidebar.js';
 import { initPagers } from './table-pager.js';
@@ -125,6 +126,13 @@ const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
 ));
 
 // Product Management Functions
+const MUTATION_LABELS = {
+  adjustment: 'Penyesuaian', purchase: 'Pembelian', purchase_return: 'Retur pembelian',
+  sale: 'Penjualan', sale_cancel: 'Pembatalan penjualan',
+  transfer: 'Permohonan transfer', transfer_in: 'Transfer masuk', transfer_out: 'Transfer keluar',
+};
+const mutationLabel = (type) => escHtml(MUTATION_LABELS[type] ?? type ?? '-');
+
 async function renderProducts() {
   try {
     state.products = await apiFetch('/products?per_page=1000');
@@ -290,7 +298,7 @@ async function renderIncomingStock() {
           <td class="py-3 px-4 font-mono font-bold">IN-${item.id.toString().padStart(4, '0')}</td>
           <td class="py-3 px-4">${item.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4">${warehouse.name}</td>
-          <td class="py-3 px-4">${item.reference_type || 'Pembelian'}</td>
+          <td class="py-3 px-4">${mutationLabel(item.reference_type)}</td>
           <td class="py-3 px-4">${product.name} (${item.quantity} ${escHtml(product.unit || '')})</td>
           <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-bold text-[10px]">Diterima</span></td>
         </tr>
@@ -323,7 +331,7 @@ async function renderOutgoingStock() {
           <td class="py-3 px-4 font-mono font-bold">OUT-${item.id.toString().padStart(4, '0')}</td>
           <td class="py-3 px-4">${item.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4">${warehouse.name}</td>
-          <td class="py-3 px-4">${item.reference_type || 'Penjualan'}</td>
+          <td class="py-3 px-4">${mutationLabel(item.reference_type)}</td>
           <td class="py-3 px-4">${product.name} (${Math.abs(item.quantity)} ${escHtml(product.unit || '')})</td>
           <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-bold text-[10px]">Dikirim</span></td>
         </tr>
@@ -381,7 +389,7 @@ async function renderKartuStok() {
           <td class="py-3 px-4 text-zinc-500">${m.created_at?.substring(0, 16).replace('T', ' ') || '-'}</td>
           <td class="py-3 px-4">${warehouse.name}</td>
           <td class="py-3 px-4 font-bold">${product.name} (${product.sku})</td>
-          <td class="py-3 px-4">${m.reference_type || '-'}</td>
+          <td class="py-3 px-4">${mutationLabel(m.reference_type)}</td>
           <td class="py-3 px-4 text-center">${qtyIn > 0 ? qtyIn : '-'}</td>
           <td class="py-3 px-4 text-center">${qtyOut > 0 ? qtyOut : '-'}</td>
           <td class="py-3 px-4 text-right font-bold">${m.balance}</td>
@@ -641,21 +649,21 @@ function renderPOSCatalog() {
     if (!grid) return;
 
     clearLoading(grid);
+    renderPOSCategories();
     const activeProducts = state.products.filter(p => p.status === 'active');
     if (!activeProducts.length) {
       showEmpty(grid, { icon: 'package-open', title: 'Belum ada produk aktif', text: 'Tambahkan atau aktifkan produk agar muncul di kasir.' });
       return;
     }
     activeProducts.forEach(p => {
-      const productStocks = state.productStocks.filter(ps => ps.product_id === p.id);
-      let totalStock = productStocks.reduce((sum, ps) => sum + parseInt(ps.quantity || 0), 0);
+      const totalStock = posStock(p.id);
       let iconName = 'package';
       if (p.category?.name?.toLowerCase() === 'galon') iconName = 'droplet';
       else if (p.category?.name?.toLowerCase().startsWith('botol')) iconName = 'glass-water';
       else if (p.category?.name?.toLowerCase().startsWith('gelas')) iconName = 'cup-soda';
 
       grid.innerHTML += `
-        <div onclick="addToPOSCart(${p.id})" class="bg-white border border-cream-dark p-3 rounded-2xl cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all flex flex-col justify-between h-full">
+        <div data-product-id="${p.id}" onclick="addToPOSCart(${p.id})" class="bg-white border border-cream-dark p-3 rounded-2xl cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all flex flex-col justify-between h-full">
           <div class="w-full aspect-square bg-white border border-cream-dark/30 rounded-xl mb-2 relative overflow-hidden flex items-center justify-center shrink-0">
             <img src="${escHtml(p.image_path || '')}" alt="" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-2">
             <div class="hidden absolute inset-0 bg-primary-light/30 flex flex-col items-center justify-center text-primary-dark/80">
@@ -664,17 +672,18 @@ function renderPOSCatalog() {
           </div>
           <div class="flex-1 flex flex-col justify-between min-h-0">
             <div class="space-y-0.5">
-              <span class="text-[9px] uppercase font-bold text-zinc-400 block">${p.category?.name || ''}</span>
-              <h4 class="font-bold text-xs leading-tight text-zinc-950 truncate" title="${p.name}">${p.name}</h4>
+              <span class="text-[9px] uppercase font-bold text-zinc-400 block">${escHtml(p.category?.name || '')}</span>
+              <h4 class="font-bold text-xs leading-tight text-zinc-950 truncate" title="${escHtml(p.name)}">${escHtml(p.name)}</h4>
             </div>
             <div class="flex items-end justify-between mt-2 pt-2 border-t border-cream-dark/50">
               <span class="font-black text-sm text-zinc-900">Rp ${Number(p.retail_price || 0).toLocaleString('id-ID')}</span>
-              <span class="text-[10px] font-bold ${totalStock <= 15 ? 'text-red-500 bg-red-50 px-1.5 py-0.5 rounded' : 'text-zinc-500'}">Stok: ${totalStock}</span>
+              <span class="text-[10px] font-bold ${totalStock <= 15 ? 'text-red-500 bg-red-50 px-1.5 py-0.5 rounded' : 'text-zinc-500'}">${totalStock > 0 ? `Stok: ${totalStock}` : 'Habis'}</span>
             </div>
           </div>
         </div>
       `;
     });
+    filterPOSCatalog();
     lucide.createIcons();
   } catch (error) {
     console.error('Error rendering POS catalog:', error);
@@ -682,71 +691,78 @@ function renderPOSCatalog() {
   }
 }
 
-// Cart Functions (keeping local state for POS cart)
+// Keranjang kasir. Disimpan di browser sampai dibayar.
 let posCart = [];
 let activePaymentMethod = 'Tunai';
+const PAYMENT_CODES = { Tunai: 'cash', QRIS: 'qris', Transfer: 'transfer' };
+
+// Skrip halaman kasir (hold bill) berada di luar modul ini dan perlu membaca serta mengganti keranjang.
+Object.defineProperty(window, 'posCart', { get: () => posCart, set: (cart) => { posCart = cart; } });
+
+/** Stok yang bisa dijual kasir: hanya gudang toko, bukan gabungan semua gudang. */
+function posStock(productId) {
+  const code = document.getElementById('pos-catalog-grid')?.dataset.warehouseCode;
+  const warehouse = state.warehouses.find(w => w.code === code);
+  if (!warehouse) return 0;
+  return state.productStocks
+    .filter(ps => ps.product_id === productId && ps.warehouse_id === warehouse.id)
+    .reduce((sum, ps) => sum + parseInt(ps.quantity || 0, 10), 0);
+}
+
+function posTotals() {
+  return saleTotals(
+    posCart.map(item => ({ price: item.product.retail_price || 0, qty: item.qty })),
+    document.getElementById('pos-discount-input')?.value,
+  );
+}
+
+function hasStockFor(product, qty) {
+  const stock = posStock(product.id);
+  if (qty <= stock) return true;
+  toast.warning(stock > 0 ? `Stok ${product.name} di toko tinggal ${stock}.` : `Stok ${product.name} di toko habis.`, 'Stok Tidak Cukup');
+  return false;
+}
 
 function addToPOSCart(prodId) {
-  let product = state.products.find(p => p.id === prodId);
-  let existing = posCart.find(item => item.product.id === prodId);
+  const product = state.products.find(p => p.id === prodId);
+  if (!product) return;
+  const existing = posCart.find(item => item.product.id === prodId);
+  if (!hasStockFor(product, (existing?.qty ?? 0) + 1)) return;
 
   if (existing) {
     existing.qty += 1;
   } else {
-    posCart.push({ product: product, qty: 1 });
+    posCart.push({ product, qty: 1 });
   }
-
   recalculatePOSCartTotal();
   renderPOSCart();
 }
 
 function changeCartQty(index, amt) {
-  posCart[index].qty += amt;
-  if (posCart[index].qty <= 0) {
-    posCart.splice(index, 1);
-  }
+  const item = posCart[index];
+  if (amt > 0 && !hasStockFor(item.product, item.qty + amt)) return;
+  item.qty += amt;
+  if (item.qty <= 0) posCart.splice(index, 1);
   recalculatePOSCartTotal();
   renderPOSCart();
 }
 
 function recalculatePOSCartTotal() {
-  let subtotal = 0;
-  let custIdx = document.getElementById('pos-customer-select') ? parseInt(document.getElementById('pos-customer-select').value) : 0;
-  let customerType = state.customers[custIdx]?.type || 'Retail';
-
-  posCart.forEach(item => {
-    let price = item.product.retail_price || 0;
-    if (customerType === 'Agen') {
-      price = item.product.agency_price || item.product.retail_price * 0.9;
-    } else if (customerType === 'Distributor') {
-      price = item.product.wholesale_price || item.product.retail_price * 0.8;
-    }
-    subtotal += price * item.qty;
-  });
-
-  let discountPct = parseFloat(document.getElementById('pos-discount-input')?.value || 0) || 0;
-  let discountValue = (discountPct / 100) * subtotal;
-  let finalTotal = subtotal - discountValue;
-
-  if (document.getElementById('pos-cart-subtotal')) {
-    document.getElementById('pos-cart-subtotal').innerText = 'Rp ' + Math.round(subtotal).toLocaleString('id-ID');
-  }
-  if (document.getElementById('pos-cart-discount-value')) {
-    document.getElementById('pos-cart-discount-value').innerText = '- Rp ' + Math.round(discountValue).toLocaleString('id-ID');
-  }
-  if (document.getElementById('pos-cart-total-display')) {
-    document.getElementById('pos-cart-total-display').innerText = 'Rp ' + Math.round(finalTotal).toLocaleString('id-ID');
-  }
-  if (document.getElementById('payment-modal-total')) {
-    document.getElementById('payment-modal-total').innerText = 'Rp ' + Math.round(finalTotal).toLocaleString('id-ID');
-  }
+  const totals = posTotals();
+  const show = (id, text) => {
+    const node = document.getElementById(id);
+    if (node) node.innerText = text;
+  };
+  const rp = (n) => 'Rp ' + n.toLocaleString('id-ID');
+  show('pos-cart-subtotal', rp(totals.subtotal));
+  show('pos-cart-discount-value', '- ' + rp(totals.discount));
+  show('pos-cart-total-display', rp(totals.total));
+  show('payment-modal-total', rp(totals.total));
 }
 
 function renderPOSCart() {
-  let container = document.getElementById('pos-cart-items');
+  const container = document.getElementById('pos-cart-items');
   if (!container) return;
-
-  container.innerHTML = '';
 
   if (posCart.length === 0) {
     container.innerHTML = `
@@ -759,29 +775,19 @@ function renderPOSCart() {
     return;
   }
 
-  let custIdx = document.getElementById('pos-customer-select') ? parseInt(document.getElementById('pos-customer-select').value) : 0;
-  let customerType = state.customers[custIdx]?.type || 'Retail';
-
-  posCart.forEach((item, idx) => {
-    let price = item.product.retail_price || 0;
-    if (customerType === 'Agen') price = item.product.agency_price || item.product.retail_price * 0.9;
-    if (customerType === 'Distributor') price = item.product.wholesale_price || item.product.retail_price * 0.8;
-
-    container.innerHTML += `
+  container.innerHTML = posCart.map((item, idx) => `
       <div class="bg-white border border-cream-dark p-3 rounded-xl flex items-center justify-between shadow-sm">
         <div>
-          <h5 class="font-bold text-xs">${item.product.name}</h5>
-          <p class="text-[10px] text-zinc-500">Rp ${Number(price || 0).toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}</p>
+          <h5 class="font-bold text-xs">${escHtml(item.product.name)}</h5>
+          <p class="text-[10px] text-zinc-500">Rp ${Number(item.product.retail_price || 0).toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">-</button>
+          <button type="button" aria-label="Kurangi" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">-</button>
           <span class="text-xs font-bold w-6 text-center">${item.qty}</span>
-          <button onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">+</button>
+          <button type="button" aria-label="Tambah" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">+</button>
         </div>
       </div>
-    `;
-  });
-  lucide.createIcons();
+    `).join('');
 }
 
 function clearPOSCart() {
@@ -1127,12 +1133,14 @@ async function adjustStock(productId, warehouseId, sku, warehouse, currentQty) {
 
 window.adjustStock = adjustStock;
 
-// Payment Functions (keeping existing simulations)
+// Pembayaran kasir
 function openPaymentModal() {
   if (posCart.length === 0) {
     toast.warning('Silakan pilih produk terlebih dahulu.', 'Keranjang Kosong');
     return;
   }
+  recalculatePOSCartTotal();
+  document.getElementById('cash-received-input').value = '';
   document.getElementById('payment-modal').classList.remove('hidden');
   selectPaymentMethod('Tunai');
   calculateChange();
@@ -1157,92 +1165,84 @@ function selectPaymentMethod(method) {
 }
 
 function presetCashAmount(amt) {
-  document.getElementById('cash-received-input').value = amt;
+  // Tanpa nominal berarti uang pas.
+  document.getElementById('cash-received-input').value = amt ?? posTotals().total;
   calculateChange();
 }
 
 function calculateChange() {
-  let totalDisplay = document.getElementById('payment-modal-total').innerText.replace(/[^\d]/g, '');
-  let total = parseInt(totalDisplay) || 0;
-  let received = parseInt(document.getElementById('cash-received-input').value) || 0;
-  let change = received - total;
-
-  if (change < 0) {
-    document.getElementById('cash-change-display').innerText = 'Kurang Rp ' + Math.abs(change).toLocaleString('id-ID');
-  } else {
-    document.getElementById('cash-change-display').innerText = 'Rp ' + change.toLocaleString('id-ID');
-  }
+  const received = Number(document.getElementById('cash-received-input').value) || 0;
+  const change = received - posTotals().total;
+  document.getElementById('cash-change-display').innerText =
+    (change < 0 ? 'Kurang Rp ' : 'Rp ') + Math.abs(change).toLocaleString('id-ID');
 }
 
-function processPOSCheckout() {
-  let totalDisplay = document.getElementById('payment-modal-total').innerText.replace(/[^\d]/g, '');
-  let total = parseInt(totalDisplay) || 0;
-  let received = parseInt(document.getElementById('cash-received-input').value) || 0;
+// Kunci transaksi: tetap sama selama isi keranjang sama, sehingga klik ganda atau kirim ulang
+// setelah koneksi putus tidak membuat penjualan kedua.
+let checkoutKey = { cart: '', ref: '' };
+let checkoutBusy = false;
 
-  if (activePaymentMethod === 'Tunai' && received < total) {
+async function processPOSCheckout() {
+  if (checkoutBusy || posCart.length === 0) return;
+  const totals = posTotals();
+  const method = PAYMENT_CODES[activePaymentMethod];
+  const received = Number(document.getElementById('cash-received-input').value) || 0;
+
+  if (method === 'cash' && received < totals.total) {
     toast.error('Pembayaran tunai yang diterima kurang dari total belanja.', 'Uang Kurang');
     return;
   }
 
-  // Deduct stock simulation (in real app, this would be done via API)
-  posCart.forEach(item => {
-    // This would normally be done via a stock mutation API call
-    // For now, we'll simulate it
-  });
+  const items = posCart.map(item => ({ product_id: item.product.id, qty: item.qty }));
+  const cart = JSON.stringify([items, totals.percent]);
+  if (checkoutKey.cart !== cart) checkoutKey = { cart, ref: crypto.randomUUID() };
 
-  closePaymentModal();
-  renderReceipt(total, received);
-  clearPOSCart();
-  // Refresh data to reflect stock changes
-  loadDashboardData();
-
-  // Add cash transaction (simulated)
-  toast.success('Transaksi berhasil diproses.');
+  const button = document.getElementById('payment-submit');
+  checkoutBusy = true;
+  button.disabled = true;
+  try {
+    const sale = await apiFetch('/sales', {
+      method: 'POST',
+      body: JSON.stringify({
+        client_ref: checkoutKey.ref,
+        items,
+        discount_percent: totals.percent,
+        payment_method: method,
+        cash_received: method === 'cash' ? received : null,
+        expected_total: totals.total,
+      }),
+    });
+    checkoutKey = { cart: '', ref: '' };
+    closePaymentModal();
+    document.getElementById('pos-discount-input').value = 0;
+    clearPOSCart();
+    showReceipt(sale);
+    toast.success(`${sale.invoice_number} tersimpan.`, 'Transaksi Berhasil');
+  } catch (error) {
+    if (!error.status) {
+      toast.error('Koneksi terputus. Tekan Proses lagi, transaksi tidak akan tercatat dua kali.', 'Belum Terkonfirmasi');
+      return;
+    }
+    toast.error(Object.values(error.errors || {})[0]?.[0] || error.message, 'Transaksi Gagal');
+  } finally {
+    checkoutBusy = false;
+    button.disabled = false;
+  }
+  await refreshPOSStock();
 }
 
-function renderReceipt(total, received) {
-  document.getElementById('rec-no').innerText = 'TRX-' + Date.now();
-  document.getElementById('rec-date').innerText = new Date().toLocaleString();
-
-  // Dynamic receipt configurations
-  let rTitle = document.getElementById('set-receipt-title')?.value || '-';
-  let rEmail = document.getElementById('set-receipt-email')?.value || '-';
-  let rAddress = document.getElementById('set-receipt-address')?.value || '-';
-  let rFooter = document.getElementById('set-receipt-footer')?.value || '';
-
-  document.getElementById('rec-header-title').innerText = rTitle;
-  document.getElementById('rec-header-email').innerText = rEmail;
-  document.getElementById('rec-header-address').innerText = rAddress;
-  document.getElementById('rec-footer-text').innerText = rFooter;
-
-  let custIdx = document.getElementById('pos-customer-select') ? parseInt(document.getElementById('pos-customer-select').value) : 0;
-  const recCustomer = state.customers[custIdx];
-  document.getElementById('rec-customer').innerText = recCustomer
-    ? recCustomer.name + ' (' + recCustomer.type + ')'
-    : GENERAL_CUSTOMER_LABEL;
-
-  let itemsHTML = '';
-  posCart.forEach(item => {
-    let price = item.product.retail_price || 0;
-    if (state.customers[custIdx]?.type === 'Agen') price = item.product.agency_price || item.product.retail_price * 0.9;
-    if (state.customers[custIdx]?.type === 'Distributor') price = item.product.wholesale_price || item.product.retail_price * 0.8;
-    itemsHTML += `
-      <div class="flex justify-between">
-        <span>${item.product.name} x${item.qty}</span>
-        <span>Rp ${(price * item.qty).toLocaleString('id-ID')}</span>
-      </div>
-    `;
-  });
-
-  document.getElementById('rec-items').innerHTML = itemsHTML;
-  document.getElementById('rec-subtotal').innerText = 'Rp ' + Math.round(total).toLocaleString('id-ID');
-  document.getElementById('rec-total').innerText = 'Rp ' + Math.round(total).toLocaleString('id-ID');
-  document.getElementById('rec-paid').innerText = 'Rp ' + (activePaymentMethod === 'Tunai' ? received : total).toLocaleString('id-ID');
-
-  let change = received - total;
-  document.getElementById('rec-change').innerText = 'Rp ' + (change > 0 && activePaymentMethod === 'Tunai' ? change : 0).toLocaleString('id-ID');
-
-  document.getElementById('receipt-modal').classList.remove('hidden');
+/** Stok dimuat ulang tanpa memuat seluruh halaman; kategori dan pencarian kasir tetap. */
+async function refreshPOSStock() {
+  try {
+    state.productStocks = await apiFetch('/product-stocks?per_page=1000');
+    const grid = document.getElementById('pos-catalog-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      renderPOSCatalog();
+    }
+  } catch (error) {
+    console.error('Gagal memuat ulang stok:', error);
+  }
 }
 
 function closeReceiptModal() {
@@ -1328,39 +1328,48 @@ window.addEventListener('resize', () => {
 
 
 
-function filterPOSCatalog() {
-  let q = document.getElementById('pos-search-input').value.toLowerCase();
-  let cards = document.querySelectorAll('#pos-catalog-grid > div');
-  cards.forEach(card => {
-    let name = card.querySelector('h4').innerText.toLowerCase();
-    let category = card.querySelector('span').innerText.toLowerCase();
-    if (name.includes(q) || category.includes(q)) {
-      card.style.display = 'flex';
-    } else {
-      card.style.display = 'none';
-    }
-  });
+// Kategori yang dipilih di kasir ('' = semua). Pencarian dan kategori berlaku bersamaan.
+let posCategory = '';
+
+function renderPOSCategories() {
+  const box = document.getElementById('pos-category-filters');
+  if (!box) return;
+  // Hanya kategori yang punya produk aktif, mengikuti urutan di master data.
+  const used = new Set(state.products.filter(p => p.status === 'active').map(p => p.category?.id));
+  const categories = state.categories.filter(c => used.has(c.id)).sort((a, b) => a.id - b.id);
+  if (!categories.some(c => String(c.id) === posCategory)) posCategory = '';
+
+  box.replaceChildren(...[{ id: '', name: 'Semua' }, ...categories].map(c => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pos-chip';
+    button.dataset.category = String(c.id);
+    button.setAttribute('aria-pressed', String(String(c.id) === posCategory));
+    button.textContent = c.name;
+    button.addEventListener('click', () => {
+      posCategory = button.dataset.category;
+      box.querySelectorAll('.pos-chip').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      filterPOSCatalog();
+      document.getElementById('pos-catalog-grid').scrollTop = 0;
+    });
+    return button;
+  }));
 }
 
-function filterPOSCategory(e, cat) {
-  document.querySelectorAll('.pos-cat-btn').forEach(btn => {
-    btn.className = "pos-cat-btn px-4 py-1.5 bg-cream-dark hover:bg-zinc-200 rounded-full text-xs font-semibold transition-all";
-  });
-  if (e && e.currentTarget) {
-    e.currentTarget.className = "pos-cat-btn px-4 py-1.5 bg-zinc-950 text-white rounded-full text-xs font-bold transition-all";
-  }
-
-  let cards = document.querySelectorAll('#pos-catalog-grid > div');
+function filterPOSCatalog() {
+  const words = (document.getElementById('pos-search-input')?.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const cards = document.querySelectorAll('#pos-catalog-grid > [data-product-id]');
+  const products = new Map(state.products.map(p => [String(p.id), p]));
+  let shown = 0;
   cards.forEach(card => {
-    // textContent: kartu di halaman lain tersembunyi, sehingga innerText-nya tidak konsisten.
-    // Awalan dipakai agar "Botol" mencakup "Botol Besar", "Botol Kecil", dan seterusnya.
-    let category = (card.querySelector('span')?.textContent || '').trim().toLowerCase();
-    if (cat === '' || category.startsWith(cat.toLowerCase())) {
-      card.style.display = 'flex';
-    } else {
-      card.style.display = 'none';
-    }
+    const p = products.get(card.dataset.productId);
+    const text = [p?.name, p?.sku, p?.barcode, p?.brand?.name, p?.category?.name].filter(Boolean).join(' ').toLowerCase();
+    const match = (posCategory === '' || String(p?.category?.id) === posCategory) && words.every(w => text.includes(w));
+    card.style.display = match ? 'flex' : 'none';
+    if (match) shown += 1;
   });
+  const empty = document.getElementById('pos-no-result');
+  if (empty) empty.hidden = shown > 0 || cards.length === 0;
 }
 
 function populateSelects() {
@@ -1461,7 +1470,6 @@ window.selectPaymentMethod = selectPaymentMethod;
 window.presetCashAmount = presetCashAmount;
 window.calculateChange = calculateChange;
 window.processPOSCheckout = processPOSCheckout;
-window.renderReceipt = renderReceipt;
 window.closeReceiptModal = closeReceiptModal;
 window.updateLiveReceiptPreview = updateLiveReceiptPreview;
 window.saveReceiptSettingsSim = saveReceiptSettingsSim;
@@ -1472,7 +1480,6 @@ window.recalculatePOSCartTotal = recalculatePOSCartTotal;
 window.renderPOSCart = renderPOSCart;
 window.populateSelects = populateSelects;
 window.filterPOSCatalog = filterPOSCatalog;
-window.filterPOSCategory = filterPOSCategory;
 window.toggleMobileSidebar = toggleMobileSidebar;
 window.closeMobileSidebar = closeMobileSidebar;
 window.switchTab = window.switchTab || function(tabId) {

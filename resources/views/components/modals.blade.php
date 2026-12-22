@@ -9,7 +9,7 @@
         <!-- Payment Method Select -->
         <div class="field">
             <span class="field-label">Metode Pembayaran</span>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="grid grid-cols-3 gap-2">
                 <button type="button" onclick="selectPaymentMethod('Tunai')" id="pay-btn-Tunai" class="pay-method-btn py-3 border border-primary bg-primary-light text-zinc-900 rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
                     <i data-lucide="banknote" class="w-5 h-5"></i> Tunai / Cash
                 </button>
@@ -19,22 +19,19 @@
                 <button type="button" onclick="selectPaymentMethod('QRIS')" id="pay-btn-QRIS" class="pay-method-btn py-3 border border-cream-dark hover:bg-cream rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
                     <i data-lucide="qr-code" class="w-5 h-5"></i> QRIS GPN
                 </button>
-                <button type="button" onclick="selectPaymentMethod('E-Wallet')" id="pay-btn-E-Wallet" class="pay-method-btn py-3 border border-cream-dark hover:bg-cream rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
-                    <i data-lucide="smartphone" class="w-5 h-5"></i> E-Wallet
-                </button>
             </div>
         </div>
 
         <!-- Cash input (Visible when Tunai is active) -->
         <div id="cash-input-group" class="flex flex-col gap-y-4">
             <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="presetCashAmount(10000)" class="btn btn-secondary text-xs">10.000</button>
+                <button type="button" onclick="presetCashAmount()" class="btn btn-secondary text-xs">Uang pas</button>
                 <button type="button" onclick="presetCashAmount(50000)" class="btn btn-secondary text-xs">50.000</button>
                 <button type="button" onclick="presetCashAmount(100000)" class="btn btn-secondary text-xs">100.000</button>
             </div>
             <div class="field">
                 <label class="field-label" for="cash-received-input">Nominal Uang Diterima</label>
-                <input type="number" id="cash-received-input" onkeyup="calculateChange()" class="field-input text-lg font-black text-end" placeholder="0">
+                <input type="number" id="cash-received-input" min="0" oninput="calculateChange()" class="field-input text-lg font-black text-end" placeholder="0">
             </div>
             <div class="flex justify-between items-center text-sm font-semibold text-zinc-600 bg-red-50/60 px-4 py-3 rounded-xl border border-red-100">
                 <span>Kembalian Uang Tunai</span>
@@ -45,7 +42,7 @@
 
     <x-slot:footer>
         <button type="button" onclick="closePaymentModal()" class="btn btn-secondary">Batal</button>
-        <button type="button" onclick="processPOSCheckout()" class="btn btn-primary">
+        <button type="button" onclick="processPOSCheckout()" id="payment-submit" class="btn btn-primary">
             <i data-lucide="printer" class="w-4 h-4"></i> Proses &amp; Cetak Struk
         </button>
     </x-slot:footer>
@@ -55,11 +52,10 @@
 <x-dialog id="receipt-modal" title="Pratinjau Struk" size="confirm" onclose="closeReceiptModal()">
     <div class="dlg-body">
         <!-- Struk Paper Mockup -->
-        <div class="border border-zinc-300 p-4 bg-zinc-50 rounded-xl text-zinc-800 text-[11px] font-mono space-y-2">
+        <div id="receipt-paper" class="border border-zinc-300 p-4 bg-zinc-50 rounded-xl text-zinc-800 text-[11px] font-mono space-y-2">
             <div class="text-center border-b border-dashed border-zinc-400 pb-2">
-                <p id="rec-header-title" class="font-bold text-xs uppercase">-</p>
-                <p id="rec-header-email" class="text-[9px] text-zinc-500">-</p>
-                <p id="rec-header-address" class="text-[9px] text-zinc-500">-</p>
+                <p class="font-bold text-xs uppercase">{{ config('pos.store_name') }}</p>
+                <p id="rec-cancelled" class="font-bold" hidden>*** DIBATALKAN ***</p>
             </div>
             <div class="space-y-1">
                 <p>No: <span id="rec-no">-</span></p>
@@ -74,12 +70,12 @@
                 <p>Subtotal: <span id="rec-subtotal">Rp 0</span></p>
                 <p>Diskon: <span id="rec-discount">Rp 0</span></p>
                 <p class="font-bold">Total: <span id="rec-total">Rp 0</span></p>
+                <p>Metode: <span id="rec-method">-</span></p>
                 <p>Bayar: <span id="rec-paid">Rp 0</span></p>
                 <p>Kembali: <span id="rec-change">Rp 0</span></p>
             </div>
             <div class="text-center border-t border-dashed border-zinc-400 pt-2 text-[10px]">
                 <p class="font-bold">TERIMA KASIH</p>
-                <p id="rec-footer-text"></p>
             </div>
         </div>
     </div>

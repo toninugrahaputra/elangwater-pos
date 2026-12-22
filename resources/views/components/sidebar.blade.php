@@ -34,6 +34,14 @@
             <span data-nav-badge class="inline-flex items-center gap-1 px-2 py-0.5 text-xs bg-red-100 text-red-600 rounded font-bold">Live</span>
         </a>
 
+        <!-- Penjualan -->
+        <a data-nav-item href="{{ route('penjualan') }}" {!! request()->routeIs('penjualan') ? 'aria-current="page"' : '' !!} id="nav-penjualan" data-permission="sales.index" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all relative active:scale-95 {{ request()->routeIs('penjualan') ? 'bg-primary-light text-zinc-900 font-bold before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-primary-dark' : 'text-zinc-700 hover:bg-cream hover:text-zinc-900' }}" data-permission="pos.access">
+            <span class="flex items-center gap-3">
+                <i data-lucide="receipt" class="w-4 h-4 text-primary-dark"></i>
+                <span data-nav-label class="font-bold">Penjualan</span>
+            </span>
+        </a>
+
         <p data-nav-section class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider px-3 pt-4 mb-2">Manajemen Data</p>
 
         <!-- Master Data Menu -->

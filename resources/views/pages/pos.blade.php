@@ -26,7 +26,7 @@
                 <!-- Search -->
                 <div class="relative flex-1 min-w-0">
                     <i data-lucide="search" class="w-5 h-5 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="pos-search-input" onkeyup="filterPOSCatalog()" placeholder="Ketik nama produk atau scan barcode..." class="bg-cream border border-cream-dark text-base rounded-3xl pl-10 pr-4 py-3.5 w-full min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all">
+                    <input type="text" id="pos-search-input" oninput="filterPOSCatalog()" placeholder="Ketik nama produk atau scan barcode..." class="bg-cream border border-cream-dark text-base rounded-3xl pl-10 pr-4 py-3.5 w-full min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white transition-all">
                 </div>
                 <!-- Barcode scan simulation button -->
                 <button onclick="simulateBarcodeScan()" class="bg-primary-light text-primary-dark border border-primary font-semibold px-5 py-3.5 rounded-3xl flex items-center justify-center gap-2 hover:bg-primary transition-colors whitespace-nowrap">
@@ -35,15 +35,13 @@
             </div>
 
             <!-- Category Filter Bubbles -->
-            <div class="flex gap-3 overflow-x-auto shrink-0 pb-3 border-b border-cream-dark" id="pos-category-filters">
-                <button onclick="filterPOSCategory(event, '')" class="pos-cat-btn px-5 py-2 rounded-full font-semibold transition-all bg-zinc-950 text-white hover:bg-zinc-200">Semua</button>
-                <button onclick="filterPOSCategory(event, 'Galon')" class="pos-cat-btn px-5 py-2 rounded-full font-semibold transition-all bg-cream-dark hover:bg-zinc-200">Galon</button>
-                <button onclick="filterPOSCategory(event, 'Botol')" class="pos-cat-btn px-5 py-2 rounded-full font-semibold transition-all bg-cream-dark hover:bg-zinc-200">Botol</button>
-                <button onclick="filterPOSCategory(event, 'Gelas')" class="pos-cat-btn px-5 py-2 rounded-full font-semibold transition-all bg-cream-dark hover:bg-zinc-200">Gelas</button>
+            <div class="flex sm:flex-wrap gap-2 overflow-x-auto shrink-0 pb-3 border-b border-cream-dark" id="pos-category-filters" role="group" aria-label="Filter kategori">
+                <button type="button" class="pos-chip" aria-pressed="true" data-category="">Semua</button>
             </div>
+            <p id="pos-no-result" class="py-10 text-center text-sm text-zinc-500" role="status" hidden>Tidak ada produk yang cocok. Coba kata kunci atau kategori lain.</p>
 
             <!-- Catalog Grid -->
-            <div class="lg:flex-1 lg:overflow-y-auto lg:min-h-0 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-2" id="pos-catalog-grid">
+            <div class="lg:flex-1 lg:overflow-y-auto lg:min-h-0 grid content-start grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-2" id="pos-catalog-grid" data-warehouse-code="{{ config('pos.warehouse_code') }}">
                 <!-- dynamically populated with premium product cards -->
             </div>
         </div>
@@ -81,7 +79,7 @@
                         <span class="text-[10px] font-bold text-zinc-400 block uppercase mb-1">Diskon Transaksi</span>
                         <div class="flex items-center gap-1.5 mt-1">
                             <span class="text-xs font-bold text-zinc-600">%</span>
-                            <input type="number" id="pos-discount-input" onkeyup="recalculatePOSCartTotal()" value="0" min="0" max="100" class="bg-transparent border-none p-0 text-sm font-bold w-full focus:outline-none">
+                            <input type="number" id="pos-discount-input" step="0.01" oninput="recalculatePOSCartTotal()" value="0" min="0" max="100" class="bg-transparent border-none p-0 text-sm font-bold w-full focus:outline-none">
                         </div>
                     </div>
                     <div class="bg-cream/40 p-3 rounded-2xl border border-cream-dark flex flex-col justify-center items-start">

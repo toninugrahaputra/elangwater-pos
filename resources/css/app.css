@@ -793,6 +793,37 @@
     cursor: pointer;
 }
 .pager-nav { gap: 0.25rem; }
+.pos-chip {
+    flex-shrink: 0;
+    min-height: 2rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #3f3f46; /* zinc-700 */
+    background-color: var(--color-cream-dark);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition-property: background-color, scale;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+/* Ketebalan huruf sengaja sama dengan yang tidak aktif supaya lebar tombol tidak berubah. */
+.pos-chip[aria-pressed="true"] { background-color: #09090b; color: #fff; }
+.pos-chip:focus-visible { outline: 2px solid #18181b; outline-offset: -3px; }
+.pos-chip[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+@media (hover: hover) {
+    .pos-chip[aria-pressed="false"]:hover { background-color: #e4e4e7; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .pos-chip:active { scale: 0.96; }
+}
+@media (pointer: coarse) {
+    .pos-chip { min-height: 2.75rem; padding-inline: 1rem; }
+}
+
 .pager-btn {
     display: inline-flex;
     align-items: center;
@@ -828,4 +859,14 @@
 @media (max-width: 639px) {
     .pager-num, .pager-gap { display: none; }
     .pager-compact { display: inline-block; }
+}
+
+/* Cetak struk: saat struk terbuka, hanya kertas struknya yang tercetak. */
+@media print {
+  body:has(#receipt-modal:not(.hidden)) * { visibility: hidden; }
+  body:has(#receipt-modal:not(.hidden)) #receipt-paper,
+  body:has(#receipt-modal:not(.hidden)) #receipt-paper * { visibility: visible; color: #000; }
+  #receipt-modal:not(.hidden), #receipt-modal:not(.hidden) * { position: static; overflow: visible; max-height: none; transform: none; }
+  body:has(#receipt-modal:not(.hidden)) > *:not(#receipt-modal) { display: none; }
+  #receipt-paper { width: 100%; border: 0; padding: 0; background: #fff; }
 }

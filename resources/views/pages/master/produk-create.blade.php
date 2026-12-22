@@ -2,7 +2,7 @@
 
 @section('content')
 @php($isEdit = isset($productId))
-<div class="page-form-shell max-w-6xl space-y-6" data-product-form data-permission="{{ $isEdit ? 'products.edit' : 'products.create' }}">
+<div class="page-form-shell w-full max-w-6xl mx-auto space-y-6" data-product-form data-permission="{{ $isEdit ? 'products.edit' : 'products.create' }}">
     <header class="space-y-3">
         <a href="{{ route('master.produk') }}" class="back-link">
             <i data-lucide="arrow-left" class="w-4 h-4 shrink-0 rtl:rotate-180"></i>
