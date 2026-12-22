@@ -25,7 +25,7 @@ const HIDDEN = 'pager-hidden';
 const isDataItem = (node) => (node.tagName === 'TR' ? node.cells.length > 1 : !node.classList.contains('col-span-full'));
 
 export function attachPager(container, { sizes, perPage, noun, boxClass = '' } = {}) {
-  if (!container || container.dataset.pagerBound) return;
+  if (!container || container.dataset.pagerBound) return null;
   container.dataset.pagerBound = '1';
 
   const box = document.createElement('div');
@@ -75,8 +75,25 @@ export function attachPager(container, { sizes, perPage, noun, boxClass = '' } =
   }).observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
 
   apply();
+  return box;
+}
+
+// Tabel laporan dirender ulang seluruhnya tiap kali jenis atau tanggalnya berganti,
+// jadi pagination dipasang lagi pada tabel yang baru dan yang lama dibuang.
+const REPORT_BOXES = ['sales', 'inv', 'buy', 'cust', 'fin'].map((key) => `table-rep-${key}-container`);
+
+function watchReport(container) {
+  if (!container) return;
+  let pager = null;
+  const attach = () => {
+    pager?.remove();
+    pager = attachPager(container.querySelector('tbody')) ?? null;
+  };
+  new MutationObserver(attach).observe(container, { childList: true });
+  attach();
 }
 
 export function initPagers() {
+  REPORT_BOXES.forEach((id) => watchReport(document.getElementById(id)));
   PAGERS.forEach(({ id, ...options }) => attachPager(document.getElementById(id), options));
 }

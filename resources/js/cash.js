@@ -24,8 +24,10 @@ const table = (heads, body, foot = '') => `
     <tbody>${body}</tbody>${foot}
   </table>`;
 const line = (cells, strong = false) => `<tr class="border-b border-cream/50 ${strong ? 'bg-cream/40 font-bold' : ''}">${cells.map((c, i) => `<td class="py-2.5 px-3 ${i ? 'text-right tabular-nums whitespace-nowrap' : 'font-bold'}">${c}</td>`).join('')}</tr>`;
+// Di tfoot supaya tetap tampil di setiap halaman pagination.
+const total = (cells) => `<tfoot>${line(cells, true)}</tfoot>`;
 const note = (text) => `<p class="text-xs text-zinc-500 mt-3">${text}</p>`;
-const sum = (rows, key) => rows.reduce((total, r) => total + Math.round(Number(r[key]) * 100), 0) / 100;
+const sum = (rows, key) => rows.reduce((cents, r) => cents + Math.round(Number(r[key]) * 100), 0) / 100;
 
 export async function cashReportHtml(report, from, to) {
   const type = REPORTS[report];
@@ -36,11 +38,11 @@ export async function cashReportHtml(report, from, to) {
   }
   if (!rows.length) return '';
   if (type === 'expense') {
-    return table(['Kategori', 'Catatan', 'Jumlah'], rows.map((r) => line([esc(r.label), r.count, rupiah(r.total)])).join('')
-      + line(['Total', sum(rows, 'count'), rupiah(sum(rows, 'total'))], true));
+    return table(['Kategori', 'Catatan', 'Jumlah'], rows.map((r) => line([esc(r.label), r.count, rupiah(r.total)])).join(''),
+      total(['Total', sum(rows, 'count'), rupiah(sum(rows, 'total'))]));
   }
-  return table(['Tanggal', 'Masuk', 'Keluar', 'Selisih'], rows.map((r) => line([dateLabel(r.label), rupiah(r.in), rupiah(r.out), rupiah(r.net)])).join('')
-    + line(['Total', rupiah(sum(rows, 'in')), rupiah(sum(rows, 'out')), rupiah(sum(rows, 'net'))], true))
+  return table(['Tanggal', 'Masuk', 'Keluar', 'Selisih'], rows.map((r) => line([dateLabel(r.label), rupiah(r.in), rupiah(r.out), rupiah(r.net)])).join(''),
+    total(['Total', rupiah(sum(rows, 'in')), rupiah(sum(rows, 'out')), rupiah(sum(rows, 'net'))]))
     + note('Gabungan tunai dan bank. Pindah saldo tidak dihitung.');
 }
 

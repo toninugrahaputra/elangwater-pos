@@ -57,8 +57,9 @@
                     <p id="po-date-error" data-error-for="purchase_date" class="field-error hidden"></p>
                 </div>
                 <div class="field">
-                    <label class="field-label" for="po-due-date">Tanggal Jatuh Tempo</label>
-                    <input type="date" id="po-due-date" name="due_date" class="field-input">
+                    <label class="field-label" for="po-due-date">Tanggal Jatuh Tempo Pembayaran</label>
+                    <input type="date" id="po-due-date" name="due_date" class="field-input" aria-describedby="po-due-date-hint" data-base-describedby="po-due-date-hint">
+                    <p id="po-due-date-hint" class="field-hint">Batas akhir bayar ke supplier. Kosongkan bila tidak ada.</p>
                     <p id="po-due-date-error" data-error-for="due_date" class="field-error hidden"></p>
                 </div>
             </div>

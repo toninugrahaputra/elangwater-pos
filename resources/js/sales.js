@@ -334,16 +334,6 @@ function bindRange(prefix, target, reload) {
 }
 
 function init() {
-  const dashboard = el('dash-sales-summary');
-  if (dashboard && can('sales.index')) {
-    apiRequest('/sales/summary').then(({ data }) => {
-      dashboard.textContent = rupiah(data.total);
-      el('dash-sales-sub').textContent = `${data.count} transaksi hari ini`;
-    }).catch(() => { el('dash-sales-sub').textContent = 'Gagal memuat penjualan'; });
-  } else if (dashboard) {
-    el('dash-sales-sub').textContent = 'Hanya untuk admin toko';
-  }
-
   if (!el('sales-history')) return;
   const reload = () => { state.page = 1; loadHistory(); };
   bindRange('sales', state, () => { state.page = 1; loadSales(); });

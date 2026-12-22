@@ -126,6 +126,16 @@
                 if (links.every(link => link.style.display === 'none')) group.style.display = 'none';
             });
 
+            // Judul bagian menu ikut hilang bila semua menu di bawahnya tersembunyi.
+            document.querySelectorAll('[data-nav-section]').forEach(section => {
+                let item = section.nextElementSibling;
+                while (item && !item.matches('[data-nav-section]')) {
+                    if (item.style.display !== 'none') return;
+                    item = item.nextElementSibling;
+                }
+                section.style.display = 'none';
+            });
+
             // Hide/show elements based on roles
             document.querySelectorAll('[data-role]').forEach(element => {
                 const role = element.getAttribute('data-role');

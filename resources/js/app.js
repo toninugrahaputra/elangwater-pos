@@ -10,6 +10,7 @@ import { today } from './deliveries.js';
 import { priceCart } from './wholesale.js';
 import './stock-opname.js';
 import './cash.js';
+import './dashboard.js';
 import { fillDelivery, forgetDelivery, selectCustomer, selectedCustomer } from './customers.js';
 import './account.js';
 import './sidebar.js';
@@ -62,7 +63,7 @@ const LOADING_TARGETS = [
   'master-produk-table-body', 'realtime-stock-table-body', 'transfer-stock-table-body',
   'incoming-stock-table-body', 'outgoing-stock-table-body', 'kartu-stok-table-body',
   'supplier-table-body', 'po-table-body',
-  'dash-min-stock-table-body', 'pos-catalog-grid'
+  'pos-catalog-grid'
 ];
 
 async function loadDashboardData() {
@@ -114,7 +115,6 @@ function renderAllComponents() {
   renderKartuStok();
   renderSuppliers();
   renderPembelian();
-  renderDashboard();
   renderPOSCatalog();
   populateSelects();
 }
@@ -491,88 +491,6 @@ window.receivePurchase = async function (id) {
 };
 
 // Dashboard Functions
-async function renderDashboard() {
-  try {
-    // Get low stock products
-    const lowStockProducts = [];
-
-    // Sumber data: stok per produk per gudang (API produk tidak mengirim field stock).
-    // Ambang batas sama dengan tabel stok real-time.
-    state.productStocks.forEach(ps => {
-      const product = state.products.find(p => p.id === ps.product_id);
-      if (!product) return;
-
-      const quantity = parseInt(ps.quantity || 0);
-      const warehouse = state.warehouses.find(w => w.id === ps.warehouse_id) || { name: '-' };
-      const safetyLimit = product.category?.name === 'Galon' ? 10 : 30;
-      const reorderPoint = Math.round(safetyLimit * 1.5);
-
-      if (quantity <= reorderPoint) {
-        lowStockProducts.push({
-          name: product.name,
-          sku: product.sku,
-          warehouse: warehouse.name,
-          qty: quantity,
-          safety: safetyLimit,
-          rop: reorderPoint,
-          status: quantity <= safetyLimit ? 'KRITIS' : 'Reorder Point'
-        });
-      }
-    });
-
-    const alertCountEl = document.getElementById('dash-min-stock-alert');
-    if (alertCountEl) {
-      alertCountEl.innerText = `${lowStockProducts.length} SKU`;
-    }
-
-    const debtEl = document.getElementById('dash-debts');
-    const debtSubEl = document.getElementById('dash-debts-sub');
-    if (debtEl) {
-      apiFetch('/payables/summary').then(summary => {
-        const total = Number(summary?.totals?.total_outstanding ?? 0);
-        const overdue = Number(summary?.totals?.overdue_outstanding ?? 0);
-        debtEl.innerText = 'Rp ' + total.toLocaleString('id-ID');
-        if (debtSubEl) {
-          debtSubEl.innerText = overdue > 0
-            ? `Terlambat: Rp ${overdue.toLocaleString('id-ID')}`
-            : 'Tidak ada hutang terlambat';
-        }
-      }).catch(() => {
-        debtEl.innerText = '-';
-        if (debtSubEl) debtSubEl.innerText = 'Gagal memuat ringkasan hutang';
-      });
-    }
-
-    let tableBody = document.getElementById('dash-min-stock-table-body');
-    if (!tableBody) return;
-
-    clearLoading(tableBody);
-    if (!lowStockProducts.length) {
-      showEmpty(tableBody, { icon: 'check-circle', title: 'Semua stok aman', text: 'Tidak ada produk di bawah batas reorder.' });
-      return;
-    }
-    lowStockProducts.forEach(item => {
-      const badgeClass = item.status === 'KRITIS' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-800';
-      tableBody.innerHTML += `
-        <tr>
-          <td class="py-3 px-4 font-bold">${escHtml(item.name)}<p class="text-[10px] text-zinc-400 font-medium">${escHtml(item.sku)}</p></td>
-          <td class="py-3 px-4 text-zinc-500">${escHtml(item.warehouse)}</td>
-          <td class="py-3 px-4 font-extrabold text-sm">${item.qty} Pcs</td>
-          <td class="py-3 px-4 text-zinc-500">${item.safety} Pcs</td>
-          <td class="py-3 px-4 text-zinc-500">${item.rop} Pcs</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${item.status}</span></td>
-          <td class="py-3 px-4 text-right">
-            <a href="/pembelian/po" class="bg-primary hover:bg-primary-dark font-bold text-[10px] px-2 py-1 rounded inline-block">Buat PO</a>
-          </td>
-        </tr>
-      `;
-    });
-  } catch (error) {
-    console.error('Error rendering dashboard:', error);
-    showFetchError('dash-min-stock-table-body', error);
-  }
-}
-
 // POS Functions
 function renderPOSCatalog() {
   try {

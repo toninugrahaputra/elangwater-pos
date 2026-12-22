@@ -28,6 +28,17 @@ Catatan keputusan:
 
 `users.index`, `users.create`, `users.edit`, `users.deactivate`, `reports.export`, `payables.index`, `payables.pay`, `purchase-returns.index`, `purchase-returns.create`, `purchases.edit`, `stock-mutations.edit`, `cash-transactions.edit`, `cash-transactions.delete`.
 
+## Dashboard per role
+
+`GET /api/dashboard` (`reports.view`) mengirim kartu sesuai role, disaring lagi dengan permission tiap kartu. Susunannya ada di `app/Services/DashboardService.php`.
+
+| Role | Isi |
+|---|---|
+| `superadmin` | Penjualan hari ini dan bulan ini, laba kotor bulan ini, saldo tunai dan bank, hutang supplier, opname menunggu persetujuan, stok menipis |
+| `admin-toko` | Penjualan hari ini, saldo tunai dan bank, hutang supplier, pengiriman, PO belum diterima, opname menunggu persetujuan, stok menipis |
+| `kasir` | Penjualan sendiri hari ini (total, tunai, nontunai), transaksi terakhirnya, stok menipis |
+| `gudang` | Stok menipis, stok habis, PO belum diterima, opname berjalan |
+
 ## Tabel permission per role
 
 | Permission | superadmin | admin-toko | kasir | gudang |
