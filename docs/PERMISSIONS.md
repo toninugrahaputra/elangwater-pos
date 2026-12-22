@@ -15,12 +15,12 @@ Sumber kebenaran: `database/seeders/PermissionSeeder.php`. Tabel di bawah dibuat
 |---|---|
 | `superadmin` | Semua permission, termasuk manajemen user. |
 | `admin-toko` | Baca data master, perbarui stok, buat mutasi stok, POS, hutang dan retur pembelian, ekspor laporan. Tidak boleh menambah, mengubah, atau menghapus data master dan pembelian (sama seperti sebelumnya). |
-| `kasir` | Baca data master (sama seperti sebelumnya, karena rute lama mengizinkannya), POS, laporan ringkas. |
+| `kasir` | POS dan dashboard. Produk, kategori, dan stok hanya dibaca lewat API untuk halaman Kasir, tanpa harga beli; halaman Master Data dan kartu stok tertutup. |
 | `gudang` | Role baru untuk petugas gudang: baca produk, kategori, brand, satuan, gudang, stok, dan pembelian; memperbarui stok; membuat mutasi stok; transfer gudang; melihat retur pembelian. |
 
 Catatan keputusan:
 
-- `kasir` tetap boleh membaca supplier lewat API karena rute lama (`role:superadmin|admin-toko|kasir`) mengizinkannya, dan `app.js` memuat endpoint itu di setiap halaman. Disarankan ditinjau: cukup hapus permission `suppliers.index` dan `stock-mutations.index` dari role `kasir` di seeder, karena halaman sudah tahan terhadap 403.
+- `kasir` tidak membaca supplier maupun kartu stok. `app.js` tetap memuat endpoint itu di setiap halaman, dan halaman sudah tahan terhadap 403.
 - Seeder lama memberi `admin-toko` permission `*.create`, `*.edit`, `*.delete` untuk data master, padahal API menolaknya (hanya `superadmin`). Seeder baru menyamakan dengan perilaku API sehingga tombol tidak tampil lalu gagal 403. Bila pemilik ingin `admin-toko` mengelola produk atau pembelian, tambahkan permission-nya di `roleMap()`.
 - Seeder memakai `syncPermissions`, jadi menjalankannya ulang mengembalikan role ke default ini. Jangan dijalankan ulang di server yang permission role-nya sudah diubah manual.
 
@@ -48,6 +48,7 @@ Catatan keputusan:
 | `customers.delete` | ya | - | - | - |
 | `customers.edit` | ya | - | - | - |
 | `customers.index` | ya | ya | ya | - |
+| `master-data.view` (buka halaman Master Data dan Multi Gudang) | ya | ya | - | ya |
 | `payables.index` | ya | ya | - | - |
 | `payables.pay` | ya | ya | - | - |
 | `pos.access` | ya | ya | ya | - |
@@ -60,6 +61,7 @@ Catatan keputusan:
 | `products.delete` | ya | - | - | - |
 | `products.edit` | ya | - | - | - |
 | `products.index` | ya | ya | ya | ya |
+| `products.view-cost` (lihat harga beli) | ya | ya | - | ya |
 | `products.view-stock` | ya | ya | ya | ya |
 | `purchase-returns.create` | ya | ya | - | - |
 | `purchase-returns.index` | ya | ya | - | ya |
@@ -68,8 +70,9 @@ Catatan keputusan:
 | `purchases.edit` | ya | - | - | - |
 | `purchases.index` | ya | ya | - | ya |
 | `purchases.receive` | ya | ya | - | - |
+| `reports.analytics` (buka Laporan Analitis) | ya | ya | - | ya |
 | `reports.export` | ya | ya | - | - |
-| `reports.view` | ya | ya | ya | ya |
+| `reports.view` (dashboard) | ya | ya | ya | ya |
 | `sales.create` | ya | ya | - | - |
 | `sales.delete` | ya | ya | - | - |
 | `sales.index` | ya | ya | - | - |
@@ -78,11 +81,11 @@ Catatan keputusan:
 | `stock-mutations.create` | ya | ya | - | ya |
 | `stock-mutations.delete` | ya | - | - | - |
 | `stock-mutations.edit` | ya | - | - | - |
-| `stock-mutations.index` | ya | ya | ya | ya |
+| `stock-mutations.index` | ya | ya | - | ya |
 | `suppliers.create` | ya | - | - | - |
 | `suppliers.delete` | ya | - | - | - |
 | `suppliers.edit` | ya | - | - | - |
-| `suppliers.index` | ya | ya | ya | - |
+| `suppliers.index` | ya | ya | - | - |
 | `transfers.approve` | ya | ya | - | - |
 | `transfers.create` | ya | ya | - | ya |
 | `transfers.index` | ya | ya | - | ya |
@@ -103,12 +106,13 @@ Catatan keputusan:
 
 | Halaman | Permission |
 |---|---|
-| `/` (dashboard), `/laporan` | `reports.view` |
-| `/master/produk`, `/master/harga` | `products.index` |
-| `/master/kategori` | `categories.index` |
-| `/master/brand` | `brands.index` |
-| `/master/satuan` | `units.index` |
-| `/inventori/gudang` | `warehouses.index` |
+| `/` (dashboard) | `reports.view` |
+| `/laporan` | `reports.analytics` |
+| `/master/produk`, `/master/harga` | `master-data.view` |
+| `/master/kategori` | `master-data.view` |
+| `/master/brand` | `master-data.view` |
+| `/master/satuan` | `master-data.view` |
+| `/inventori/gudang` | `master-data.view` |
 | `/inventori/stok` | `product-stocks.index` |
 | `/inventori/masuk`, `/keluar`, `/kartu-stok` | `stock-mutations.index` |
 | `/inventori/opname` | `stock-mutations.create` (setujui: `stock-mutations.approve`) |

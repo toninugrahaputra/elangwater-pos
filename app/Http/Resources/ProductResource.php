@@ -30,7 +30,8 @@ class ProductResource extends JsonResource
             ] : null,
             'unit' => $this->unit,
             'volume' => $this->volume,
-            'purchase_price' => $this->purchase_price,
+            // Harga beli hanya untuk yang berhak; kasir memakai data produk yang sama untuk berjualan.
+            'purchase_price' => $this->when((bool) $request->user()?->can('products.view-cost'), $this->purchase_price),
             'retail_price' => $this->retail_price,
             'wholesale_price' => $this->wholesale_price,
             'agency_price' => $this->agency_price,

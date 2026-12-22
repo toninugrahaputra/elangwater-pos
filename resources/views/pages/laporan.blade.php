@@ -2,7 +2,7 @@
 
 @section('content')
 <!-- SECTION 10: LAPORAN ANALITIS -->
-<div id="section-laporan" class="space-y-6" data-permission="reports.view">
+<div id="section-laporan" class="space-y-6" data-permission="reports.analytics">
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Laporan Analitis & Performance</h2>
@@ -118,7 +118,7 @@
             <div class="flex items-center gap-3">
                 <label class="text-xs font-bold text-zinc-500">Jenis Laporan Inventori:</label>
                 <select id="sel-rep-inv" onchange="loadReport('inventori', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
-                    <option value="stok-tanggal">Qty Stok Berdasarkan Tanggal</option>
+                    <option value="stok-tanggal">Stok Saat Ini</option>
                     <option value="stok-masuk">Stok Masuk</option>
                     <option value="stok-keluar">Stok Keluar</option>
                     <option value="qty-produk-keluar">Qty Produk Keluar</option>
@@ -295,9 +295,19 @@
         if (category === 'inventori' && (reportType === 'stok-tanggal' || reportType === 'peringatan-stok')) {
             container.innerHTML = emptyNotice('Memuat data stok dari server...');
             try {
-                const stocks = await apiGet('/api/product-stocks?per_page=1000');
-                if (!stocks.length) {
+                const all = await apiGet('/api/product-stocks?per_page=1000');
+                if (!all.length) {
                     container.innerHTML = emptyNotice('Belum ada data stok.');
+                    return;
+                }
+                // Peringatan: hanya stok yang sudah mencapai Stok Minimum produknya, paling sedikit di atas.
+                const alertOnly = reportType === 'peringatan-stok';
+                const minimum = (s) => Number(s.product?.minimum_stock ?? 0);
+                const stocks = alertOnly
+                    ? all.filter(s => Number(s.quantity ?? 0) <= minimum(s)).sort((a, b) => Number(a.quantity) - Number(b.quantity))
+                    : all;
+                if (!stocks.length) {
+                    container.innerHTML = emptyNotice('Semua stok masih di atas batas minimum.');
                     return;
                 }
                 container.innerHTML = `
@@ -308,6 +318,7 @@
                                 <th class="py-2.5 px-3">Nama Produk</th>
                                 <th class="py-2.5 px-3">Gudang</th>
                                 <th class="py-2.5 px-3 text-center">Stok Aktual</th>
+                                ${alertOnly ? '<th class="py-2.5 px-3 text-center">Stok Minimum</th>' : ''}
                             </tr>
                         </thead>
                         <tbody>
@@ -317,6 +328,7 @@
                                     <td class="py-2 px-3 font-bold">${escRep(s.product?.name || s.product_id)}</td>
                                     <td class="py-2 px-3">${escRep(s.warehouse?.name || s.warehouse_id)}</td>
                                     <td class="py-2 px-3 text-center font-bold">${escRep(s.quantity ?? 0)}</td>
+                                    ${alertOnly ? `<td class="py-2 px-3 text-center">${escRep(minimum(s))}</td>` : ''}
                                 </tr>
                             `).join('')}
                         </tbody>

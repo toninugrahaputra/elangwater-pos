@@ -49,7 +49,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
 
     // Master Data
     Route::prefix('master')->name('master.')->group(function () use ($page) {
-        $page('/produk', 'pages.master.produk', 'products.index', 'produk');
+        $page('/produk', 'pages.master.produk', 'master-data.view', 'produk');
         $page('/produk/tambah', 'pages.master.produk-create', 'products.create', 'produk.create');
         Route::get('/produk/{product}/edit', function ($product) {
             $user = auth()->user();
@@ -57,15 +57,15 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
 
             return view('pages.master.produk-create', ['user' => $user, 'productId' => $product]);
         })->whereNumber('product')->middleware('permission:products.edit')->name('produk.edit');
-        $page('/harga', 'pages.master.harga', 'products.index', 'harga');
-        $page('/kategori', 'pages.master.kategori', 'categories.index', 'kategori');
-        $page('/brand', 'pages.master.brand', 'brands.index', 'brand');
-        $page('/satuan', 'pages.master.satuan', 'units.index', 'satuan');
+        $page('/harga', 'pages.master.harga', 'master-data.view', 'harga');
+        $page('/kategori', 'pages.master.kategori', 'master-data.view', 'kategori');
+        $page('/brand', 'pages.master.brand', 'master-data.view', 'brand');
+        $page('/satuan', 'pages.master.satuan', 'master-data.view', 'satuan');
     });
 
     // Inventori
     Route::prefix('inventori')->name('inventori.')->group(function () use ($page) {
-        $page('/gudang', 'pages.inventori.gudang', 'warehouses.index', 'gudang');
+        $page('/gudang', 'pages.inventori.gudang', 'master-data.view', 'gudang');
         $page('/stok', 'pages.inventori.stok', 'product-stocks.index', 'stok');
         $page('/masuk', 'pages.inventori.masuk', 'stock-mutations.index', 'masuk');
         $page('/keluar', 'pages.inventori.keluar', 'stock-mutations.index', 'keluar');
@@ -100,7 +100,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     });
 
     // Laporan
-    $page('/laporan', 'pages.laporan', 'reports.view', 'laporan');
+    $page('/laporan', 'pages.laporan', 'reports.analytics', 'laporan');
 
     // Sistem / Settings
     $page('/sistem', 'pages.sistem', 'settings.view', 'sistem');

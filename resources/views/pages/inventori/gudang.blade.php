@@ -2,7 +2,7 @@
 
 @section('content')
 <!-- SECTION 3: INVENTORI - GUDANG (logika di resources/js/master-data.js) -->
-<div id="section-inv-gudang" class="space-y-6" data-master="warehouse" data-permission="warehouses.index">
+<div id="section-inv-gudang" class="space-y-6" data-master="warehouse" data-permission="master-data.view">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Multi Gudang / Cabang Depo</h2>

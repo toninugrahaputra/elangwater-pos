@@ -54,7 +54,7 @@ class PermissionSeeder extends Seeder
         }
 
         return array_merge($names, [
-            'products.view-stock',
+            'products.view-stock', 'products.view-cost', 'master-data.view',
             'stock-mutations.index', 'stock-mutations.create', 'stock-mutations.edit',
             'stock-mutations.approve', 'stock-mutations.delete',
             'purchases.index', 'purchases.create', 'purchases.edit', 'purchases.receive', 'purchases.delete',
@@ -65,7 +65,7 @@ class PermissionSeeder extends Seeder
             'transfers.index', 'transfers.create', 'transfers.approve',
             'cash-transactions.index', 'cash-transactions.create',
             'cash-transactions.edit', 'cash-transactions.delete',
-            'reports.view', 'reports.export',
+            'reports.view', 'reports.analytics', 'reports.export',
             'settings.view',
             'users.index', 'users.create', 'users.edit', 'users.deactivate',
         ]);
@@ -82,14 +82,15 @@ class PermissionSeeder extends Seeder
     {
         $readAll = [
             'products.index', 'products.view-stock', 'categories.index', 'brands.index',
-            'units.index', 'warehouses.index', 'product-stocks.index', 'stock-mutations.index',
-            'customers.index', 'suppliers.index',
+            'units.index', 'warehouses.index', 'product-stocks.index',
+            'customers.index',
         ];
 
         return [
             'superadmin' => '*',
 
             'admin-toko' => array_merge($readAll, [
+                'master-data.view', 'products.view-cost', 'stock-mutations.index', 'suppliers.index',
                 'product-stocks.edit', 'stock-mutations.create', 'stock-mutations.approve',
                 'purchases.index', 'purchases.receive',
                 'payables.index', 'payables.pay',
@@ -98,16 +99,19 @@ class PermissionSeeder extends Seeder
                 'sales.index', 'sales.create', 'sales.delete',
                 'pos.access', 'pos.checkout',
                 'transfers.index', 'transfers.create', 'transfers.approve',
-                'reports.view', 'reports.export',
+                'reports.view', 'reports.analytics', 'reports.export',
                 'settings.view',
             ]),
 
+            // Kasir membaca produk, kategori, dan stok lewat API untuk halaman Kasir,
+            // tetapi tidak membuka Master Data, kartu stok, maupun harga beli.
             'kasir' => array_merge($readAll, [
                 'pos.access', 'pos.checkout',
                 'reports.view',
             ]),
 
             'gudang' => [
+                'master-data.view', 'products.view-cost',
                 'products.index', 'products.view-stock', 'categories.index', 'brands.index',
                 'units.index', 'warehouses.index',
                 'product-stocks.index', 'product-stocks.edit',
@@ -115,7 +119,7 @@ class PermissionSeeder extends Seeder
                 'purchases.index',
                 'purchase-returns.index',
                 'transfers.index', 'transfers.create',
-                'reports.view',
+                'reports.view', 'reports.analytics',
             ],
         ];
     }
