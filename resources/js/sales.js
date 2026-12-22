@@ -1,4 +1,4 @@
-// Penjualan: hitungan keranjang, struk, dan halaman riwayat + rekap harian.
+// Penjualan: hitungan keranjang, struk, serta tab Penjualan dan Keuangan di Laporan Analitis.
 // Total yang sah selalu dari server; hitungan di sini hanya untuk tampilan dan pembanding.
 import { apiRequest } from './api.js';
 import { Dialog, esc, toast } from './dialog.js';
@@ -43,7 +43,7 @@ export function showReceipt(sale) {
   el('receipt-modal').classList.remove('hidden');
 }
 
-// --- Halaman Penjualan ---
+// --- Laporan > Penjualan: riwayat transaksi dan rekap ---
 const state = { page: 1, search: '', status: '', method: '', from: '', to: '', rows: [], request: 0 };
 
 const message = (text) => {
@@ -83,25 +83,32 @@ function renderRows() {
   }).join('');
 }
 
-async function load() {
+const range = () => ({ date_from: state.from, date_to: state.to });
+
+async function loadSummary() {
+  const current = JSON.stringify(range());
+  try {
+    const { data } = await apiRequest(`/sales/summary?${new URLSearchParams(range())}`);
+    if (current === JSON.stringify(range())) renderSummary(data);
+  } catch (error) {
+    toast.error(`Rekap gagal dimuat: ${error.message}`);
+  }
+}
+
+async function loadHistory() {
   const request = ++state.request;
   message('Memuat data...');
-  const range = { date_from: state.from, date_to: state.to };
-  const params = new URLSearchParams({ ...range, page: state.page, per_page: tablePageSize() });
+  const params = new URLSearchParams({ ...range(), page: state.page, per_page: tablePageSize() });
   if (state.search) params.set('search', state.search);
   if (state.status) params.set('status', state.status);
   if (state.method) params.set('payment_method', state.method);
   try {
-    const [list, recap] = await Promise.all([
-      apiRequest(`/sales?${params}`),
-      apiRequest(`/sales/summary?${new URLSearchParams(range)}`),
-    ]);
+    const list = await apiRequest(`/sales?${params}`);
     if (request !== state.request) return; // filter sudah diganti lagi
     state.rows = list.data;
-    renderSummary(recap.data);
     if (state.rows.length) renderRows();
     else message(state.search || state.status || state.method ? 'Tidak ada transaksi yang cocok.' : 'Belum ada penjualan di tanggal ini.');
-    renderServerPager(el('sales-pagination'), list.meta, { noun: 'transaksi', onPage: (page) => { state.page = page; load(); } });
+    renderServerPager(el('sales-pagination'), list.meta, { noun: 'transaksi', onPage: (page) => { state.page = page; loadHistory(); } });
   } catch (error) {
     if (request !== state.request) return;
     message(`Gagal memuat data: ${error.message}`);
@@ -120,7 +127,178 @@ async function cancelSale(sale) {
   });
   if (!result) return;
   toast.success(`${sale.invoice_number} dibatalkan dan stok dikembalikan.`);
-  load();
+  loadHistory();
+  loadSummary();
+}
+
+// --- Statistik ---
+const TYPES = {
+  'penjualan-harian': 'daily', 'penjualan-bulanan': 'monthly', 'penjualan-tahunan': 'yearly',
+  'penjualan-sku': 'sku', 'penjualan-kategori': 'category', 'penjualan-brand': 'brand',
+  'produk-terlaris': 'top', 'produk-kurang-laku': 'slow',
+  pendapatan: 'daily', 'laba-kotor': 'daily',
+};
+const PERIODS = ['daily', 'monthly', 'yearly'];
+
+/** Rentang awal yang masuk akal per jenis laporan; tetap bisa diubah lewat filter tanggal. */
+function defaultRange(type) {
+  const now = today();
+  if (type === 'riwayat') return [now, now];
+  if (type === 'monthly') return [`${now.slice(0, 4)}-01-01`, now];
+  if (type === 'yearly') return [`${Number(now.slice(0, 4)) - 4}-01-01`, now];
+  return [`${now.slice(0, 8)}01`, now];
+}
+const rangeGroup = (type) => (['riwayat', 'monthly', 'yearly'].includes(type) ? type : 'month');
+
+const periodLabel = (label) => {
+  if (label.length === 4) return label;
+  const date = new Date(`${label.length === 7 ? `${label}-01` : label}T00:00:00`);
+  return date.toLocaleDateString('id-ID', label.length === 7 ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
+};
+const rowLabel = (type, r) => (PERIODS.includes(type) ? periodLabel(r.label) : r.label);
+const notice = (text) => `<div class="py-10 text-center text-sm text-zinc-500">${esc(text)}</div>`;
+const count = (n) => Number(n).toLocaleString('id-ID');
+
+const COLUMNS = {
+  count: ['Transaksi', count], qty: ['Terjual', count], discount: ['Diskon', rupiah],
+  revenue: ['Omzet', rupiah], cost: ['Harga beli', rupiah], profit: ['Laba kotor', rupiah],
+};
+
+function reportTable(type, rows, columns, limited) {
+  const product = ['sku', 'top', 'slow'].includes(type);
+  const first = PERIODS.includes(type) ? 'Periode' : { category: 'Kategori', brand: 'Brand' }[type] ?? 'Produk';
+  const sum = (key) => rows.reduce((total, r) => total + Math.round(Number(r[key]) * 100), 0) / 100;
+  const cell = (key, value, strong = '') => `<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap ${strong}">${COLUMNS[key][1](value)}</td>`;
+  return `
+    <table class="w-full min-w-[560px] text-left border-collapse text-xs">
+      <thead><tr class="border-b border-cream-dark font-bold text-zinc-500 bg-cream/40">
+        <th class="py-2.5 px-3">${first}</th>${columns.map((c) => `<th class="py-2.5 px-3 text-right">${COLUMNS[c][0]}</th>`).join('')}
+      </tr></thead>
+      <tbody>${rows.map((r) => `<tr class="border-b border-cream/50">
+        <td class="py-2.5 px-3 font-bold">${esc(rowLabel(type, r))}${product ? `<p class="font-mono font-medium text-zinc-500">${esc(r.sku ?? '')}</p>` : ''}</td>${columns.map((c) => cell(c, r[c])).join('')}
+      </tr>`).join('')}</tbody>
+      ${limited ? '' : `<tfoot><tr class="border-t border-cream-dark bg-cream/40"><td class="py-2.5 px-3 font-bold">Total</td>${columns.map((c) => cell(c, sum(c), 'font-bold')).join('')}</tr></tfoot>`}
+    </table>`;
+}
+
+let chart = null;
+function renderChart(type, rows) {
+  chart?.destroy();
+  chart = null;
+  // Nama produk panjang: batang mendatar dan hanya 10 teratas. Daftar lengkap ada di tabel.
+  const horizontal = !PERIODS.includes(type);
+  const shown = horizontal ? rows.slice(0, 10) : rows;
+  const byQty = type === 'top';
+  const visible = type !== 'slow' && shown.some((r) => Number(r.revenue) > 0) && typeof window.Chart === 'function';
+  el('sales-chart-box').hidden = !visible;
+  if (!visible) return;
+  const format = byQty ? count : rupiah;
+  const css = getComputedStyle(document.documentElement);
+  const valueAxis = { beginAtZero: true, ticks: { callback: (v) => format(v), maxTicksLimit: 6 } };
+  const labelAxis = { grid: { display: false } };
+  chart = new window.Chart(el('reportSalesChart'), {
+    type: 'bar',
+    data: {
+      labels: shown.map((r) => rowLabel(type, r)),
+      datasets: [{ data: shown.map((r) => Number(byQty ? r.qty : r.revenue)), backgroundColor: css.getPropertyValue('--color-primary').trim() || '#eab308', borderRadius: 4, maxBarThickness: 36 }],
+    },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${byQty ? 'Terjual' : 'Omzet'}: ${format(c.raw)}` } } },
+      scales: horizontal ? { x: valueAxis, y: labelAxis } : { x: labelAxis, y: valueAxis },
+    },
+  });
+}
+
+async function fetchReport(type, from, to) {
+  return (await apiRequest(`/sales/report?${new URLSearchParams({ type, date_from: from, date_to: to })}`)).data.rows;
+}
+
+const sales = { report: 'riwayat', group: null, request: 0 };
+async function loadSales() {
+  const isHistory = sales.report === 'riwayat';
+  const type = TYPES[sales.report];
+  const request = ++sales.request;
+  el('sales-history').hidden = !isHistory;
+  el('sales-report').hidden = isHistory;
+  loadSummary();
+  if (isHistory) { loadHistory(); return; }
+
+  const box = el('table-rep-sales-container');
+  if (!type) {
+    el('sales-chart-box').hidden = true;
+    box.innerHTML = notice('Laporan per customer menunggu data pelanggan.');
+    return;
+  }
+  box.innerHTML = notice('Memuat data...');
+  try {
+    const rows = await fetchReport(type, state.from, state.to);
+    if (request !== sales.request) return;
+    renderChart(type, rows);
+    const empty = type !== 'slow' && !rows.some((r) => r.qty > 0);
+    box.innerHTML = empty ? notice('Belum ada penjualan di rentang tanggal ini.')
+      : reportTable(type, rows, PERIODS.includes(type) ? ['count', 'qty', 'discount', 'revenue'] : ['qty', 'revenue'], type === 'top' || type === 'slow');
+  } catch (error) {
+    if (request !== sales.request) return;
+    el('sales-chart-box').hidden = true;
+    box.innerHTML = notice(`Gagal memuat laporan: ${error.message}`);
+  }
+}
+
+const finance = { report: 'pendapatan', from: '', to: '', request: 0 };
+async function loadFinance() {
+  const request = ++finance.request;
+  const box = el('table-rep-fin-container');
+  const type = TYPES[finance.report];
+  if (!type) {
+    box.innerHTML = notice('Belum tersedia karena kas masuk, kas keluar, dan biaya operasional belum dicatat.');
+    return;
+  }
+  box.innerHTML = notice('Memuat data...');
+  try {
+    const rows = await fetchReport(type, finance.from, finance.to);
+    if (request !== finance.request) return;
+    const profit = finance.report === 'laba-kotor';
+    box.innerHTML = !rows.some((r) => r.qty > 0) ? notice('Belum ada penjualan di rentang tanggal ini.')
+      : reportTable(type, rows, profit ? ['revenue', 'cost', 'profit'] : ['count', 'discount', 'revenue'], false)
+        + (profit ? '<p class="text-xs text-zinc-500 mt-3">Laba kotor = omzet setelah diskon dikurangi harga beli saat barang terjual. Biaya operasional belum dihitung.</p>' : '');
+  } catch (error) {
+    if (request === finance.request) box.innerHTML = notice(`Gagal memuat laporan: ${error.message}`);
+  }
+}
+
+/** Dipanggil halaman Laporan saat tab atau jenis laporan diganti. */
+window.salesReport = {
+  load(category, report) {
+    if (category === 'keuangan') {
+      finance.report = report;
+      loadFinance();
+      return;
+    }
+    const group = rangeGroup(TYPES[report] ?? report);
+    if (group !== sales.group) {
+      [state.from, state.to] = defaultRange(TYPES[report] ?? report);
+      el('sales-from').value = state.from;
+      el('sales-to').value = state.to;
+      sales.group = group;
+    }
+    sales.report = report;
+    state.page = 1;
+    loadSales();
+  },
+};
+
+/** Dua input tanggal; bila terbalik, tanggal lainnya ikut disesuaikan. */
+function bindRange(prefix, target, reload) {
+  ['from', 'to'].forEach((key) => el(`${prefix}-${key}`).addEventListener('change', (e) => {
+    target[key] = e.target.value || today();
+    const other = key === 'from' ? 'to' : 'from';
+    if (target.from > target.to) target[other] = target[key];
+    el(`${prefix}-from`).value = target.from;
+    el(`${prefix}-to`).value = target.to;
+    reload();
+  }));
 }
 
 function init() {
@@ -134,20 +312,14 @@ function init() {
     el('dash-sales-sub').textContent = 'Hanya untuk admin toko';
   }
 
-  if (!document.querySelector('[data-sales]')) return;
-  state.from = state.to = el('sales-from').value = el('sales-to').value = today();
-  const reload = () => { state.page = 1; load(); };
+  if (!el('sales-history')) return;
+  const reload = () => { state.page = 1; loadHistory(); };
+  bindRange('sales', state, () => { state.page = 1; loadSales(); });
+  [finance.from, finance.to] = defaultRange('daily');
+  el('fin-from').value = finance.from;
+  el('fin-to').value = finance.to;
+  bindRange('fin', finance, loadFinance);
 
-  el('sales-from').addEventListener('change', (e) => {
-    state.from = e.target.value || today();
-    if (state.to < state.from) state.to = el('sales-to').value = state.from;
-    reload();
-  });
-  el('sales-to').addEventListener('change', (e) => {
-    state.to = e.target.value || today();
-    if (state.from > state.to) state.from = el('sales-from').value = state.to;
-    reload();
-  });
   el('sales-status').addEventListener('change', (e) => { state.status = e.target.value; reload(); });
   el('sales-method').addEventListener('change', (e) => { state.method = e.target.value; reload(); });
   let timer;
@@ -161,7 +333,6 @@ function init() {
     const sale = state.rows.find((s) => String(s.id) === (button.dataset.receipt ?? button.dataset.cancel));
     if (button.dataset.receipt) showReceipt(sale); else cancelSale(sale);
   });
-  load();
 }
 
 document.addEventListener('DOMContentLoaded', init);

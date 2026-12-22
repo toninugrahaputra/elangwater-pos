@@ -12,19 +12,20 @@
 
     <!-- Report Submodules tab-bar -->
     <div class="bg-white p-2 rounded-xl border border-cream-dark flex flex-wrap gap-1">
-        <button onclick="switchLaporanSubTab('laporan-penjualan', 'penjualan-harian')" id="btn-rep-sales" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm">Penjualan</button>
+        <button onclick="switchLaporanSubTab('laporan-penjualan', 'riwayat')" id="btn-rep-sales" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm">Penjualan</button>
         <button onclick="switchLaporanSubTab('laporan-inventori', 'stok-tanggal')" id="btn-rep-inv" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Inventori / Stok</button>
         <button onclick="switchLaporanSubTab('laporan-pembelian', 'pembelian-supplier')" id="btn-rep-buy" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Pembelian Supplier</button>
         <button onclick="switchLaporanSubTab('laporan-pelanggan', 'top-customer')" id="btn-rep-cust" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Top Pelanggan</button>
-        <button onclick="switchLaporanSubTab('laporan-keuangan', 'arus-kas')" id="btn-rep-fin" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Laba Rugi & Kas</button>
+        <button onclick="switchLaporanSubTab('laporan-keuangan', 'pendapatan')" id="btn-rep-fin" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Laba Rugi & Kas</button>
     </div>
 
     <!-- SUB-REPORT: PENJUALAN -->
-    <div id="laporan-penjualan" class="space-y-4 laporan-sub-pane">
+    <div id="laporan-penjualan" data-permission="sales.index" class="space-y-4 laporan-sub-pane">
         <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <label class="text-xs font-bold text-zinc-500">Jenis Laporan Penjualan:</label>
                 <select id="sel-rep-sales" onchange="loadReport('penjualan', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+                    <option value="riwayat">Riwayat Transaksi</option>
                     <option value="penjualan-harian">Penjualan Harian</option>
                     <option value="penjualan-bulanan">Penjualan Bulanan</option>
                     <option value="penjualan-tahunan">Penjualan Tahunan</option>
@@ -35,17 +36,74 @@
                     <option value="produk-terlaris">Produk Terlaris</option>
                     <option value="produk-kurang-laku">Produk Kurang Laku</option>
                 </select>
+                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Dari
+                    <input id="sales-from" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                </label>
+                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Sampai
+                    <input id="sales-to" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                </label>
             </div>
-            <div class="text-right">
-                <button type="button" disabled aria-disabled="true" title="Belum tersedia karena belum ada data penjualan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
-                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor belum tersedia
-                </button>
-                <p class="text-[10px] text-zinc-400 mt-1">Belum ada data penjualan untuk diekspor.</p>
-            </div>
+            <button type="button" onclick="exportOpen('penjualan')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+            </button>
         </div>
 
-        <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
-            <div class="relative h-48 mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white border border-cream-dark p-5 rounded-2xl">
+                <p class="text-xs font-bold text-zinc-500">Total Penjualan</p>
+                <p class="text-2xl font-extrabold mt-2 tabular-nums" id="recap-total">-</p>
+                <p class="text-xs text-zinc-500 mt-1" id="recap-count">&nbsp;</p>
+            </div>
+            @foreach (['cash' => 'Tunai', 'qris' => 'QRIS', 'transfer' => 'Transfer'] as $method => $label)
+            <div class="bg-white border border-cream-dark p-5 rounded-2xl">
+                <p class="text-xs font-bold text-zinc-500">{{ $label }}</p>
+                <p class="text-2xl font-extrabold mt-2 tabular-nums" id="recap-{{ $method }}">-</p>
+                <p class="text-xs text-zinc-500 mt-1" id="recap-{{ $method }}-count">&nbsp;</p>
+            </div>
+            @endforeach
+        </div>
+        <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-zinc-600 px-1">
+            <p>Total diskon: <span class="font-bold text-zinc-900" id="recap-discount">-</span></p>
+            <p>Dibatalkan: <span class="font-bold text-zinc-900" id="recap-cancelled">-</span></p>
+        </div>
+
+
+        <div class="bg-white border border-cream-dark rounded-2xl p-6 space-y-4" id="sales-history">
+            <div class="flex flex-wrap gap-3">
+                <input id="sales-search" type="search" aria-label="Cari transaksi" placeholder="Cari no. struk, kasir, atau produk" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 text-sm w-full sm:w-80 focus:outline-none focus:ring-1 focus:ring-primary">
+                <select id="sales-method" aria-label="Metode pembayaran" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 text-sm">
+                    <option value="">Semua pembayaran</option>
+                    <option value="cash">Tunai</option>
+                    <option value="qris">QRIS</option>
+                    <option value="transfer">Transfer</option>
+                </select>
+                <select id="sales-status" aria-label="Status transaksi" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 text-sm">
+                    <option value="">Semua status</option>
+                    <option value="completed">Selesai</option>
+                    <option value="cancelled">Dibatalkan</option>
+                </select>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[860px] text-left">
+                    <thead>
+                        <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                            <th class="py-3 px-4">No. Struk</th>
+                            <th class="py-3 px-4">Kasir</th>
+                            <th class="py-3 px-4">Barang</th>
+                            <th class="py-3 px-4">Bayar</th>
+                            <th class="py-3 px-4">Total</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs divide-y divide-cream-dark" id="sales-table-body"></tbody>
+                </table>
+            </div>
+            <div id="sales-pagination" hidden></div>
+        </div>
+
+        <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm" id="sales-report" hidden>
+            <div class="relative h-64 mb-4" id="sales-chart-box">
                 <canvas id="reportSalesChart"></canvas>
             </div>
             <div class="overflow-x-auto" id="table-rep-sales-container">
@@ -123,10 +181,10 @@
                 </select>
             </div>
             <div class="text-right">
-                <button type="button" disabled aria-disabled="true" title="Belum tersedia karena belum ada data penjualan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
+                <button type="button" disabled aria-disabled="true" title="Menunggu data pelanggan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
                     <i data-lucide="download" class="w-4 h-4"></i> Ekspor belum tersedia
                 </button>
-                <p class="text-[10px] text-zinc-400 mt-1">Belum ada data penjualan untuk diekspor.</p>
+                <p class="text-[10px] text-zinc-400 mt-1">Menunggu data pelanggan.</p>
             </div>
         </div>
 
@@ -138,23 +196,26 @@
     </div>
 
     <!-- SUB-REPORT: KEUANGAN -->
-    <div id="laporan-keuangan" class="hidden space-y-4 laporan-sub-pane">
+    <div id="laporan-keuangan" data-permission="sales.index" class="hidden space-y-4 laporan-sub-pane">
         <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <label class="text-xs font-bold text-zinc-500">Jenis Laporan Keuangan:</label>
                 <select id="sel-rep-fin" onchange="loadReport('keuangan', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
-                    <option value="arus-kas">Arus Kas</option>
                     <option value="pendapatan">Pendapatan</option>
+                    <option value="laba-kotor">Laba Kotor</option>
+                    <option value="arus-kas">Arus Kas</option>
                     <option value="pengeluaran">Pengeluaran</option>
-                    <option value="laba-rugi">Laba Rugi</option>
                 </select>
+                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Dari
+                    <input id="fin-from" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                </label>
+                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Sampai
+                    <input id="fin-to" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                </label>
             </div>
-            <div class="text-right">
-                <button type="button" disabled aria-disabled="true" title="Belum tersedia karena belum ada data penjualan" class="bg-zinc-200 text-zinc-500 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 cursor-not-allowed">
-                    <i data-lucide="download" class="w-4 h-4"></i> Ekspor belum tersedia
-                </button>
-                <p class="text-[10px] text-zinc-400 mt-1">Belum ada data penjualan untuk diekspor.</p>
-            </div>
+            <button type="button" onclick="exportOpen('penjualan')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+            </button>
         </div>
 
         <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
@@ -178,18 +239,15 @@
             btn.className = "laporan-subtab-btn flex-1 py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream";
         });
         
-        let targetBtn = event ? event.target : null;
-        if (!targetBtn) {
-            const btnMap = {
-                'laporan-penjualan': 'btn-rep-sales',
-                'laporan-inventori': 'btn-rep-inv',
-                'laporan-pembelian': 'btn-rep-buy',
-                'laporan-pelanggan': 'btn-rep-cust',
-                'laporan-keuangan': 'btn-rep-fin'
-            };
-            targetBtn = document.getElementById(btnMap[paneId]);
-        }
-        
+        const btnMap = {
+            'laporan-penjualan': 'btn-rep-sales',
+            'laporan-inventori': 'btn-rep-inv',
+            'laporan-pembelian': 'btn-rep-buy',
+            'laporan-pelanggan': 'btn-rep-cust',
+            'laporan-keuangan': 'btn-rep-fin'
+        };
+        const targetBtn = document.getElementById(btnMap[paneId]);
+
         if (targetBtn) {
             targetBtn.className = "laporan-subtab-btn flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm";
         }
@@ -224,6 +282,12 @@
 
     // DYNAMIC REPORT GENERATOR (tanpa data dummy)
     async function loadReport(category, reportType) {
+        // Penjualan dan keuangan: resources/js/sales.js
+        if (category === 'penjualan' || category === 'keuangan') {
+            if (hasPermission('sales.index')) window.salesReport.load(category, reportType);
+            return;
+        }
+
         const containerId = 'table-rep-' + (category === 'penjualan' ? 'sales' : (category === 'inventori' ? 'inv' : (category === 'pembelian' ? 'buy' : (category === 'pelanggan' ? 'cust' : 'fin')))) + '-container';
         const container = document.getElementById(containerId);
         if (!container) return;
@@ -231,7 +295,7 @@
         if (category === 'inventori' && (reportType === 'stok-tanggal' || reportType === 'peringatan-stok')) {
             container.innerHTML = emptyNotice('Memuat data stok dari server...');
             try {
-                const stocks = await apiGet('/api/product-stocks');
+                const stocks = await apiGet('/api/product-stocks?per_page=1000');
                 if (!stocks.length) {
                     container.innerHTML = emptyNotice('Belum ada data stok.');
                     return;
@@ -266,7 +330,7 @@
         if (category === 'inventori' && (reportType === 'pergerakan-stok' || reportType === 'stok-masuk' || reportType === 'stok-keluar')) {
             container.innerHTML = emptyNotice('Memuat data mutasi stok dari server...');
             try {
-                const mutations = await apiGet('/api/stock-mutations');
+                const mutations = await apiGet('/api/stock-mutations' + ({ 'stok-masuk': '?type=incoming', 'stok-keluar': '?type=outgoing' }[reportType] || ''));
                 if (!mutations.length) {
                     container.innerHTML = emptyNotice('Belum ada data mutasi stok.');
                     return;
@@ -335,15 +399,12 @@
             return;
         }
 
-        container.innerHTML = emptyNotice('Endpoint API laporan ini belum tersedia di backend.');
+        container.innerHTML = emptyNotice(category === 'pelanggan' ? 'Laporan ini menunggu data pelanggan.' : 'Laporan ini belum tersedia.');
     }
 
     function pageInit() {
-        loadReport('penjualan', 'penjualan-harian');
-        loadReport('inventori', 'stok-tanggal');
-        loadReport('pembelian', 'pembelian-supplier');
-        loadReport('pelanggan', 'top-customer');
-        loadReport('keuangan', 'arus-kas');
+        if (hasPermission('sales.index')) switchLaporanSubTab('laporan-penjualan', 'riwayat');
+        else switchLaporanSubTab('laporan-inventori', 'stok-tanggal');
     }
 </script>
 @endpush

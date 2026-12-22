@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ExportService
 {
-    public const DATASETS = ['products', 'stocks', 'purchases', 'payables', 'purchase-returns'];
+    public const DATASETS = ['products', 'stocks', 'purchases', 'payables', 'purchase-returns', 'sales'];
 
     private const PURCHASE_STATUS = ['pending' => 'Menunggu', 'completed' => 'Diterima', 'cancelled' => 'Dibatalkan'];
     private const PAYMENT_STATUS = ['unpaid' => 'Belum dibayar', 'partial' => 'Dicicil', 'paid' => 'Lunas'];
@@ -31,6 +31,7 @@ class ExportService
             'purchases' => ['pembelian', $this->purchaseHeaders(false), $this->map($this->repository->purchases($filters), fn ($r) => $this->purchaseRow($r, false))],
             'payables' => ['hutang-supplier', $this->purchaseHeaders(true), $this->map($this->repository->payables($filters), fn ($r) => $this->purchaseRow($r, true))],
             'purchase-returns' => ['retur-pembelian', $this->returnHeaders(), $this->map($this->repository->purchaseReturns($filters), $this->returnRow(...))],
+            'sales' => ['penjualan', $this->saleHeaders(), $this->map($this->repository->sales($filters), $this->saleRow(...))],
         };
 
         return CsvExport::stream($name.'-'.now()->format('Ymd-His').'.csv', $headers, $rows);
@@ -116,6 +117,22 @@ class ExportService
         }
 
         return $row;
+    }
+
+    private function saleHeaders(): array
+    {
+        return ['No. Struk', 'Tanggal', 'Kasir', 'Metode Bayar', 'Status', 'SKU', 'Nama Produk', 'Satuan', 'Qty', 'Harga', 'Total Barang', 'Diskon Transaksi (%)', 'Alasan Batal'];
+    }
+
+    private function saleRow(object $r): array
+    {
+        return [
+            CsvExport::text($r->invoice_number), $this->date($r->sale_date), CsvExport::text($r->cashier),
+            ['cash' => 'Tunai', 'qris' => 'QRIS', 'transfer' => 'Transfer'][$r->payment_method] ?? $r->payment_method,
+            $r->status === 'cancelled' ? 'Dibatalkan' : 'Selesai',
+            CsvExport::text($r->sku), CsvExport::text($r->product_name), CsvExport::text($r->unit), (int) $r->qty,
+            $this->money($r->unit_price), $this->money($r->total), $this->money($r->discount_percent), CsvExport::text($r->cancel_reason),
+        ];
     }
 
     private function returnHeaders(): array

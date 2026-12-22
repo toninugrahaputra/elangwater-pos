@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSaleRequest;
 use App\Http\Resources\SaleResource;
 use App\Models\Sale;
+use App\Services\SaleReportService;
 use App\Services\SaleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SaleController extends Controller
 {
@@ -50,6 +52,13 @@ class SaleController extends Controller
     public function summary(Request $request): JsonResponse
     {
         return response()->json(['success' => true, 'data' => $this->service->summary(...$this->range($request))]);
+    }
+
+    public function report(Request $request, SaleReportService $reports): JsonResponse
+    {
+        $type = $request->validate(['type' => ['required', Rule::in(SaleReportService::TYPES)]])['type'];
+
+        return response()->json(['success' => true, 'data' => $reports->report($type, ...$this->range($request))]);
     }
 
     public function show(int $id): JsonResponse

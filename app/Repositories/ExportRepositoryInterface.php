@@ -22,4 +22,7 @@ interface ExportRepositoryInterface
 
     /** Satu baris per barang yang diretur. */
     public function purchaseReturns(array $filters): LazyCollection;
+
+    /** Satu baris per barang yang terjual, termasuk transaksi yang dibatalkan. */
+    public function sales(array $filters): LazyCollection;
 }

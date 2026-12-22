@@ -21,6 +21,7 @@ class ExportRequest extends FormRequest
         $statuses = match ($this->route('dataset')) {
             'purchases' => ['pending', 'completed', 'cancelled'],
             'payables' => ['unpaid', 'partial', 'overdue'],
+            'sales' => ['completed', 'cancelled'],
             default => [],
         };
 

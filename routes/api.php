@@ -153,6 +153,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     // Penjualan kasir. Tanpa PUT atau DELETE: koreksi lewat pembatalan yang mengembalikan stok.
     Route::get('sales/summary', [SaleController::class, 'summary'])->middleware('permission:sales.index');
+    Route::get('sales/report', [SaleController::class, 'report'])->middleware('permission:sales.index');
     Route::get('sales', [SaleController::class, 'index'])->middleware('permission:sales.index');
     Route::get('sales/{id}', [SaleController::class, 'show'])->whereNumber('id')->middleware('permission:sales.index');
     Route::post('sales', [SaleController::class, 'store'])->middleware('permission:pos.checkout');
@@ -160,7 +161,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     // Ekspor CSV (stream). Permission khusus reports.export, bukan sekadar login.
     Route::get('exports/{dataset}', ExportController::class)
-        ->where('dataset', 'products|stocks|purchases|payables|purchase-returns')
+        ->where('dataset', 'products|stocks|purchases|payables|purchase-returns|sales')
         ->middleware('permission:reports.export');
 
     // cash-transactions

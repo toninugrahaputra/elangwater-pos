@@ -12,6 +12,12 @@ const PAYABLE_STATUS = [['', 'Semua status'], ['unpaid', 'Belum dibayar'], ['par
 
 // Daftar filter per dataset. `source` menunjuk endpoint daftar untuk mengisi pilihan.
 const GROUPS = {
+  penjualan: {
+    title: 'Ekspor Data Penjualan',
+    datasets: [
+      { key: 'sales', label: 'Penjualan per barang', filters: ['date', 'status'], statuses: [['', 'Semua status'], ['completed', 'Selesai'], ['cancelled', 'Dibatalkan']] },
+    ],
+  },
   inventori: {
     title: 'Ekspor Data Inventori',
     datasets: [
