@@ -29,7 +29,7 @@
                 <tbody class="text-xs divide-y divide-cream-dark" id="po-retur-table-body"></tbody>
             </table>
         </div>
-        <div id="retur-pagination" class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"></div>
+        <div id="retur-pagination" hidden></div>
     </div>
 </div>
 

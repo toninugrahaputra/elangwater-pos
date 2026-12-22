@@ -32,7 +32,7 @@
                 </tbody>
             </table>
         </div>
-        <div id="master-pagination" class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pt-4 border-t border-cream-dark mt-2"></div>
+        <div id="master-pagination" hidden></div>
     </div>
 </div>
 @endsection

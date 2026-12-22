@@ -1,8 +1,8 @@
 // Halaman Pembayaran Hutang ke Supplier (keuangan/hutang).
 // Semua angka berasal dari API; di sini hanya ditampilkan. Pembayaran dicek ulang oleh server.
 import { apiRequest } from './api.js';
+import { renderServerPager, tablePageSize } from './pagination.js';
 
-const PER_PAGE = 10;
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -70,7 +70,7 @@ async function loadSummary() {
 async function loadList() {
   const body = el('keu-hutang-table-body');
   message(body, 'Memuat data...', 7);
-  const params = new URLSearchParams({ page: state.page, per_page: PER_PAGE });
+  const params = new URLSearchParams({ page: state.page, per_page: tablePageSize() });
   if (state.supplierId) params.set('supplier_id', state.supplierId);
   if (state.status) params.set('status', state.status);
   if (state.search) params.set('search', state.search);
@@ -100,25 +100,15 @@ async function loadList() {
     renderPagination();
   } catch (error) {
     message(body, error.status === 403 ? 'Anda tidak memiliki izin untuk melihat data ini.' : `Gagal memuat data: ${esc(error.message)}`, 7);
-    el('hutang-pagination').innerHTML = '';
+    renderServerPager(el('hutang-pagination'), null);
   }
 }
 
 function renderPagination() {
-  const box = el('hutang-pagination');
-  const m = state.meta;
-  if (!m || m.total === 0) {
-    box.innerHTML = '';
-    return;
-  }
-  const btn = 'px-3 py-1.5 rounded-lg border border-cream-dark text-xs font-bold hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed';
-  box.innerHTML = `
-    <span class="text-xs text-zinc-500">Menampilkan ${esc(m.from ?? 0)} sampai ${esc(m.to ?? 0)} dari ${esc(m.total)} pembelian</span>
-    <div class="flex items-center gap-2">
-      <button type="button" class="${btn}" ${m.current_page <= 1 ? 'disabled' : ''} onclick="hutangGoto(${m.current_page - 1})">Sebelumnya</button>
-      <span class="text-xs font-semibold text-zinc-600">Halaman ${esc(m.current_page)} dari ${esc(m.last_page)}</span>
-      <button type="button" class="${btn}" ${m.current_page >= m.last_page ? 'disabled' : ''} onclick="hutangGoto(${m.current_page + 1})">Berikutnya</button>
-    </div>`;
+  renderServerPager(el('hutang-pagination'), state.meta, {
+    noun: 'pembelian',
+    onPage: (page) => { state.page = page; loadList(); },
+  });
 }
 
 const refresh = () => Promise.all([loadSummary(), loadList()]);
@@ -242,7 +232,6 @@ function init() {
   window.hutangClosePay = closePay;
   window.hutangHistory = openHistory;
   window.hutangCloseHistory = () => el('hutang-history-modal').classList.add('hidden');
-  window.hutangGoto = (page) => { state.page = Math.max(1, page); loadList(); };
 
   refresh();
 }

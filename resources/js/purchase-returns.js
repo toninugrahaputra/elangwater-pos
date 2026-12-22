@@ -1,8 +1,8 @@
 // Halaman Retur Pembelian: daftar retur dan form pembuatan retur ke supplier.
 // Nilai retur dihitung server; angka "perkiraan" di form hanya untuk tampilan.
 import { apiRequest } from './api.js';
+import { renderServerPager, tablePageSize } from './pagination.js';
 
-const PER_PAGE = 10;
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -25,7 +25,7 @@ function message(text) {
 
 async function load() {
   message('Memuat data...');
-  const params = new URLSearchParams({ page: state.page, per_page: PER_PAGE });
+  const params = new URLSearchParams({ page: state.page, per_page: tablePageSize() });
   if (state.search) params.set('search', state.search);
   try {
     const json = await apiRequest(`/purchase-returns?${params}`);
@@ -46,25 +46,15 @@ async function load() {
     renderPagination();
   } catch (error) {
     message(error.status === 403 ? 'Anda tidak memiliki izin untuk melihat data ini.' : `Gagal memuat data: ${esc(error.message)}`);
-    el('retur-pagination').innerHTML = '';
+    renderServerPager(el('retur-pagination'), null);
   }
 }
 
 function renderPagination() {
-  const box = el('retur-pagination');
-  const m = state.meta;
-  if (!m || m.total === 0) {
-    box.innerHTML = '';
-    return;
-  }
-  const btn = 'px-3 py-1.5 rounded-lg border border-cream-dark text-xs font-bold hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed';
-  box.innerHTML = `
-    <span class="text-xs text-zinc-500">Menampilkan ${esc(m.from ?? 0)} sampai ${esc(m.to ?? 0)} dari ${esc(m.total)} retur</span>
-    <div class="flex items-center gap-2">
-      <button type="button" class="${btn}" ${m.current_page <= 1 ? 'disabled' : ''} onclick="returGoto(${m.current_page - 1})">Sebelumnya</button>
-      <span class="text-xs font-semibold text-zinc-600">Halaman ${esc(m.current_page)} dari ${esc(m.last_page)}</span>
-      <button type="button" class="${btn}" ${m.current_page >= m.last_page ? 'disabled' : ''} onclick="returGoto(${m.current_page + 1})">Berikutnya</button>
-    </div>`;
+  renderServerPager(el('retur-pagination'), state.meta, {
+    noun: 'retur',
+    onPage: (page) => { state.page = page; load(); },
+  });
 }
 
 function clearErrors() {
@@ -246,7 +236,6 @@ function init() {
 
   window.returOpen = openModal;
   window.returClose = closeModal;
-  window.returGoto = (page) => { state.page = Math.max(1, page); load(); };
 
   load();
 }

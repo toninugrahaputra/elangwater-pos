@@ -3,8 +3,8 @@
 import { apiRequest } from './api.js';
 import { Dialog, toast, esc } from './dialog.js';
 import { showLoading, showEmpty, showError } from './ui-states.js';
+import { renderServerPager, tablePageSize } from './pagination.js';
 
-const PER_PAGE = 10;
 
 const can = (permission) => Array.isArray(window.userPermissions) && window.userPermissions.includes(permission);
 
@@ -93,7 +93,7 @@ async function load() {
   showLoading(container);
 
   try {
-    const params = new URLSearchParams({ page: state.page, per_page: PER_PAGE });
+    const params = new URLSearchParams({ page: state.page, per_page: tablePageSize() });
     if (state.search) params.set('search', state.search);
 
     const json = await apiRequest(`${cfg.path}?${params}`);
@@ -126,23 +126,10 @@ async function load() {
 }
 
 function renderPagination(hide = false) {
-  const box = el('master-pagination');
-  if (!box) return;
-  const m = state.meta;
-  if (hide || !m || m.total === 0) {
-    box.innerHTML = '';
-    return;
-  }
-  const prevDisabled = m.current_page <= 1 ? 'disabled' : '';
-  const nextDisabled = m.current_page >= m.last_page ? 'disabled' : '';
-  const btn = 'px-3 py-1.5 rounded-lg border border-cream-dark text-xs font-bold hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed';
-  box.innerHTML = `
-    <span class="text-xs text-zinc-500">Menampilkan ${esc(m.from ?? 0)} sampai ${esc(m.to ?? 0)} dari ${esc(m.total)} data</span>
-    <div class="flex items-center gap-2">
-      <button type="button" class="${btn}" ${prevDisabled} onclick="masterGoto(${m.current_page - 1})">Sebelumnya</button>
-      <span class="text-xs font-semibold text-zinc-600">Halaman ${esc(m.current_page)} dari ${esc(m.last_page)}</span>
-      <button type="button" class="${btn}" ${nextDisabled} onclick="masterGoto(${m.current_page + 1})">Berikutnya</button>
-    </div>`;
+  renderServerPager(el('master-pagination'), hide ? null : state.meta, {
+    noun: state.cfg.title.toLowerCase(),
+    onPage: (page) => { state.page = page; load(); },
+  });
 }
 
 async function openForm(title, values = {}, editingId = null) {
@@ -231,10 +218,6 @@ function init() {
   };
   window.masterDelete = remove;
   window.masterCloseModal = () => Dialog.close();
-  window.masterGoto = (page) => {
-    state.page = Math.max(1, page);
-    load();
-  };
 
   load();
 }

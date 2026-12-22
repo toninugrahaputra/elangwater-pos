@@ -72,7 +72,7 @@
                 <tbody class="text-xs divide-y divide-cream-dark" id="keu-hutang-table-body"></tbody>
             </table>
         </div>
-        <div id="hutang-pagination" class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"></div>
+        <div id="hutang-pagination" hidden></div>
     </div>
 </div>
 

@@ -20,6 +20,6 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="warehouse-grid">
         <!-- diisi dari API -->
     </div>
-    <div id="master-pagination" class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"></div>
+    <div id="master-pagination" hidden></div>
 </div>
 @endsection
