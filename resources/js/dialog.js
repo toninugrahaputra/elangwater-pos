@@ -89,11 +89,46 @@ function handleGlobalKeydown(event) {
   }
 }
 
+function syncInert() {
+  const topBackdrop = openStack.length > 0 ? openStack[openStack.length - 1].backdrop : null;
+  const children = Array.from(document.body?.children || []);
+
+  children.forEach((child) => {
+    const tag = child.tagName?.toUpperCase();
+    if (tag === 'SCRIPT' || tag === 'STYLE' || child.id === 'toast-region') return;
+
+    if (!topBackdrop) {
+      if (child.dataset?.dlgInert === '1') {
+        child.removeAttribute?.('inert');
+        child.inert = false;
+        delete child.dataset.dlgInert;
+      }
+      return;
+    }
+
+    if (child === topBackdrop) {
+      if (child.dataset?.dlgInert === '1') {
+        child.removeAttribute?.('inert');
+        child.inert = false;
+        delete child.dataset.dlgInert;
+      }
+      return;
+    }
+
+    if (!child.inert && child.dataset?.dlgInert !== '1') {
+      child.dataset.dlgInert = '1';
+      child.inert = true;
+      child.setAttribute?.('inert', '');
+    }
+  });
+}
+
 function registerOpen(entry) {
   if (openStack.length === 0) {
     document.addEventListener('keydown', handleGlobalKeydown, true);
   }
   openStack.push(entry);
+  syncInert();
 }
 
 function unregisterOpen(backdrop) {
@@ -102,6 +137,7 @@ function unregisterOpen(backdrop) {
   if (openStack.length === 0) {
     document.removeEventListener('keydown', handleGlobalKeydown, true);
   }
+  syncInert();
 }
 
 function restoreFocus(el) {
@@ -217,6 +253,8 @@ function confirm({
 
 function renderFieldControl(f, value) {
   const id = nextId('field');
+  const hintId = f.hint ? `${id}-hint` : null;
+  const errorId = `${id}-error`;
   const attrs = [
     `id="${id}"`,
     `name="${esc(f.name)}"`,
@@ -229,6 +267,7 @@ function renderFieldControl(f, value) {
     f.max !== undefined && f.max !== null ? `max="${esc(f.max)}"` : '',
     f.step !== undefined && f.step !== null ? `step="${esc(f.step)}"` : '',
     f.autocomplete ? `autocomplete="${esc(f.autocomplete)}"` : '',
+    hintId ? `aria-describedby="${hintId}" data-base-describedby="${hintId}"` : '',
   ].filter(Boolean).join(' ');
 
   let control = '';
@@ -251,8 +290,8 @@ function renderFieldControl(f, value) {
     <div class="field">
       <label class="field-label" for="${id}">${esc(f.label)}${f.required ? ' <span class="text-red-500" aria-hidden="true">*</span>' : ''}</label>
       ${control}
-      ${f.hint ? `<p class="field-hint">${esc(f.hint)}</p>` : ''}
-      <p data-error-for="${esc(f.name)}" class="field-error hidden" role="alert"></p>
+      ${hintId ? `<p id="${hintId}" class="field-hint">${esc(f.hint)}</p>` : ''}
+      <p id="${errorId}" data-error-for="${esc(f.name)}" class="field-error hidden"></p>
     </div>
   `;
 }
@@ -270,6 +309,12 @@ function clearFormErrors(form) {
   form.querySelectorAll('.field-input').forEach((input) => {
     input.removeAttribute('aria-invalid');
     input.classList.remove('field-invalid');
+    const baseDesc = input.getAttribute('data-base-describedby');
+    if (baseDesc) {
+      input.setAttribute('aria-describedby', baseDesc);
+    } else {
+      input.removeAttribute('aria-describedby');
+    }
   });
 }
 
@@ -286,11 +331,14 @@ function showFormErrors(form, error) {
     if (p) {
       p.textContent = msg;
       p.classList.remove('hidden');
+      if (!p.id) p.id = nextId('field-error');
     }
     const input = form.querySelector(`[name="${field}"]`);
     if (input) {
       input.setAttribute('aria-invalid', 'true');
       input.classList.add('field-invalid');
+      const described = [input.getAttribute('data-base-describedby'), p?.id].filter(Boolean).join(' ');
+      if (described) input.setAttribute('aria-describedby', described);
       if (!firstInvalid) firstInvalid = input;
     }
   });
@@ -515,7 +563,8 @@ function getToastRegion() {
 function showToast(type, message, title) {
   const region = getToastRegion();
   const isError = type === 'error';
-  const duration = isError ? 6000 : 4000;
+  // Error toast tetap tampil sampai ditutup manual (WCAG 2.2.2).
+  const duration = isError ? null : 4000;
   const item = document.createElement('div');
   item.className = `toast toast-${type} toast-item toast-entering`;
   item.setAttribute('role', isError ? 'alert' : 'status');
@@ -548,12 +597,13 @@ function showToast(type, message, title) {
   };
 
   const startTimer = () => {
+    if (duration === null || dismissed) return;
     startedAt = Date.now();
     timer = setTimeout(dismiss, remaining);
   };
 
   const pauseTimer = () => {
-    if (dismissed) return;
+    if (duration === null || dismissed) return;
     clearTimeout(timer);
     remaining = Math.max(0, remaining - (Date.now() - startedAt));
   };
