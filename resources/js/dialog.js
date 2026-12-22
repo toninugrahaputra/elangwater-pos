@@ -618,11 +618,34 @@ function showToast(type, message, title) {
   return dismiss;
 }
 
+const FLASH_TOAST_KEY = 'elang.flash_toast';
+
+function consumeFlashToast() {
+  try {
+    const raw = window.sessionStorage?.getItem(FLASH_TOAST_KEY);
+    if (!raw) return;
+    window.sessionStorage.removeItem(FLASH_TOAST_KEY);
+    const data = JSON.parse(raw);
+    if (!data || (!data.message && !data.title)) return;
+    const type = ['success', 'error', 'warning', 'info'].includes(data.type) ? data.type : 'info';
+    showToast(type, data.message || '', data.title);
+  } catch {
+    // Ignore storage / parse errors in restricted browsing modes.
+  }
+}
+
 export const toast = {
   success: (message, title) => showToast('success', message, title),
   error: (message, title) => showToast('error', message, title),
   warning: (message, title) => showToast('warning', message, title),
   info: (message, title) => showToast('info', message, title),
+  flash: (type, message, title) => {
+    try {
+      window.sessionStorage?.setItem(FLASH_TOAST_KEY, JSON.stringify({ type, message, title }));
+    } catch {
+      // Ignore storage errors in restricted browsing modes.
+    }
+  },
 };
 
 // ── Aksesibilitas untuk modal statis (<x-dialog>) ─────────────────
@@ -711,9 +734,13 @@ export const Dialog = {
 if (typeof window !== 'undefined') {
   window.Dialog = Dialog;
   window.toast = toast;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initStaticDialogs);
-  } else {
+  const boot = () => {
     initStaticDialogs();
+    consumeFlashToast();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
   }
 }

@@ -2,6 +2,7 @@ import { apiFetch, apiFetchAll, API_BASE_URL } from './api.js';
 import { Dialog, toast } from './dialog.js';
 import './master-data.js';
 import './payables.js';
+import './purchase-create.js';
 import './purchase-returns.js';
 import './exports.js';
 import './account.js';
@@ -93,6 +94,7 @@ async function loadDashboardData() {
 
     // Render all components
     renderAllComponents();
+    await hydrateProductForm();
 
   } catch (error) {
     console.error('Error loading dashboard data:', error);
@@ -161,7 +163,7 @@ async function renderProducts() {
             <span class="px-2 py-0.5 ${p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-zinc-200 text-zinc-600'} rounded-full font-bold text-[10px]">${p.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</span>
           </td>
           <td class="py-4 px-6 text-right whitespace-nowrap">
-            ${canEdit ? `<button type="button" onclick="editProduct(${p.id})" class="text-primary-dark hover:underline font-bold mr-3">Edit</button>` : ''}
+            ${canEdit ? `<a href="/master/produk/${p.id}/edit" class="text-primary-dark hover:underline font-bold mr-3">Edit</a>` : ''}
             <button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold">Hapus</button>
           </td>
         </tr>
@@ -805,7 +807,13 @@ function clearProductFormErrors(form) {
   });
   form?.querySelectorAll('.field-input').forEach((input) => {
     input.removeAttribute('aria-invalid');
-    input.removeAttribute('aria-describedby');
+    input.removeAttribute('aria-invalid');
+    const baseDesc = input.getAttribute('data-base-describedby');
+    if (baseDesc) {
+      input.setAttribute('aria-describedby', baseDesc);
+    } else {
+      input.removeAttribute('aria-describedby');
+    }
     input.classList.remove('field-invalid');
   });
 }
@@ -829,7 +837,8 @@ function showProductFormErrors(form, error) {
     if (input) {
       input.setAttribute('aria-invalid', 'true');
       input.classList.add('field-invalid');
-      if (p?.id) input.setAttribute('aria-describedby', p.id);
+      const described = [input.getAttribute('data-base-describedby'), p?.id].filter(Boolean).join(' ');
+      if (described) input.setAttribute('aria-describedby', described);
       if (!firstInvalid) firstInvalid = input;
     }
   });
@@ -837,44 +846,55 @@ function showProductFormErrors(form, error) {
 }
 
 // Product CRUD Functions
-function openProductForm(product = null) {
+let productFormHydrated = false;
+
+function fillProductForm(form, product) {
+  const asNumber = (v) => (v === null || v === undefined ? '' : Number(v)); // "19.00" menjadi 19
+  const values = {
+    name: product.name,
+    sku: product.sku,
+    barcode: product.barcode ?? '',
+    category_id: product.category?.id ?? '',
+    brand_id: product.brand?.id ?? '',
+    unit: product.unit,
+    volume: asNumber(product.volume),
+    minimum_stock: product.minimum_stock ?? 0,
+    purchase_price: asNumber(product.purchase_price),
+    retail_price: asNumber(product.retail_price),
+    wholesale_price: asNumber(product.wholesale_price),
+    agency_price: asNumber(product.agency_price),
+    status: product.status,
+  };
+  Object.entries(values).forEach(([name, value]) => {
+    if (form.elements[name]) form.elements[name].value = value;
+  });
+}
+
+async function hydrateProductForm() {
+  if (productFormHydrated) return;
   const form = document.getElementById('new-product-form');
-  form.reset();
-  clearProductFormErrors(form);
-  form.dataset.editId = product?.id ?? '';
-  document.getElementById('add-product-modal-title').textContent = product ? 'Edit Produk' : 'Tambah Produk Baru';
-  document.getElementById('new-product-submit').textContent = product ? 'Simpan Perubahan' : 'Simpan Produk Baru';
+  if (!form || !document.querySelector('[data-product-form]')) return;
+  productFormHydrated = true;
 
-  if (product) {
-    const asNumber = (v) => (v === null || v === undefined ? '' : Number(v)); // "19.00" menjadi 19
-    const values = {
-      name: product.name,
-      sku: product.sku,
-      barcode: product.barcode ?? '',
-      category_id: product.category?.id ?? '',
-      brand_id: product.brand?.id ?? '',
-      unit: product.unit,
-      volume: asNumber(product.volume),
-      minimum_stock: product.minimum_stock ?? 0,
-      purchase_price: asNumber(product.purchase_price),
-      retail_price: asNumber(product.retail_price),
-      wholesale_price: asNumber(product.wholesale_price),
-      agency_price: asNumber(product.agency_price),
-      status: product.status,
-    };
-    Object.entries(values).forEach(([name, value]) => { form.elements[name].value = value; });
+  const editId = form.dataset.editId;
+  if (!editId) {
+    resetProductImage(null);
+    return;
   }
-  resetProductImage(product?.image_path);
-  document.getElementById('add-product-modal').classList.remove('hidden');
-}
 
-function closeAddProductModal() {
-  document.getElementById('add-product-modal')?.classList.add('hidden');
-}
-
-function editProduct(id) {
-  const product = state.products.find(p => p.id === id);
-  if (product) openProductForm(product);
+  const submitBtn = document.getElementById('new-product-submit');
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    const product = await apiFetch(`/products/${editId}`);
+    fillProductForm(form, product);
+    resetProductImage(product?.image_path);
+    if (submitBtn) submitBtn.disabled = false;
+  } catch (error) {
+    const msg = error?.status === 404
+      ? 'Produk tidak ditemukan.'
+      : (error?.status === 403 ? 'Anda tidak memiliki izin untuk mengedit produk ini.' : `Gagal memuat data produk: ${error?.message || 'Terjadi kesalahan.'}`);
+    showProductFormErrors(form, new Error(msg));
+  }
 }
 
 async function saveProduct(e) {
@@ -928,7 +948,17 @@ async function saveProduct(e) {
       imageError = error;
     }
 
-    closeAddProductModal();
+    const redirectTo = form.dataset.redirect;
+    if (redirectTo) {
+      if (imageError) {
+        toast.flash('error', `Produk tersimpan, tetapi gambarnya gagal: ${imageError.message}`, 'Gambar Gagal Diunggah');
+      } else {
+        toast.flash('success', editId ? 'Perubahan produk berhasil disimpan.' : 'Produk baru berhasil disimpan.', editId ? 'Produk Diperbarui' : 'Produk Ditambahkan');
+      }
+      window.location.href = redirectTo;
+      return;
+    }
+
     await loadDashboardData();
     if (imageError) {
       toast.error(`Produk tersimpan, tetapi gambarnya gagal: ${imageError.message}`);
@@ -1418,9 +1448,6 @@ function populateSelects() {
 
 // Export functions for use in HTML windows
 window.saveProduct = saveProduct;
-window.openAddProductModal = () => openProductForm();
-window.closeAddProductModal = closeAddProductModal;
-window.editProduct = editProduct;
 window.deleteProduct = deleteProduct;
 window.loadDashboardData = loadDashboardData;
 window.openTransferModal = openTransferModal;
