@@ -20,7 +20,7 @@ Sumber kebenaran: `database/seeders/PermissionSeeder.php`. Tabel di bawah dibuat
 
 Catatan keputusan:
 
-- `kasir` tetap boleh membaca pembelian dan supplier lewat API karena rute lama (`role:superadmin|admin-toko|kasir`) mengizinkannya, dan `app.js` memuat endpoint itu di setiap halaman. Disarankan ditinjau: cukup hapus permission `suppliers.index`, `purchases.index`, dan `stock-mutations.index` dari role `kasir` di seeder, karena halaman sudah tahan terhadap 403.
+- `kasir` tetap boleh membaca supplier lewat API karena rute lama (`role:superadmin|admin-toko|kasir`) mengizinkannya, dan `app.js` memuat endpoint itu di setiap halaman. Disarankan ditinjau: cukup hapus permission `suppliers.index` dan `stock-mutations.index` dari role `kasir` di seeder, karena halaman sudah tahan terhadap 403.
 - Seeder lama memberi `admin-toko` permission `*.create`, `*.edit`, `*.delete` untuk data master, padahal API menolaknya (hanya `superadmin`). Seeder baru menyamakan dengan perilaku API sehingga tombol tidak tampil lalu gagal 403. Bila pemilik ingin `admin-toko` mengelola produk atau pembelian, tambahkan permission-nya di `roleMap()`.
 - Seeder memakai `syncPermissions`, jadi menjalankannya ulang mengembalikan role ke default ini. Jangan dijalankan ulang di server yang permission role-nya sudah diubah manual.
 
@@ -66,7 +66,7 @@ Catatan keputusan:
 | `purchases.create` | ya | - | - | - |
 | `purchases.delete` | ya | - | - | - |
 | `purchases.edit` | ya | - | - | - |
-| `purchases.index` | ya | ya | ya | ya |
+| `purchases.index` | ya | ya | - | ya |
 | `purchases.receive` | ya | ya | - | - |
 | `reports.export` | ya | ya | - | - |
 | `reports.view` | ya | ya | ya | ya |

@@ -120,6 +120,12 @@
                 }
             });
 
+            // Menu induk tanpa satu pun submenu yang boleh dibuka tidak perlu tampil.
+            document.querySelectorAll('[data-nav-group]').forEach(group => {
+                const links = [...group.querySelectorAll('[data-nav-submenu] a')];
+                if (links.every(link => link.style.display === 'none')) group.style.display = 'none';
+            });
+
             // Hide/show elements based on roles
             document.querySelectorAll('[data-role]').forEach(element => {
                 const role = element.getAttribute('data-role');

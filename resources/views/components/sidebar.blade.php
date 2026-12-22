@@ -98,8 +98,8 @@
                 <i data-lucide="chevron-down" data-nav-chevron id="arrow-pembelian" class="w-4 h-4 transition-transform duration-200" style="{{ request()->routeIs('pembelian.*') ? 'transform: rotate(180deg);' : '' }}"></i>
             </button>
             <div id="submenu-pembelian" data-nav-submenu class="{{ request()->routeIs('pembelian.*') ? '' : 'hidden' }} pl-8 pr-2 py-1 space-y-1">
-                <a href="{{ route('pembelian.po') }}" {!! request()->routeIs('pembelian.po*') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('pembelian.po*') ? 'text-zinc-900 font-bold bg-primary-light' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="purchases.create">Pre-Order & Receive</a>
-                <a href="{{ route('pembelian.retur') }}" {!! request()->routeIs('pembelian.retur*') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('pembelian.retur*') ? 'text-zinc-900 font-bold bg-primary-light' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="purchases.delete">Retur Pembelian</a>
+                <a href="{{ route('pembelian.po') }}" {!! request()->routeIs('pembelian.po*') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('pembelian.po*') ? 'text-zinc-900 font-bold bg-primary-light' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="purchases.receive">Pre-Order & Receive</a>
+                <a href="{{ route('pembelian.retur') }}" {!! request()->routeIs('pembelian.retur*') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('pembelian.retur*') ? 'text-zinc-900 font-bold bg-primary-light' : 'text-zinc-600 hover:text-zinc-900 hover:bg-cream/40' }}" data-permission="purchase-returns.index">Retur Pembelian</a>
             </div>
         </div>
 

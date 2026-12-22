@@ -83,7 +83,7 @@ class PermissionSeeder extends Seeder
         $readAll = [
             'products.index', 'products.view-stock', 'categories.index', 'brands.index',
             'units.index', 'warehouses.index', 'product-stocks.index', 'stock-mutations.index',
-            'customers.index', 'suppliers.index', 'purchases.index',
+            'customers.index', 'suppliers.index',
         ];
 
         return [
@@ -91,7 +91,7 @@ class PermissionSeeder extends Seeder
 
             'admin-toko' => array_merge($readAll, [
                 'product-stocks.edit', 'stock-mutations.create', 'stock-mutations.approve',
-                'purchases.receive',
+                'purchases.index', 'purchases.receive',
                 'payables.index', 'payables.pay',
                 'cash-transactions.index', 'cash-transactions.create', 'cash-transactions.delete',
                 'purchase-returns.index', 'purchase-returns.create',
