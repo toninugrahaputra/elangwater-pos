@@ -75,7 +75,7 @@
         }
     </style>
 </head>
-<body class="h-screen bg-cream text-zinc-800 flex overflow-hidden">
+<body class="h-dvh bg-cream text-zinc-800 flex overflow-hidden">
 
     <!-- Sidebar Navigation (brand ada di sini, setinggi layar penuh) -->
     <x-sidebar />
@@ -86,7 +86,7 @@
         <x-navbar />
 
         <!-- Main Workspace Area -->
-        <main class="flex-1 min-w-0 min-h-0 bg-cream p-4 md:p-6 overflow-y-auto" id="workspace-content">
+        <main class="flex-1 min-w-0 min-h-0 bg-cream p-4 md:p-6 scroll-pt-6 scroll-pb-6 overflow-y-auto" id="workspace-content">
             @yield('content')
         </main>
     </div>

@@ -50,6 +50,13 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     // Master Data
     Route::prefix('master')->name('master.')->group(function () use ($page) {
         $page('/produk', 'pages.master.produk', 'products.index', 'produk');
+        $page('/produk/tambah', 'pages.master.produk-create', 'products.create', 'produk.create');
+        Route::get('/produk/{product}/edit', function ($product) {
+            $user = auth()->user();
+            $user->load(['roles', 'permissions']);
+
+            return view('pages.master.produk-create', ['user' => $user, 'productId' => $product]);
+        })->whereNumber('product')->middleware('permission:products.edit')->name('produk.edit');
         $page('/harga', 'pages.master.harga', 'products.index', 'harga');
         $page('/kategori', 'pages.master.kategori', 'categories.index', 'kategori');
         $page('/brand', 'pages.master.brand', 'brands.index', 'brand');
@@ -74,7 +81,9 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     // Pembelian
     Route::prefix('pembelian')->name('pembelian.')->group(function () use ($page) {
         $page('/po', 'pages.pembelian.po', 'purchases.index', 'po');
+        $page('/po/buat', 'pages.pembelian.po-create', 'purchases.create', 'po.create');
         $page('/retur', 'pages.pembelian.retur', 'purchase-returns.index', 'retur');
+        $page('/retur/buat', 'pages.pembelian.retur-create', 'purchase-returns.create', 'retur.create');
     });
 
     // Live POS Kasir

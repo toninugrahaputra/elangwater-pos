@@ -8,9 +8,9 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Data Produk & SKU</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Kelola barang dagangan, barcode, satuan, dan skema harga dasar.</p>
         </div>
-        <button onclick="openAddProductModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2 shadow-sm transition-all hover:scale-105 active:scale-95" data-permission="products.create">
+        <a href="{{ route('master.produk.create') }}" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2 shadow-sm transition-all hover:scale-105 active:scale-95 w-fit" data-permission="products.create">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk Baru
-        </button>
+        </a>
     </div>
 
     <!-- Filters -->

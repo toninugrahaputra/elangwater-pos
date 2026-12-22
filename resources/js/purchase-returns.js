@@ -1,12 +1,9 @@
 // Halaman Retur Pembelian: daftar retur dan form pembuatan retur ke supplier.
 // Nilai retur dihitung server; angka "perkiraan" di form hanya untuk tampilan.
 import { apiRequest } from './api.js';
+import { esc, toast } from './dialog.js';
 import { renderServerPager, tablePageSize } from './pagination.js';
 
-
-const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-));
 const el = (id) => document.getElementById(id);
 const rupiah = (value) => {
   const n = Number(value ?? 0);
@@ -17,7 +14,7 @@ const formatDate = (iso) => (iso
   ? new Date(String(iso).slice(0, 10) + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
   : '-');
 
-const state = { page: 1, meta: null, search: '', lines: [], purchaseId: null };
+const state = { page: 1, meta: null, search: '', lines: [], purchaseId: null, redirect: null };
 
 function message(text) {
   el('po-retur-table-body').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-zinc-500">${text}</td></tr>`;
@@ -59,25 +56,51 @@ function renderPagination() {
 
 function clearErrors() {
   const summary = el('retur-form-error');
-  summary.classList.add('hidden');
-  summary.textContent = '';
+  if (summary) {
+    summary.classList.add('hidden');
+    summary.textContent = '';
+  }
   document.querySelectorAll('#retur-form [data-error-for]').forEach((p) => {
     p.classList.add('hidden');
     p.textContent = '';
+  });
+  document.querySelectorAll('#retur-form .field-input, #retur-form .retur-qty').forEach((input) => {
+    input.removeAttribute('aria-invalid');
+    input.classList.remove('field-invalid');
+    const base = input.getAttribute('data-base-describedby');
+    if (base) {
+      input.setAttribute('aria-describedby', base);
+    } else {
+      input.removeAttribute('aria-describedby');
+    }
   });
 }
 
 function showError(error) {
   const summary = el('retur-form-error');
-  summary.textContent = error.message;
-  summary.classList.remove('hidden');
+  if (summary) {
+    summary.textContent = error.message;
+    summary.classList.remove('hidden');
+  }
+  let firstInvalid = null;
   Object.entries(error.errors || {}).forEach(([field, messages]) => {
     const p = document.querySelector(`#retur-form [data-error-for="${field}"]`);
     if (p) {
       p.textContent = messages[0];
       p.classList.remove('hidden');
+      if (!p.id) p.id = `retur-err-${field.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+    }
+    const input = document.querySelector(`#retur-form [data-field="${field}"]`)
+      || document.querySelector(`#retur-form [name="${field}"]`);
+    if (input) {
+      input.setAttribute('aria-invalid', 'true');
+      input.classList.add('field-invalid');
+      const described = [input.getAttribute('data-base-describedby'), p?.id].filter(Boolean).join(' ');
+      if (described) input.setAttribute('aria-describedby', described);
+      if (!firstInvalid) firstInvalid = input;
     }
   });
+  firstInvalid?.focus();
 }
 
 async function searchPurchases(term) {
@@ -96,27 +119,39 @@ async function searchPurchases(term) {
 
 function renderLines() {
   const box = el('retur-lines');
+  if (!box) return;
+  if (!state.purchaseId) {
+    box.innerHTML = '<p class="surface-inset text-sm text-zinc-500 py-8 px-4 text-center">Pilih faktur pembelian di atas untuk menampilkan daftar barang.</p>';
+    updateEstimate();
+    return;
+  }
   if (state.lines.length === 0) {
-    box.innerHTML = '';
+    box.innerHTML = '<p class="surface-inset text-sm text-zinc-500 py-8 px-4 text-center">Tidak ada barang yang dapat diretur pada faktur ini.</p>';
+    updateEstimate();
     return;
   }
   box.innerHTML = `
-    <table class="w-full text-left text-xs">
+    <table class="w-full min-w-[560px] text-start text-xs">
       <thead><tr class="border-b border-cream-dark text-zinc-500 uppercase font-bold">
-        <th class="py-2 pr-2">Barang</th><th class="py-2 px-2">Dibeli</th><th class="py-2 px-2">Sudah diretur</th><th class="py-2 px-2">Qty retur</th>
+        <th class="py-3 px-3 text-start">Barang</th>
+        <th class="py-3 px-3 text-end">Dibeli</th>
+        <th class="py-3 px-3 text-end">Sudah diretur</th>
+        <th class="py-3 px-3 text-start">Qty retur</th>
       </tr></thead>
       <tbody class="divide-y divide-cream-dark">
         ${state.lines.map((l, i) => `
           <tr>
-            <td class="py-2 pr-2"><span class="font-semibold">${esc(l.name)}</span><br><span class="text-zinc-400 font-mono text-[10px]">${esc(l.sku ?? '')}</span>
-              <p data-error-for="items.${i}.product_id" class="text-[11px] text-red-600 mt-1 hidden"></p></td>
-            <td class="py-2 px-2">${esc(l.qty)}</td>
-            <td class="py-2 px-2">${esc(l.returned_qty)}</td>
-            <td class="py-2 px-2">
-              <input type="number" min="0" max="${esc(l.returnable_qty)}" step="1" value="0" data-line="${i}" ${l.returnable_qty === 0 ? 'disabled' : ''}
-                class="retur-qty bg-cream border border-cream-dark rounded-lg px-2 py-1 w-20 text-sm">
-              <span class="text-[10px] text-zinc-400">maks ${esc(l.returnable_qty)}</span>
-              <p data-error-for="items.${i}.qty" class="text-[11px] text-red-600 mt-1 hidden"></p>
+            <td class="py-3 px-3"><span class="font-semibold text-sm text-zinc-900">${esc(l.name)}</span><br><span class="text-zinc-500 font-mono text-[11px]">${esc(l.sku ?? '')}</span>
+              <p id="retur-item-prod-err-${i}" data-error-for="items.${i}.product_id" class="field-error mt-1 hidden"></p></td>
+            <td class="py-3 px-3 text-end text-sm tabular-nums">${esc(l.qty)}</td>
+            <td class="py-3 px-3 text-end text-sm tabular-nums">${esc(l.returned_qty)}</td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-3">
+                <input id="retur-qty-${i}" type="number" min="0" max="${esc(l.returnable_qty)}" step="1" value="0" data-line="${i}" data-field="items.${i}.qty" aria-label="Qty retur ${esc(l.name)}" aria-describedby="retur-qty-hint-${i}" data-base-describedby="retur-qty-hint-${i}" ${l.returnable_qty === 0 ? 'disabled' : ''}
+                  class="retur-qty field-input w-24 text-end tabular-nums">
+                <span id="retur-qty-hint-${i}" class="text-xs text-zinc-500 whitespace-nowrap">maks ${esc(l.returnable_qty)}</span>
+              </div>
+              <p id="retur-item-qty-err-${i}" data-error-for="items.${i}.qty" class="field-error mt-1 hidden"></p>
             </td>
           </tr>`).join('')}
       </tbody>
@@ -131,7 +166,8 @@ function updateEstimate() {
     const line = state.lines[Number(input.dataset.line)];
     total += Number(input.value || 0) * Number(line.estimated_unit_amount);
   });
-  el('retur-estimate').textContent = rupiah(total);
+  const estimateEl = el('retur-estimate');
+  if (estimateEl) estimateEl.textContent = rupiah(total);
 }
 
 async function selectPurchase(id) {
@@ -147,21 +183,6 @@ async function selectPurchase(id) {
   } catch (error) {
     showError(error);
   }
-}
-
-function openModal() {
-  clearErrors();
-  el('retur-form').reset();
-  state.lines = [];
-  state.purchaseId = null;
-  renderLines();
-  searchPurchases('');
-  el('retur-date').value = new Date().toISOString().slice(0, 10);
-  el('retur-modal').classList.remove('hidden');
-}
-
-function closeModal() {
-  el('retur-modal').classList.add('hidden');
 }
 
 async function submit(event) {
@@ -200,10 +221,15 @@ async function submit(event) {
   button.disabled = true;
   try {
     const json = await apiRequest('/purchase-returns', { method: 'POST', body: JSON.stringify(body) });
-    closeModal();
+    const msg = `${json.data.return_number}: nilai ${rupiah(json.data.total_amount)} mengurangi hutang supplier.`;
+    if (state.redirect) {
+      toast.flash('success', msg, 'Retur dicatat');
+      window.location.href = state.redirect;
+      return;
+    }
     state.page = 1;
     await load();
-    window.toast?.success(`${json.data.return_number}: nilai ${rupiah(json.data.total_amount)} mengurangi hutang supplier.`, 'Retur dicatat');
+    toast.success(msg, 'Retur dicatat');
   } catch (error) {
     // Galat per baris dikirim server sebagai items.N.*; N menunjuk posisi di payload, bukan di form.
     const mapped = {};
@@ -219,25 +245,33 @@ async function submit(event) {
 }
 
 function init() {
-  if (!document.querySelector('[data-returns]')) return;
+  const listRoot = document.querySelector('[data-returns]');
+  const createRoot = document.querySelector('[data-returns-create]');
+  if (!listRoot && !createRoot) return;
 
-  let timer;
-  el('retur-search')?.addEventListener('input', (e) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => { state.search = e.target.value.trim(); state.page = 1; load(); }, 300);
-  });
-  let purchaseTimer;
-  el('retur-purchase-search')?.addEventListener('input', (e) => {
-    clearTimeout(purchaseTimer);
-    purchaseTimer = setTimeout(() => searchPurchases(e.target.value.trim()), 300);
-  });
-  el('retur-purchase')?.addEventListener('change', (e) => selectPurchase(e.target.value));
-  el('retur-form')?.addEventListener('submit', submit);
+  if (listRoot) {
+    let timer;
+    el('retur-search')?.addEventListener('input', (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { state.search = e.target.value.trim(); state.page = 1; load(); }, 300);
+    });
+    load();
+  }
 
-  window.returOpen = openModal;
-  window.returClose = closeModal;
-
-  load();
+  if (createRoot) {
+    state.redirect = createRoot.dataset.redirect || '/pembelian/retur';
+    let purchaseTimer;
+    el('retur-purchase-search')?.addEventListener('input', (e) => {
+      clearTimeout(purchaseTimer);
+      purchaseTimer = setTimeout(() => searchPurchases(e.target.value.trim()), 300);
+    });
+    el('retur-purchase')?.addEventListener('change', (e) => selectPurchase(e.target.value));
+    el('retur-form')?.addEventListener('submit', submit);
+    if (el('retur-date') && !el('retur-date').value) {
+      el('retur-date').value = new Date().toISOString().slice(0, 10);
+    }
+    searchPurchases('');
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);
