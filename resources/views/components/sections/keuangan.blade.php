@@ -3,17 +3,17 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Kas & Jurnal Keuangan</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Log arus uang tunai dan bank (Pemasukan, Pengeluaran Operasional).</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Log arus uang tunai dan bank (Pemasukan, Pengeluaran Operasional).</p>
         </div>
-        <button onclick="openCashFlowModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="cash-transactions.create">
+        <button onclick="openCashFlowModal()" class="bg-accent hover:bg-accent-hover text-fg font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="cash-transactions.create">
             <i data-lucide="plus" class="w-4 h-4"></i> Catat Kas Masuk/Keluar
         </button>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Jurnal</th>
                         <th class="py-3 px-4">Tanggal</th>
                         <th class="py-3 px-4">Jenis</th>
@@ -22,7 +22,7 @@
                         <th class="py-3 px-4 text-right">Jumlah</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="keu-kas-table-body">
+                <tbody class="text-xs divide-y divide-line" id="keu-kas-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>
@@ -35,14 +35,14 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Pembayaran Tagihan (Piutang)</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Konfirmasi dan pelunasan piutang outlet/distributor air.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Konfirmasi dan pelunasan piutang outlet/distributor air.</p>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Invoice / Penjualan</th>
                         <th class="py-3 px-4">Nama Pelanggan</th>
                         <th class="py-3 px-4">Total Piutang</th>
@@ -51,7 +51,7 @@
                         <th class="py-3 px-4 text-right">Aksi Pelunasan</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="keu-tagihan-table-body">
+                <tbody class="text-xs divide-y divide-line" id="keu-tagihan-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>
@@ -64,14 +64,14 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Pembayaran Hutang ke Supplier</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Konfirmasi transfer pelunasan belanja stok bahan baku kepada supplier.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Konfirmasi transfer pelunasan belanja stok bahan baku kepada supplier.</p>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. PO Referensi</th>
                         <th class="py-3 px-4">Supplier</th>
                         <th class="py-3 px-4">Total Hutang</th>
@@ -80,7 +80,7 @@
                         <th class="py-3 px-4 text-right">Aksi Pelunasan</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="keu-hutang-table-body">
+                <tbody class="text-xs divide-y divide-line" id="keu-hutang-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>

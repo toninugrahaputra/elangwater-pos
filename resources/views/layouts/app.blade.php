@@ -7,7 +7,7 @@
     <link rel="icon" href="{{ asset('favicon-32.png') }}" type="image/png" sizes="32x32">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <meta name="theme-color" content="#050202">
+    <meta name="theme-color" content="#0a0907">
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:300,400,500,600,700,800" rel="stylesheet" />
@@ -43,14 +43,14 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: var(--color-cream);
+            background: var(--color-canvas);
         }
         ::-webkit-scrollbar-thumb {
-            background: var(--color-primary-dark);
+            background: var(--color-accent-hover);
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: var(--color-primary);
+            background: var(--color-accent);
         }
 
         *,
@@ -79,7 +79,7 @@
         }
     </style>
 </head>
-<body class="h-dvh bg-cream text-zinc-800 flex overflow-hidden">
+<body class="h-dvh bg-canvas text-fg-secondary flex overflow-hidden">
 
     <!-- Sidebar Navigation (brand ada di sini, setinggi layar penuh) -->
     <x-sidebar />
@@ -90,7 +90,7 @@
         <x-navbar />
 
         <!-- Main Workspace Area -->
-        <main class="flex-1 min-w-0 min-h-0 bg-cream p-4 md:p-6 scroll-pt-6 scroll-pb-6 overflow-y-auto" id="workspace-content">
+        <main class="flex-1 min-w-0 min-h-0 bg-canvas p-4 md:p-6 scroll-pt-6 scroll-pb-6 overflow-y-auto" id="workspace-content">
             @yield('content')
         </main>
     </div>

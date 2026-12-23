@@ -9,8 +9,8 @@
             <span>Kembali ke Daftar Produk</span>
         </a>
         <div class="space-y-1">
-            <h2 class="text-2xl font-extrabold tracking-tight text-zinc-900">{{ $isEdit ? 'Ubah Produk' : 'Tambah Produk Baru' }}</h2>
-            <p class="text-zinc-500 text-sm">{{ $isEdit ? 'Perbarui informasi produk, harga, status, atau gambar produk.' : 'Lengkapi identitas produk, kategori, satuan, harga beli/jual, dan gambar produk.' }}</p>
+            <h2 class="text-2xl font-extrabold tracking-tight text-fg">{{ $isEdit ? 'Ubah Produk' : 'Tambah Produk Baru' }}</h2>
+            <p class="text-fg-subtle text-sm">{{ $isEdit ? 'Perbarui informasi produk, harga, status, atau gambar produk.' : 'Lengkapi identitas produk, kategori, satuan, harga beli/jual, dan gambar produk.' }}</p>
         </div>
     </header>
 
@@ -23,17 +23,17 @@
                 <!-- Informasi Dasar -->
                 <section class="surface-card p-6 sm:p-7 space-y-6">
                     <div class="space-y-1">
-                        <h3 class="text-base font-extrabold text-zinc-900">Informasi Dasar</h3>
-                        <p class="text-xs text-zinc-500">Nama produk dan kode identifikasi unik untuk pencarian dan kasir.</p>
+                        <h3 class="text-base font-extrabold text-fg">Informasi Dasar</h3>
+                        <p class="text-xs text-fg-subtle">Nama produk dan kode identifikasi unik untuk pencarian dan kasir.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
                         <div class="field sm:col-span-2">
-                            <label class="field-label" for="new-prod-name">Nama Produk <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-name">Nama Produk <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <input type="text" id="new-prod-name" name="name" maxlength="255" required placeholder="Contoh: Elang Water Galon 19L" class="field-input">
                             <p id="new-prod-name-error" data-error-for="name" class="field-error hidden"></p>
                         </div>
                         <div class="field">
-                            <label class="field-label" for="new-prod-sku">SKU <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-sku">SKU <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <input type="text" id="new-prod-sku" name="sku" maxlength="50" required placeholder="ELG-XXX-XXX" class="field-input font-mono">
                             <p id="new-prod-sku-error" data-error-for="sku" class="field-error hidden"></p>
                         </div>
@@ -48,26 +48,26 @@
                 <!-- Kategori & Satuan -->
                 <section class="surface-card p-6 sm:p-7 space-y-6">
                     <div class="space-y-1">
-                        <h3 class="text-base font-extrabold text-zinc-900">Kategori &amp; Satuan</h3>
-                        <p class="text-xs text-zinc-500">Kelompokkan produk agar mudah difilter di katalog dan laporan.</p>
+                        <h3 class="text-base font-extrabold text-fg">Kategori &amp; Satuan</h3>
+                        <p class="text-xs text-fg-subtle">Kelompokkan produk agar mudah difilter di katalog dan laporan.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
                         <div class="field">
-                            <label class="field-label" for="new-prod-cat">Kategori <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-cat">Kategori <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <select id="new-prod-cat" name="category_id" data-category-select required class="field-input">
                                 <option value="">Pilih Kategori</option>
                             </select>
                             <p id="new-prod-cat-error" data-error-for="category_id" class="field-error hidden"></p>
                         </div>
                         <div class="field">
-                            <label class="field-label" for="new-prod-brand">Brand <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-brand">Brand <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <select id="new-prod-brand" name="brand_id" data-brand-select required class="field-input">
                                 <option value="">Pilih Brand</option>
                             </select>
                             <p id="new-prod-brand-error" data-error-for="brand_id" class="field-error hidden"></p>
                         </div>
                         <div class="field">
-                            <label class="field-label" for="new-prod-unit">Satuan <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-unit">Satuan <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <input type="text" id="new-prod-unit" name="unit" list="new-prod-unit-list" maxlength="50" required placeholder="Galon, Box, Pcs" aria-describedby="new-prod-unit-hint" data-base-describedby="new-prod-unit-hint" class="field-input">
                             <datalist id="new-prod-unit-list"></datalist>
                             <p id="new-prod-unit-hint" class="field-hint">Pilih dari saran atau ketik satuan baru.</p>
@@ -84,22 +84,22 @@
                 <!-- Harga & Stok -->
                 <section class="surface-card p-6 sm:p-7 space-y-6">
                     <div class="space-y-1">
-                        <h3 class="text-base font-extrabold text-zinc-900">Harga &amp; Stok</h3>
-                        <p class="text-xs text-zinc-500">Atur harga beli, skema harga jual, dan ambang peringatan stok menipis.</p>
+                        <h3 class="text-base font-extrabold text-fg">Harga &amp; Stok</h3>
+                        <p class="text-xs text-fg-subtle">Atur harga beli, skema harga jual, dan ambang peringatan stok menipis.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
                         <div class="field">
-                            <label class="field-label" for="new-prod-modal">Harga Beli / Modal <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-modal">Harga Beli / Modal <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <input type="number" id="new-prod-modal" name="purchase_price" min="0" step="0.01" required placeholder="0" class="field-input text-end tabular-nums">
                             <p id="new-prod-modal-error" data-error-for="purchase_price" class="field-error hidden"></p>
                         </div>
                         <div class="field">
-                            <label class="field-label" for="new-prod-retail">Harga Jual Retail <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-retail">Harga Jual Retail <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <input type="number" id="new-prod-retail" name="retail_price" min="0" step="0.01" required placeholder="0" class="field-input text-end tabular-nums">
                             <p id="new-prod-retail-error" data-error-for="retail_price" class="field-error hidden"></p>
                         </div>
                         <div class="field">
-                            <label class="field-label" for="new-prod-wholesale">Harga Jual Grosir <span class="text-red-500" aria-hidden="true">*</span></label>
+                            <label class="field-label" for="new-prod-wholesale">Harga Jual Grosir <span class="text-danger-text" aria-hidden="true">*</span></label>
                             <input type="number" id="new-prod-wholesale" name="wholesale_price" min="0" step="0.01" required placeholder="0" class="field-input text-end tabular-nums">
                             <p id="new-prod-wholesale-error" data-error-for="wholesale_price" class="field-error hidden"></p>
                         </div>
@@ -118,15 +118,15 @@
                 <!-- Gambar Produk -->
                 <section class="surface-card p-6 space-y-5">
                     <div class="space-y-1">
-                        <h3 class="text-base font-extrabold text-zinc-900" id="new-prod-image-label">Gambar Produk</h3>
-                        <p class="text-xs text-zinc-500">Opsional. JPG, PNG, atau WebP. Foto besar dikecilkan otomatis.</p>
+                        <h3 class="text-base font-extrabold text-fg" id="new-prod-image-label">Gambar Produk</h3>
+                        <p class="text-xs text-fg-subtle">Opsional. JPG, PNG, atau WebP. Foto besar dikecilkan otomatis.</p>
                     </div>
                     <div class="space-y-4" role="group" aria-labelledby="new-prod-image-label">
-                        <div class="aspect-square w-full sm:max-w-sm lg:max-w-none mx-auto rounded-xl bg-cream overflow-hidden flex items-center justify-center text-zinc-400 media-outline">
+                        <div class="aspect-square w-full sm:max-w-sm lg:max-w-none mx-auto rounded-xl bg-canvas overflow-hidden flex items-center justify-center text-fg-subtle media-outline">
                             <img id="new-prod-image-preview" alt="Pratinjau gambar produk" class="w-full h-full object-contain bg-white" hidden>
                             <span id="new-prod-image-placeholder" class="flex flex-col items-center gap-2">
                                 <i data-lucide="image" class="w-8 h-8"></i>
-                                <span class="text-xs font-medium text-zinc-500">Belum ada gambar</span>
+                                <span class="text-xs font-medium text-fg-subtle">Belum ada gambar</span>
                             </span>
                         </div>
                         <div class="flex flex-wrap gap-3">
@@ -141,8 +141,8 @@
                 <!-- Status -->
                 <section class="surface-card p-6 space-y-5">
                     <div class="space-y-1">
-                        <h3 class="text-base font-extrabold text-zinc-900">Status Produk</h3>
-                        <p class="text-xs text-zinc-500">Produk tidak aktif disembunyikan dari transaksi baru di POS.</p>
+                        <h3 class="text-base font-extrabold text-fg">Status Produk</h3>
+                        <p class="text-xs text-fg-subtle">Produk tidak aktif disembunyikan dari transaksi baru di POS.</p>
                     </div>
                     <div class="field">
                         <label class="field-label" for="new-prod-status">Ketersediaan</label>
@@ -158,7 +158,7 @@
 
         <!-- Action Bar -->
         <div class="surface-card form-actions-bar px-6 py-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p class="text-xs text-zinc-500 text-center sm:text-start">Kolom bertanda <span class="text-red-500 font-bold" aria-hidden="true">*</span> wajib diisi.</p>
+            <p class="text-xs text-fg-subtle text-center sm:text-start">Kolom bertanda <span class="text-danger-text font-bold" aria-hidden="true">*</span> wajib diisi.</p>
             <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-3">
                 <a href="{{ route('master.produk') }}" class="btn btn-secondary">Batal</a>
                 <button type="submit" id="new-product-submit" class="btn btn-primary btn-icon-start">

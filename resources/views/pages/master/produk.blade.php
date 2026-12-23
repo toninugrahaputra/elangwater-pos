@@ -6,7 +6,7 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Data Produk & SKU</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Kelola barang dagangan, barcode, satuan, dan skema harga dasar.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Kelola barang dagangan, barcode, satuan, dan skema harga dasar.</p>
         </div>
         <a href="{{ route('master.produk.create') }}" class="btn btn-primary btn-icon-start shrink-0" data-permission="products.create">
             <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Tambah Produk Baru
@@ -14,27 +14,27 @@
     </div>
 
     <!-- Filters -->
-    <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
+    <div class="bg-white p-4 rounded-xl border border-line flex flex-wrap gap-4 items-center justify-between">
         <div class="flex items-center gap-3 w-full md:w-auto">
             <div class="relative w-72">
-                <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-3"></i>
-                <input type="text" id="prod-search-input" onkeyup="filterProducts()" placeholder="Cari SKU, Barcode, atau nama produk..." class="bg-cream border border-cream-dark text-xs rounded-xl pl-9 pr-4 py-2.5 w-full focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+                <i data-lucide="search" class="w-4 h-4 text-fg-faint absolute left-3 top-3"></i>
+                <input type="text" id="prod-search-input" onkeyup="filterProducts()" placeholder="Cari SKU, Barcode, atau nama produk..." class="bg-canvas border border-line text-xs rounded-xl pl-9 pr-4 py-2.5 w-full focus:outline-none focus:ring-1 focus:ring-accent-ring focus:bg-white transition-all">
             </div>
-            <select id="prod-filter-category" onchange="filterProducts()" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+            <select id="prod-filter-category" onchange="filterProducts()" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-accent-ring focus:bg-white transition-all">
                 <option value="">Semua Kategori</option>
             </select>
         </div>
-        <div class="flex items-center gap-2 text-xs font-semibold text-zinc-500">
-            Total Produk: <span class="text-zinc-900 font-bold" id="master-prod-total-count">0</span>
+        <div class="flex items-center gap-2 text-xs font-semibold text-fg-subtle">
+            Total Produk: <span class="text-fg font-bold" id="master-prod-total-count">0</span>
         </div>
     </div>
 
     <!-- Products Table -->
-    <div class="bg-white border border-cream-dark rounded-2xl shadow-sm overflow-hidden">
+    <div class="bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[700px] text-left border-collapse">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/40">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/40">
                         <th class="py-4 px-6">Info Produk</th>
                         <th class="py-4 px-6">SKU / Barcode</th>
                         <th class="py-4 px-6">Kategori / Brand</th>
@@ -45,7 +45,7 @@
                         <th class="py-4 px-6 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="master-produk-table-body">
+                <tbody class="text-xs divide-y divide-line" id="master-produk-table-body">
                     <!-- Loaded dynamically -->
                 </tbody>
             </table>

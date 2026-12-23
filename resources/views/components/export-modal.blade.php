@@ -7,7 +7,7 @@
                 <select id="export-dataset" class="field-input font-semibold"></select>
             </div>
             <div id="export-filters" class="flex flex-col gap-y-5"></div>
-            <p class="text-xs text-zinc-600 bg-cream/70 border border-cream-dark rounded-xl px-4 py-3">
+            <p class="text-xs text-fg-muted bg-canvas/70 border border-line rounded-xl px-4 py-3">
                 Berkas CSV berisi data sebenarnya dari database (bukan tabel contoh di halaman ini), dengan pemisah koma dan sandi UTF-8 agar terbaca di Excel.
             </p>
             <p id="export-error" class="hidden field-summary-error" role="alert"></p>

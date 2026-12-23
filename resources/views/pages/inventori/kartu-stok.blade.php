@@ -6,22 +6,22 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Kartu Stok &amp; Riwayat Mutasi</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Log pergerakan keluar-masuk setiap SKU di gudang dari server.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Log pergerakan keluar-masuk setiap SKU di gudang dari server.</p>
         </div>
         <div class="flex gap-2">
-            <select id="kartu-stok-sku-filter" onchange="filterKartuStok()" class="bg-white border border-cream-dark px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <select id="kartu-stok-sku-filter" onchange="filterKartuStok()" class="bg-white border border-line px-3 py-1.5 rounded-lg text-xs font-semibold">
                 <option value="">Semua SKU Produk</option>
             </select>
-            <select id="kartu-stok-gudang-filter" onchange="filterKartuStok()" data-warehouse-select class="bg-white border border-cream-dark px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <select id="kartu-stok-gudang-filter" onchange="filterKartuStok()" data-warehouse-select class="bg-white border border-line px-3 py-1.5 rounded-lg text-xs font-semibold">
                 <option value="">Semua Gudang</option>
             </select>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">Tanggal &amp; Jam</th>
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">SKU / Nama Produk</th>
@@ -31,7 +31,7 @@
                         <th class="py-3 px-4 text-right">Saldo Akhir</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="kartu-stok-table-body">
+                <tbody class="text-xs divide-y divide-line" id="kartu-stok-table-body">
                     <!-- filled from /api/stock-mutations by app.js -->
                 </tbody>
             </table>

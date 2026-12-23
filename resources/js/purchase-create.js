@@ -107,9 +107,9 @@ function renderRows() {
     const qtyId = `po-item-qty-${idx}`;
     const priceId = `po-item-price-${idx}`;
     return `
-      <div class="surface-inset p-4 space-y-4 md:space-y-0 md:rounded-none md:bg-transparent md:shadow-none md:border-0 md:border-t md:border-cream-dark md:first:border-t-0 md:px-2 md:py-4" data-po-row="${idx}">
+      <div class="surface-inset p-4 space-y-4 md:space-y-0 md:rounded-none md:bg-transparent md:shadow-none md:border-0 md:border-t md:border-line md:first:border-t-0 md:px-2 md:py-4" data-po-row="${idx}">
         <div class="flex items-center justify-between gap-3 md:hidden">
-          <span class="text-xs font-bold uppercase tracking-wider text-zinc-500">Barang #${idx + 1}</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-fg-subtle">Barang #${idx + 1}</span>
           <button type="button" data-remove-row="${idx}" ${canRemove ? '' : 'disabled'}
             class="btn btn-ghost-danger text-xs"
             aria-label="Hapus barang baris ${idx + 1}">
@@ -119,7 +119,7 @@ function renderRows() {
         </div>
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
           <div class="field md:col-span-5">
-            <label class="field-label md:sr-only" for="${prodId}">Produk <span class="text-red-500" aria-hidden="true">*</span></label>
+            <label class="field-label md:sr-only" for="${prodId}">Produk <span class="text-danger-text" aria-hidden="true">*</span></label>
             <select id="${prodId}" data-row-field="product_id" data-row-index="${idx}" data-field="items.${idx}.product_id" required class="field-input">
               <option value="">Pilih Produk</option>
               ${productOptions}
@@ -127,18 +127,18 @@ function renderRows() {
             <p id="po-item-product-error-${idx}" data-error-for="items.${idx}.product_id" class="field-error hidden"></p>
           </div>
           <div class="field md:col-span-2">
-            <label class="field-label md:sr-only" for="${qtyId}">Qty <span class="text-red-500" aria-hidden="true">*</span></label>
+            <label class="field-label md:sr-only" for="${qtyId}">Qty <span class="text-danger-text" aria-hidden="true">*</span></label>
             <input type="number" id="${qtyId}" data-row-field="qty" data-row-index="${idx}" data-field="items.${idx}.qty" min="1" step="1" value="${esc(row.qty)}" required class="field-input text-end tabular-nums">
             <p id="po-item-qty-error-${idx}" data-error-for="items.${idx}.qty" class="field-error hidden"></p>
           </div>
           <div class="field md:col-span-2">
-            <label class="field-label md:sr-only" for="${priceId}">Harga Beli (Rp) <span class="text-red-500" aria-hidden="true">*</span></label>
+            <label class="field-label md:sr-only" for="${priceId}">Harga Beli (Rp) <span class="text-danger-text" aria-hidden="true">*</span></label>
             <input type="number" id="${priceId}" data-row-field="cost_price" data-row-index="${idx}" data-field="items.${idx}.cost_price" min="0" step="0.01" value="${esc(row.cost_price)}" placeholder="0" required class="field-input text-end tabular-nums">
             <p id="po-item-price-error-${idx}" data-error-for="items.${idx}.cost_price" class="field-error hidden"></p>
           </div>
           <div class="field md:col-span-2">
             <span class="field-label md:sr-only">Subtotal</span>
-            <p id="po-row-subtotal-${idx}" class="min-h-11 flex items-center justify-end text-sm font-extrabold text-zinc-900 tabular-nums">Rp 0</p>
+            <p id="po-row-subtotal-${idx}" class="min-h-11 flex items-center justify-end text-sm font-extrabold text-fg tabular-nums">Rp 0</p>
           </div>
           <div class="hidden md:flex md:col-span-1 items-center justify-end">
             <button type="button" data-remove-row="${idx}" ${canRemove ? '' : 'disabled'}

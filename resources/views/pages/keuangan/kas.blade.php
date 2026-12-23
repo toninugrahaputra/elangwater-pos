@@ -10,7 +10,7 @@
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Kas Masuk &amp; Keluar</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Penjualan dan pembayaran supplier masuk otomatis. Catat sendiri modal dan pengeluaran toko.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Penjualan dan pembayaran supplier masuk otomatis. Catat sendiri modal dan pengeluaran toko.</p>
         </div>
         <div class="flex flex-wrap gap-3" data-permission="cash-transactions.create">
             <button type="button" data-cash-new="transfer" class="btn btn-secondary">Pindah Saldo</button>
@@ -21,15 +21,15 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         @foreach (['cash' => ['Saldo Tunai', 'Uang di laci'], 'bank' => ['Saldo Bank', 'QRIS dan transfer']] as $account => [$label, $hint])
-        <div class="bg-white border border-cream-dark rounded-2xl p-6">
-            <p class="text-sm font-bold">{{ $label }} <span class="font-medium text-zinc-500">({{ $hint }})</span></p>
+        <div class="bg-white border border-line rounded-2xl p-6">
+            <p class="text-sm font-bold">{{ $label }} <span class="font-medium text-fg-subtle">({{ $hint }})</span></p>
             <p id="cash-{{ $account }}-closing" class="text-2xl font-extrabold tabular-nums mt-1">Rp 0</p>
-            <p id="cash-{{ $account }}-detail" class="text-xs text-zinc-500 mt-1"></p>
+            <p id="cash-{{ $account }}-detail" class="text-xs text-fg-subtle mt-1"></p>
         </div>
         @endforeach
     </div>
 
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 space-y-4">
+    <div class="bg-white border border-line rounded-2xl p-6 space-y-4">
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="field"><label class="field-label" for="cash-from">Dari</label><input type="date" id="cash-from" class="field-input"></div>
             <div class="field"><label class="field-label" for="cash-to">Sampai</label><input type="date" id="cash-to" class="field-input"></div>
@@ -45,7 +45,7 @@
         <div class="overflow-x-auto">
             <table class="w-full min-w-[820px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">Tanggal</th>
                         <th class="py-3 px-4">Nomor</th>
                         <th class="py-3 px-4">Kategori</th>
@@ -55,8 +55,8 @@
                         <th class="py-3 px-4"></th>
                     </tr>
                 </thead>
-                <tbody id="cash-table-body" class="text-xs divide-y divide-cream-dark align-top">
-                    <tr><td colspan="7" class="py-10 text-center text-sm text-zinc-500">Memuat data...</td></tr>
+                <tbody id="cash-table-body" class="text-xs divide-y divide-line align-top">
+                    <tr><td colspan="7" class="py-10 text-center text-sm text-fg-subtle">Memuat data...</td></tr>
                 </tbody>
             </table>
         </div>
