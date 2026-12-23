@@ -8,8 +8,8 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Kategori Produk</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Klasifikasikan produk Anda untuk memudahkan pencarian dan filter kasir.</p>
         </div>
-        <button type="button" onclick="masterOpenCreate()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="categories.create">
-            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Kategori
+        <button type="button" onclick="masterOpenCreate()" class="btn btn-primary btn-icon-start shrink-0" data-permission="categories.create">
+            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Tambah Kategori
         </button>
     </div>
     <div class="bg-white border border-cream-dark rounded-xl p-4 flex items-center gap-3">

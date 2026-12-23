@@ -40,8 +40,8 @@
                 <div class="field">
                     <label class="field-label" for="po-status">Status Awal</label>
                     <select id="po-status" name="status" class="field-input">
-                        <option value="pending">Menunggu (Pending)</option>
-                        <option value="completed">Langsung Diterima (Completed)</option>
+                        <option value="pending">Menunggu</option>
+                        <option value="completed">Langsung Diterima</option>
                     </select>
                     <p id="po-status-error" data-error-for="status" class="field-error hidden"></p>
                 </div>

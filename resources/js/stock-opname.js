@@ -245,9 +245,9 @@ async function runAction(action) {
   const different = o.items.filter((i) => i.difference);
   const skipped = o.items.filter((i) => i.physical_qty === null).length;
   const ask = {
-    submit: { title: 'Ajukan opname?', text: `${different.length} barang selisih akan diperiksa sebelum stok dikoreksi.${skipped ? ` ${skipped} barang belum dihitung dan akan dilewati.` : ''}`, confirmLabel: 'Ajukan' },
-    approve: { title: 'Setujui opname?', text: `Stok ${different.length} barang di ${o.warehouse} akan dikoreksi. Ini tidak bisa diubah lagi.`, confirmLabel: 'Setujui dan Koreksi Stok' },
-    cancel: { title: 'Batalkan opname?', text: 'Hasil hitungan tidak dipakai dan stok tidak berubah.', confirmLabel: 'Batalkan Opname', cancelLabel: 'Kembali', tone: 'danger' },
+    submit: { title: 'Ajukan opname?', text: `${different.length} barang selisih akan diperiksa sebelum stok dikoreksi.${skipped ? ` ${skipped} barang belum dihitung dan akan dilewati.` : ''}`, cancelLabel: 'Tidak, kembali', confirmLabel: 'Ya, Ajukan!' },
+    approve: { title: 'Setujui opname?', text: `Stok ${different.length} barang di ${o.warehouse} akan dikoreksi. Ini tidak bisa diubah lagi.`, cancelLabel: 'Tidak, kembali', confirmLabel: 'Ya, Koreksi Stok!' },
+    cancel: { title: 'Batalkan opname?', text: 'Hasil hitungan tidak dipakai dan stok tidak berubah.', cancelLabel: 'Tidak, lanjutkan', confirmLabel: 'Ya, Batalkan!', tone: 'danger' },
   }[action];
 
   if (action === 'back') {

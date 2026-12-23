@@ -25,9 +25,8 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 const ICONS = {
-  x: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
-  trash: '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>',
   question: '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+  x: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
   success: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
   error: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
   warning: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
@@ -228,15 +227,13 @@ function confirm({
       build: (p) => {
         p.innerHTML = `
           <div class="dlg-confirm-body">
-            <div class="dlg-confirm-icon ${isDanger ? 'dlg-confirm-icon-danger' : 'dlg-confirm-icon-default'}">
-              ${isDanger ? ICONS.trash : ICONS.question}
-            </div>
+            <span class="dlg-confirm-icon ${isDanger ? 'dlg-confirm-icon-danger' : ''}">${isDanger ? ICONS.warning : ICONS.question}</span>
             <h2 id="${titleId}" class="dlg-title">${esc(title)}</h2>
             ${text ? `<p id="${descId}" class="dlg-desc">${esc(text)}</p>` : ''}
           </div>
-          <div class="dlg-footer dlg-confirm-footer sm:justify-center">
-            <button type="button" data-dlg-cancel class="btn btn-secondary sm:flex-1">${esc(cancelLabel)}</button>
-            <button type="button" data-dlg-confirm class="btn ${isDanger ? 'btn-danger' : 'btn-primary'} sm:flex-1">${esc(confirmLabel)}</button>
+          <div class="dlg-footer dlg-confirm-footer">
+            <button type="button" data-dlg-cancel class="btn btn-secondary">${esc(cancelLabel)}</button>
+            <button type="button" data-dlg-confirm class="btn ${isDanger ? 'btn-danger' : 'btn-primary'}">${esc(confirmLabel)}</button>
           </div>
         `;
       },

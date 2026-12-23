@@ -20,6 +20,15 @@ export function printDocument({ title, css, html, width = '210mm', pageRule }) {
   doc.head.appendChild(style);
   doc.body.innerHTML = html;
   if (pageRule) style.textContent += pageRule(doc.body.getBoundingClientRect().height);
-  frame.contentWindow.focus();
-  frame.contentWindow.print();
+  const current = frame;
+  const print = () => {
+    if (current !== frame) return; // sudah diganti cetakan lain
+    current.contentWindow.focus();
+    current.contentWindow.print();
+  };
+  // Gambar yang belum termuat akan tercetak kosong, jadi ditunggu dulu (paling lama 3 detik).
+  const pending = [...doc.images].filter((img) => !img.complete);
+  if (!pending.length) { print(); return; }
+  const loaded = pending.map((img) => new Promise((done) => { img.onload = done; img.onerror = done; }));
+  Promise.race([Promise.all(loaded), new Promise((done) => { setTimeout(done, 3000); })]).then(print);
 }

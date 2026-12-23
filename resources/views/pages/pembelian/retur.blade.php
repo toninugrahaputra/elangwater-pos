@@ -8,8 +8,8 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Retur Pembelian</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Kembalikan barang ke supplier. Stok gudang berkurang dan hutang supplier ikut turun. Retur yang sudah dicatat tidak bisa diubah atau dihapus.</p>
         </div>
-        <a href="{{ route('pembelian.retur.create') }}" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2 w-fit" data-permission="purchase-returns.create">
-            <i data-lucide="plus" class="w-4 h-4"></i> Buat Retur Pembelian
+        <a href="{{ route('pembelian.retur.create') }}" class="btn btn-primary btn-icon-start shrink-0" data-permission="purchase-returns.create">
+            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Buat Retur Pembelian
         </a>
     </div>
     <div class="bg-white border border-cream-dark rounded-2xl p-6 space-y-4">

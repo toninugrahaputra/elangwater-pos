@@ -8,7 +8,7 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Pelanggan</h2>
             <p class="text-zinc-500 text-sm mt-0.5">Pembeli langganan toko. Alamatnya terisi otomatis saat pesanan dikirim.</p>
         </div>
-        <button type="button" id="customers-add" class="btn btn-primary" data-permission="customers.create">Tambah Pelanggan</button>
+        <button type="button" id="customers-add" class="btn btn-primary btn-icon-start shrink-0" data-permission="customers.create"><i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Tambah Pelanggan</button>
     </div>
     <div class="bg-white border border-cream-dark rounded-2xl p-6 space-y-4">
         <div class="field max-w-sm">

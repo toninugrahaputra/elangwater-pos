@@ -6,9 +6,13 @@
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between shrink-0">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">POS Kasir Kas-Air</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Transaksi cepat, cari produk, hold bill, dan cetak struk penjualan.</p>
+            <p data-pos-subtitle class="text-zinc-500 text-sm mt-0.5">Transaksi cepat, cari produk, hold bill, dan cetak struk penjualan.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="pos-fullscreen" class="bg-white border border-cream-dark text-zinc-700 font-bold px-4 py-3 rounded-xl hover:bg-cream-dark transition-colors">
+                <span data-when="normal"><span class="flex items-center gap-2"><i data-lucide="maximize" class="w-4 h-4"></i> Layar Penuh</span></span>
+                <span data-when="full" hidden><span class="flex items-center gap-2"><i data-lucide="minimize" class="w-4 h-4"></i> Kembali Normal</span></span>
+            </button>
             <!-- Hold & Resume Bill Button -->
             <button onclick="openHoldBillsModal()" class="bg-white border border-cream-dark text-zinc-700 font-bold px-4 py-3 rounded-xl flex items-center gap-2 hover:bg-cream-dark transition-colors">
                 <i data-lucide="archive" class="w-4 h-4"></i>
