@@ -1,4 +1,4 @@
-import { purchaseStatus, transferStatus } from './status-label.js';
+import { purchaseStatus, transferStatus, paymentStatus } from './status-label.js';
 import { apiFetch, apiFetchAll, API_BASE_URL } from './api.js';
 import { Dialog, toast } from './dialog.js';
 import './master-data.js';
@@ -437,6 +437,26 @@ async function renderSuppliers() {
 }
 
 // Purchase Management Functions
+let purchasesById = new Map();
+
+const rupiahText = (n) => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
+const dateText = (iso) => new Date(`${String(iso).slice(0, 10)}T00:00:00`)
+  .toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Kolom Pembayaran: hutang baru ada setelah barang diterima, jadi PO pending tampil "-".
+function purchasePaymentCell(p) {
+  const pay = paymentStatus(p);
+  if (!pay) {
+    const hint = p.status === 'pending' ? 'Hutang tercatat saat barang diterima' : '';
+    return `<span class="text-fg-subtle" ${hint ? `title="${hint}"` : ''}>-</span>`;
+  }
+  const [label, badge] = pay;
+  const detail = Number(p.outstanding) > 0
+    ? `<div class="mt-1 text-fg-muted">Sisa ${rupiahText(p.outstanding)}${p.due_date ? ` · jatuh tempo ${dateText(p.due_date)}` : ''}</div>`
+    : '';
+  return `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${badge}">${label}</span>${detail}`;
+}
+
 async function renderPembelian() {
   try {
     let table = document.getElementById('po-table-body');
@@ -449,6 +469,7 @@ async function renderPembelian() {
       showEmpty(table, { icon: 'shopping-bag', title: 'Belum ada pembelian', text: 'Purchase order akan tampil di sini.' });
       return;
     }
+    purchasesById = new Map(purchases.map(p => [p.id, p]));
     purchases.forEach(p => {
       const [statusText, statusBadge] = purchaseStatus(p.status);
 
@@ -460,6 +481,7 @@ async function renderPembelian() {
           <td class="py-3 px-4 text-fg-muted">${p.items?.length > 0 ? p.items.map(i => `${i.product?.name} (${i.qty})`).join(', ') : '-'}</td>
           <td class="py-3 px-4 font-extrabold">Rp ${Number(p.total || 0).toLocaleString('id-ID')}</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${statusBadge}">${statusText}</span></td>
+          <td class="py-3 px-4">${purchasePaymentCell(p)}</td>
           <td class="py-3 px-4 text-right">
             ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-accent text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : '<span class="text-fg-subtle">-</span>'}
           </td>
@@ -473,10 +495,17 @@ async function renderPembelian() {
 }
 
 // Terima barang lewat API: status menjadi completed dan stok gudang tujuan bertambah.
+function receiveConfirmText(p) {
+  const base = 'Stok gudang tujuan akan bertambah dan pembelian tidak bisa dibatalkan setelahnya.';
+  if (!p) return base;
+  const due = p.due_date ? `jatuh tempo ${dateText(p.due_date)}` : 'tanpa tanggal jatuh tempo';
+  return `${base} Hutang ke ${p.supplier?.name || 'supplier'} sebesar ${rupiahText(p.total)} akan tercatat (${due}) dan dibayar lewat menu Keuangan > Pembayaran Hutang.`;
+}
+
 window.receivePurchase = async function (id) {
   const confirmed = await Dialog.confirm({
     title: 'Terima barang?',
-    text: 'Stok gudang tujuan akan bertambah dan pembelian tidak bisa dibatalkan setelahnya.',
+    text: receiveConfirmText(purchasesById.get(id)),
     cancelLabel: 'Tidak, kembali',
     confirmLabel: 'Ya, Terima!',
   });

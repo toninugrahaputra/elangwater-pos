@@ -13,6 +13,23 @@ const TRANSFER = {
 };
 const UNKNOWN = ['Tidak diketahui', 'bg-sunken-hover text-fg-secondary'];
 
+const PAYMENT = {
+  unpaid: ['Belum dibayar', 'bg-sunken text-fg-secondary'],
+  partial: ['Dicicil', 'bg-warning-soft text-warning-text'],
+  paid: ['Lunas', 'bg-success-soft text-success-text'],
+};
+const OVERDUE = ['Terlambat', 'bg-danger-soft text-danger-text'];
+
+/**
+ * Status pembayaran sebuah pembelian. Hutang baru ada setelah barang diterima,
+ * jadi PO pending dan cancelled mengembalikan null (tampilkan "-").
+ */
+export const paymentStatus = (purchase) => {
+  if (purchase.status !== 'completed') return null;
+  if (purchase.is_overdue) return OVERDUE;
+  return PAYMENT[purchase.payment_status] ?? PAYMENT.unpaid;
+};
+
 export const purchaseStatus = (status) => PURCHASE[status] ?? UNKNOWN;
 export const transferStatus = (status) => TRANSFER[status] ?? UNKNOWN;
 
