@@ -425,7 +425,7 @@ async function renderSuppliers() {
           <td class="py-3 px-4 text-fg-subtle">${escHtml(s.email || '-')}</td>
           <td class="py-3 px-4 text-fg-subtle">${escHtml(s.notes || '-')}</td>
           <td class="py-3 px-4 text-right">
-            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-neutral-600&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-accent-text hover:underline font-bold text-xs">Transaksi</button>
+            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-fg-muted&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-accent-text hover:underline font-bold text-xs">Transaksi</button>
           </td>
         </tr>
       `;
