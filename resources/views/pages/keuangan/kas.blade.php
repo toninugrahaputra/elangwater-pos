@@ -43,7 +43,7 @@
                 </select></div>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[820px] text-left">
+            <table {{ auth()->user()?->canAny(['cash-transactions.delete']) ? '' : 'data-no-actions' }} class="w-full min-w-[820px] text-left">
                 <thead>
                     <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">Tanggal</th>

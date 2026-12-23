@@ -882,6 +882,9 @@
 .nav-flyout a:focus-visible { background: var(--color-canvas); color: var(--color-fg); outline: none; }
 .nav-flyout a[aria-current="page"] { background: var(--color-accent-soft); color: var(--color-fg); font-weight: 700; }
 
+/* Role tanpa satu pun izin aksi: kolom terakhir (Aksi) tidak ditampilkan. Sel colspan (kosong/gagal) tetap tampil. */
+table[data-no-actions] > * > tr > :last-child:not([colspan]) { display: none; }
+
 /* Baris di luar halaman aktif (table-pager.js); !important agar menang atas style.display dari filter. */
 .pager-hidden { display: none !important; }
 

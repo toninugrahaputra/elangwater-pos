@@ -96,10 +96,14 @@
                     <p id="rec-cancelled" class="rcp-bold" hidden>*** DIBATALKAN ***</p>
                 </div>
                 <div class="rcp-info">
-                    <p id="rec-no">-</p>
-                    <p class="rcp-row"><span id="rec-date">-</span><span>Kasir: <span id="rec-cashier">-</span></span></p>
-                    <p>Pelanggan: <span id="rec-customer"></span></p>
-                    <p id="rec-delivery" hidden></p>
+                    <p id="rec-no" class="rcp-bold">-</p>
+                    <p id="rec-date">-</p>
+                    <div class="rcp-meta">
+                        <p><span>Kasir</span><span id="rec-cashier">-</span></p>
+                        <p><span>Pelanggan</span><span id="rec-customer">-</span></p>
+                        <p id="rec-recipient-row" hidden><span>Penerima</span><span id="rec-recipient"></span></p>
+                        <p id="rec-delivery-row" hidden><span>Pengiriman</span><span id="rec-delivery"></span></p>
+                    </div>
                 </div>
                 <div class="rcp-items">
                     <div class="rcp-item rcp-bold"><span>BARANG</span><span>QTY</span><span>HARGA</span><span>TOTAL</span></div>

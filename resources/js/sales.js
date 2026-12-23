@@ -33,9 +33,14 @@ export function showReceipt(sale) {
   el('rec-no').textContent = sale.invoice_number;
   el('rec-date').textContent = dateTime(sale.created_at);
   el('rec-cashier').textContent = sale.cashier ?? '-';
-  el('rec-customer').textContent = sale.customer?.name ?? 'Pelanggan Umum';
-  el('rec-delivery').hidden = !sale.delivery;
-  el('rec-delivery').textContent = sale.delivery ? `Kirim: ${sale.delivery.number}, ${sale.delivery.recipient_name}, ${sale.delivery.address}` : '';
+  const customer = sale.customer?.name ?? 'Pelanggan Umum';
+  const recipient = sale.delivery?.recipient_name ?? '';
+  el('rec-customer').textContent = customer;
+  // Alamat lengkap ada di surat jalan; penerima hanya disebut bila bukan pelanggannya sendiri.
+  el('rec-recipient-row').hidden = !recipient || recipient.trim().toLowerCase() === customer.trim().toLowerCase();
+  el('rec-recipient').textContent = recipient;
+  el('rec-delivery-row').hidden = !sale.delivery;
+  el('rec-delivery').textContent = sale.delivery?.number ?? '';
   el('rec-cancelled').hidden = sale.status !== 'cancelled';
   el('rec-items').innerHTML = sale.items.map((i) => `
     <div class="rcp-item"><span>${esc(i.name)}${i.promo_name ? ` (${esc(i.promo_name)})` : ''}</span><span>${esc(i.qty)} ${esc(i.unit ?? '')}</span><span>${amount(i.unit_price)}</span><span>${amount(i.total)}</span></div>`).join('');
@@ -59,7 +64,7 @@ export function showReceipt(sale) {
 const RECEIPT_CSS = `
   .rcp { color: #000; font: 10px/1.4 Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; overflow-wrap: anywhere; }
   .rcp * { box-sizing: border-box; margin: 0; padding: 0; }
-  .rcp [hidden] { display: none; }
+  .rcp [hidden] { display: none !important; }
   .rcp > div { padding: 1.5mm 0; }
   .rcp > div + div { border-top: 1px dashed #000; }
   .rcp > .rcp-info { border-top: 0; padding-top: 0; }
@@ -68,6 +73,10 @@ const RECEIPT_CSS = `
   .rcp-bold { font-weight: 700; }
   .rcp-row { display: flex; justify-content: space-between; gap: 2mm; }
   .rcp-row > :last-child { text-align: right; }
+  .rcp-meta { margin-top: 1.5mm; }
+  .rcp-meta > p { display: grid; grid-template-columns: 11ch minmax(0, 1fr); column-gap: 1ch; }
+  .rcp-meta > p > :first-child { display: flex; justify-content: space-between; }
+  .rcp-meta > p > :first-child::after { content: ':'; }
   .rcp-total { font-size: 1.5em; font-weight: 700; }
   .rcp-total > :last-child { white-space: nowrap; }
   .rcp-item { display: grid; grid-template-columns: 1fr 1fr 1.1fr; column-gap: 1.5mm; }

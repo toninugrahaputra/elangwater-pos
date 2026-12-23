@@ -14,7 +14,7 @@
     </div>
     <div class="bg-white border border-line rounded-2xl p-6">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] text-left">
+            <table {{ auth()->user()?->canAny(['purchases.receive']) ? '' : 'data-no-actions' }} class="w-full min-w-[860px] text-left">
                 <thead>
                     <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Faktur / PO</th>

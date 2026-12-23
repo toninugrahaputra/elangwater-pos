@@ -32,7 +32,7 @@
     <!-- Products Table -->
     <div class="bg-white border border-line rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[700px] text-left border-collapse">
+            <table {{ auth()->user()?->canAny(['products.edit', 'products.delete']) ? '' : 'data-no-actions' }} class="w-full min-w-[700px] text-left border-collapse">
                 <thead>
                     <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/40">
                         <th class="py-4 px-6">Info Produk</th>

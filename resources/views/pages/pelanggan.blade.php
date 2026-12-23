@@ -16,7 +16,7 @@
             <input type="search" id="customers-search" class="field-input" autocomplete="off" placeholder="Nama, no. HP, atau alamat">
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[720px] text-left">
+            <table {{ auth()->user()?->canAny(['sales.index', 'customers.edit', 'customers.delete']) ? '' : 'data-no-actions' }} class="w-full min-w-[720px] text-left">
                 <thead>
                     <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">Nama</th>

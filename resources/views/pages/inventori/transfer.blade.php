@@ -14,7 +14,7 @@
     </div>
     <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] text-left">
+            <table {{ auth()->user()?->canAny(['transfers.approve']) ? '' : 'data-no-actions' }} class="w-full min-w-[640px] text-left">
                 <thead>
                     <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Mutasi</th>
