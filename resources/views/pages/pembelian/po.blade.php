@@ -8,8 +8,8 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Pre-Order Pembelian &amp; Receive Barang</h2>
             <p class="text-fg-subtle text-sm mt-0.5">Kelola PO barang ke supplier, persetujuan admin, dan pencatatan penerimaan gudang.</p>
         </div>
-        <a href="{{ route('pembelian.po.create') }}" class="bg-accent hover:bg-accent-hover text-fg font-bold px-5 py-3 rounded-2xl flex items-center gap-3 w-fit" data-permission="purchases.create">
-            <i data-lucide="shopping-bag" class="w-4 h-4"></i> Buat Pre-Order
+        <a href="{{ route('pembelian.po.create') }}" class="btn btn-primary btn-icon-start shrink-0" data-permission="purchases.create">
+            <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i> Buat Pre-Order
         </a>
     </div>
     <div class="bg-white border border-line rounded-2xl p-6">

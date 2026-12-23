@@ -1,6 +1,8 @@
+import { purchaseStatus, transferStatus } from './status-label.js';
 import { apiFetch, apiFetchAll, API_BASE_URL } from './api.js';
 import { Dialog, toast } from './dialog.js';
 import './master-data.js';
+import './pos-fullscreen.js';
 import './payables.js';
 import './purchase-create.js';
 import './purchase-returns.js';
@@ -252,8 +254,7 @@ async function renderTransfers() {
       const fromWarehouse = state.warehouses.find(w => w.id === tf.from_warehouse_id) || { name: '-' };
       const toWarehouse = state.warehouses.find(w => w.id === tf.to_warehouse_id) || { name: '-' };
 
-      const statusBadge = tf.status === 'pending' ? 'bg-warning-soft text-warning-text' :
-                         (tf.status === 'completed' ? 'bg-success-soft text-success-text' : 'bg-sunken');
+      const [statusText, statusBadge] = transferStatus(tf.status);
 
       table.innerHTML += `
         <tr>
@@ -261,10 +262,10 @@ async function renderTransfers() {
           <td class="py-3 px-4">${fromWarehouse.name}</td>
           <td class="py-3 px-4">${toWarehouse.name}</td>
           <td class="py-3 px-4 font-semibold">${product.name} (x${tf.quantity})</td>
-          <td class="py-3 px-4 text-fg-subtle">${tf.created_at?.split('T')[0] || '-'}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusBadge}">${tf.status}</span></td>
+          <td class="py-3 px-4 text-zinc-500">${tf.created_at?.split('T')[0] || '-'}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusBadge}">${statusText}</span></td>
           <td class="py-3 px-4 text-right">
-            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-accent px-3 py-1 rounded font-bold text-[10px] text-fg">Setujui</button>` : '<span class="text-fg-subtle">Selesai</span>'}
+            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-primary px-3 py-1 rounded font-bold text-[10px] text-zinc-900">Setujui</button>` : '<span class="text-zinc-400">-</span>'}
           </td>
         </tr>
       `;
@@ -449,8 +450,7 @@ async function renderPembelian() {
       return;
     }
     purchases.forEach(p => {
-      const statusBadge = p.status === 'completed' ? 'bg-success-soft text-success-text' :
-                         (p.status === 'pending' ? 'bg-info-soft text-info-text' : 'bg-sunken');
+      const [statusText, statusBadge] = purchaseStatus(p.status);
 
       table.innerHTML += `
         <tr>
@@ -459,9 +459,9 @@ async function renderPembelian() {
           <td class="py-3 px-4 text-fg-subtle">${p.purchase_date?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4 text-fg-muted">${p.items?.length > 0 ? p.items.map(i => `${i.product?.name} (${i.qty})`).join(', ') : '-'}</td>
           <td class="py-3 px-4 font-extrabold">Rp ${Number(p.total || 0).toLocaleString('id-ID')}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${statusBadge}">${p.status}</span></td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${statusBadge}">${statusText}</span></td>
           <td class="py-3 px-4 text-right">
-            ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-accent text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : `<span class="text-fg-subtle">${p.status === 'completed' ? 'Diterima' : 'Dibatalkan'}</span>`}
+            ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-primary text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : '<span class="text-zinc-400">-</span>'}
           </td>
         </tr>
       `;
@@ -844,7 +844,7 @@ async function deleteProduct(id) {
   const label = product?.name;
   const confirmed = await Dialog.confirm({
     title: 'Hapus produk?',
-    text: label ? `Anda akan menghapus "${label}" secara permanen.` : 'Anda akan menghapus produk ini secara permanen.',
+    text: `${label || 'Produk ini'} akan dihapus dan tidak bisa dikembalikan.`,
     cancelLabel: 'Tidak, simpan',
     confirmLabel: 'Ya, Hapus!',
     tone: 'danger',
@@ -946,8 +946,8 @@ async function saveTransfer(e) {
 async function approveTransfer(id) {
   const confirmed = await Dialog.confirm({
     title: 'Setujui transfer?',
-    text: 'Apakah Anda yakin ingin menyetujui transfer gudang ini?',
-    cancelLabel: 'Tidak, batalkan',
+    text: 'Transfer gudang ini akan disetujui.',
+    cancelLabel: 'Tidak, kembali',
     confirmLabel: 'Ya, Setujui!',
   });
   if (!confirmed) {

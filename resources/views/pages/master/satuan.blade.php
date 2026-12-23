@@ -8,8 +8,8 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Satuan Ukuran</h2>
             <p class="text-fg-subtle text-sm mt-0.5">Kelola satuan kemasan/volume (Pcs, Box, Galon, Kardus, Liter, ml).</p>
         </div>
-        <button type="button" onclick="masterOpenCreate()" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="units.create">
-            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Satuan
+        <button type="button" onclick="masterOpenCreate()" class="btn btn-primary btn-icon-start shrink-0" data-permission="units.create">
+            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Tambah Satuan
         </button>
     </div>
     <div class="bg-white border border-line rounded-xl p-4 flex items-center gap-3">

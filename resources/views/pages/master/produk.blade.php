@@ -8,8 +8,8 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Data Produk & SKU</h2>
             <p class="text-fg-subtle text-sm mt-0.5">Kelola barang dagangan, barcode, satuan, dan skema harga dasar.</p>
         </div>
-        <a href="{{ route('master.produk.create') }}" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2 shadow-sm transition-all hover:scale-105 active:scale-95 w-fit" data-permission="products.create">
-            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk Baru
+        <a href="{{ route('master.produk.create') }}" class="btn btn-primary btn-icon-start shrink-0" data-permission="products.create">
+            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Tambah Produk Baru
         </a>
     </div>
 

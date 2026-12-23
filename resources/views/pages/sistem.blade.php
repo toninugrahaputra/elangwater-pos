@@ -19,10 +19,10 @@
     <!-- SUB-SETTING: USER & ROLE -->
     <div id="set-user" class="grid grid-cols-1 lg:grid-cols-2 gap-6 settings-sub-pane">
         <!-- User & Role CRUD -->
-        <div class="bg-white border border-line p-5 rounded-2xl shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
+        <div class="bg-white border border-cream-dark p-5 rounded-2xl shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-3">
                 <h3 class="font-bold text-sm">Manajemen User &amp; Hak Akses</h3>
-                <button type="button" onclick="addNewUser()" class="bg-accent text-sm font-bold px-4 py-2 rounded-2xl hover:bg-accent-hover" data-permission="users.create">Tambah User</button>
+                <button type="button" onclick="addNewUser()" class="btn btn-primary shrink-0" data-permission="users.create">Tambah User</button>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[520px] text-left text-xs">
@@ -138,7 +138,7 @@
         const confirmed = await Dialog.confirm({
             title: activate ? 'Aktifkan user?' : 'Nonaktifkan user?',
             text: activate ? 'User akan kembali dapat masuk ke aplikasi.' : 'User tidak dapat login dan semua token API-nya akan dicabut.',
-            cancelLabel: activate ? 'Tidak, batalkan' : 'Tidak, tetap aktif',
+            cancelLabel: activate ? 'Tidak, kembali' : 'Tidak, tetap aktif',
             confirmLabel: activate ? 'Ya, Aktifkan!' : 'Ya, Nonaktifkan!',
             tone: activate ? 'default' : 'danger',
         });

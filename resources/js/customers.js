@@ -222,7 +222,7 @@ async function edit(customer = null) {
 }
 
 async function remove(customer) {
-  const ok = await Dialog.confirm({ title: 'Hapus Pelanggan', text: `${customer.name} akan dihapus.`, confirmLabel: 'Hapus', cancelLabel: 'Batal', tone: 'danger' });
+  const ok = await Dialog.confirm({ title: 'Hapus pelanggan?', text: `${customer.name} akan dihapus dan tidak bisa dikembalikan.`, cancelLabel: 'Tidak, simpan', confirmLabel: 'Ya, Hapus!', tone: 'danger' });
   if (!ok) return;
   try {
     await apiRequest(`/customers/${customer.id}`, { method: 'DELETE' });

@@ -19,9 +19,7 @@
         align-items: center;
         justify-content: center;
         padding: 1rem;
-        background-color: rgb(0 0 0 / 0.5);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        background-color: rgb(24 24 27 / 0.45);
         overscroll-behavior: contain;
         transition: opacity 150ms ease-out;
     }
@@ -37,11 +35,7 @@
         max-height: 90dvh;
         background-color: var(--color-surface);
         border-radius: 1rem;
-        border: 1px solid transparent;
-        box-shadow:
-            0 25px 50px -12px rgb(0 0 0 / 0.25),
-            0 12px 24px -8px rgb(0 0 0 / 0.12),
-            0 0 0 1px rgb(26 24 20 / 0.06);
+        border: 1px solid var(--color-cream-dark);
         overflow: hidden;
     }
 
@@ -143,32 +137,34 @@
 
     /* Confirm modal body */
     .dlg-confirm-body {
-        padding: 1.5rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        padding: 1.5rem 1.5rem 0.5rem;
         text-align: center;
-        gap: 0.75rem;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
     }
 
     .dlg-confirm-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 3rem;
-        height: 3rem;
-        border-radius: 9999px;
-        flex-shrink: 0;
+        display: block;
+        width: 2.5rem;
+        height: 2.5rem;
+        margin: 0 auto 0.75rem;
+        color: #a16207;
     }
 
     .dlg-confirm-icon-danger {
-        background-color: var(--color-danger-soft);
-        color: var(--color-danger);
+        color: #dc2626;
     }
 
-    .dlg-confirm-icon-default {
-        background-color: var(--color-accent-soft);
-        color: var(--color-accent-text);
+    .dlg-confirm-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    .dlg-confirm-body .dlg-desc {
+        margin-top: 0.5rem;
+        color: #52525b;
     }
 
     /* Animations */
@@ -517,13 +513,14 @@
     }
 
     .btn-danger {
-        background-color: var(--color-danger);
-        color: var(--color-fg-inverse);
-        box-shadow: 0 6px 14px -4px color-mix(in oklab, var(--color-danger) 35%, transparent);
+        background-color: #dc2626;
+        color: #fff;
     }
 
-    .btn-danger:hover:enabled {
-        background-color: var(--color-danger-text);
+    @media (hover: hover) {
+        .btn-danger:hover:enabled {
+            background-color: #b91c1c;
+        }
     }
 
     .btn-danger:focus-visible {
@@ -531,18 +528,14 @@
     }
 
     .dlg-confirm-footer {
-        border-top-color: transparent;
-        padding-top: 0.25rem;
+        border-top: 0;
+        padding-block: 1rem 1.5rem;
     }
 
-    .dlg-confirm-footer .btn-secondary {
-        background-color: var(--color-sunken);
-        color: var(--color-fg);
-        border-color: transparent;
-    }
-
-    .dlg-confirm-footer .btn-secondary:hover:enabled {
-        background-color: var(--color-sunken-hover);
+    @media (min-width: 640px) {
+        .dlg-confirm-footer .btn {
+            flex: 1 1 0;
+        }
     }
 
     /* ── Toast Notifications ────────────────────────────────── */
@@ -909,6 +902,18 @@
     .pager-compact { display: inline-block; }
 }
 
+/* Kasir layar penuh (pos-fullscreen.js) */
+html[data-pos-full] #main-sidebar,
+html[data-pos-full] #mobile-sidebar-overlay,
+html[data-pos-full] [data-app-header],
+html[data-pos-full] [data-pos-subtitle] { display: none; }
+@media (min-width: 1024px) {
+    html[data-pos-full] #workspace-content { padding: 1rem; }
+    html[data-pos-full] #section-pos { gap: 1rem; }
+    /* Ruang tambahan dipakai untuk lebih banyak produk per baris, bukan kartu yang melebar. */
+    html[data-pos-full] #pos-catalog-grid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+}
+
 /* Cetak struk: saat struk terbuka, hanya kertas struknya yang tercetak. */
 @media print {
   body:has(#receipt-modal:not(.hidden)) * { visibility: hidden; }
@@ -916,5 +921,5 @@
   body:has(#receipt-modal:not(.hidden)) #receipt-paper * { visibility: visible; color: #000; }
   #receipt-modal:not(.hidden), #receipt-modal:not(.hidden) * { position: static; overflow: visible; max-height: none; transform: none; }
   body:has(#receipt-modal:not(.hidden)) > *:not(#receipt-modal) { display: none; }
-  #receipt-paper { width: 100%; border: 0; padding: 0; background: var(--color-surface); }
+  #receipt-paper { display: block; width: 100%; border: 0; padding: 0; background: #fff; }
 }

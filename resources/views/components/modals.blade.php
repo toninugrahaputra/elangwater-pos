@@ -85,32 +85,36 @@
 <!-- MODAL 2: PRINT STRUK PREVIEW -->
 <x-dialog id="receipt-modal" title="Pratinjau Struk" size="confirm" onclose="closeReceiptModal()">
     <div class="dlg-body">
-        <!-- Struk Paper Mockup -->
-        <div id="receipt-paper" data-width-mm="{{ config('pos.receipt_width_mm') }}" class="border border-line-strong p-4 bg-canvas rounded-xl text-fg-secondary text-[11px] font-mono space-y-2">
-            <div class="text-center border-b border-dashed border-line-strong pb-2">
-                <p class="font-bold text-xs uppercase">{{ config('pos.store_name') }}</p>
-                <p id="rec-cancelled" class="font-bold" hidden>*** DIBATALKAN ***</p>
-            </div>
-            <div class="space-y-1">
-                <p>No: <span id="rec-no">-</span></p>
-                <p>Tgl: <span id="rec-date">-</span></p>
-                <p>Ksr: <span id="rec-cashier">{{ auth()->user()?->name ?? '-' }}</span></p>
-                <p>Cust: <span id="rec-customer">-</span></p>
-                <p id="rec-delivery" hidden></p>
-            </div>
-            <div class="border-t border-b border-dashed border-line-strong py-1 space-y-1" id="rec-items">
-                <!-- loaded dynamically -->
-            </div>
-            <div class="text-end space-y-0.5">
-                <p>Subtotal: <span id="rec-subtotal">Rp 0</span></p>
-                <p>Diskon: <span id="rec-discount">Rp 0</span></p>
-                <p class="font-bold">Total: <span id="rec-total">Rp 0</span></p>
-                <p>Metode: <span id="rec-method">-</span></p>
-                <p>Bayar: <span id="rec-paid">Rp 0</span></p>
-                <p>Kembali: <span id="rec-change">Rp 0</span></p>
-            </div>
-            <div class="text-center border-t border-dashed border-line-strong pt-2 text-[10px]">
-                <p class="font-bold">TERIMA KASIH</p>
+        <!-- Isi struk. Gayanya RECEIPT_CSS di resources/js/sales.js, sama untuk pratinjau dan cetak. -->
+        <div id="receipt-paper" data-width-mm="{{ config('pos.receipt_width_mm') }}" class="border border-zinc-300 p-4 bg-white rounded-xl flex justify-center">
+            <div class="rcp">
+                <div class="rcp-head">
+                    <img src="{{ asset('images/logo-struk.png') }}" width="800" height="278" alt="{{ config('pos.store_name') }}">
+                    @if (config('pos.store_address'))
+                        <p>{{ config('pos.store_address') }}</p>
+                    @endif
+                    <p id="rec-cancelled" class="rcp-bold" hidden>*** DIBATALKAN ***</p>
+                </div>
+                <div class="rcp-info">
+                    <p id="rec-no">-</p>
+                    <p class="rcp-row"><span id="rec-date">-</span><span>Kasir: <span id="rec-cashier">-</span></span></p>
+                    <p>Pelanggan: <span id="rec-customer"></span></p>
+                    <p id="rec-delivery" hidden></p>
+                </div>
+                <div class="rcp-items">
+                    <div class="rcp-item rcp-bold"><span>BARANG</span><span>QTY</span><span>HARGA</span><span>TOTAL</span></div>
+                    <div id="rec-items"></div>
+                </div>
+                <div>
+                    <p class="rcp-row"><span>SUBTOTAL</span><span id="rec-subtotal"></span></p>
+                    <p class="rcp-row" id="rec-discount-row" hidden><span>DISKON <span id="rec-discount-percent"></span></span><span id="rec-discount"></span></p>
+                    <p class="rcp-row rcp-total"><span>TOTAL</span><span id="rec-total"></span></p>
+                    <p class="rcp-row"><span id="rec-method"></span><span id="rec-paid"></span></p>
+                    <p class="rcp-row" id="rec-change-row" hidden><span>KEMBALI</span><span id="rec-change"></span></p>
+                </div>
+                <div class="rcp-foot">
+                    <p>Terima kasih sudah berbelanja<br>di {{ config('pos.store_name') }}!</p>
+                </div>
             </div>
         </div>
     </div>

@@ -103,7 +103,7 @@
                             <input type="number" id="new-prod-wholesale" name="wholesale_price" min="0" step="0.01" required placeholder="0" class="field-input text-end tabular-nums">
                             <p id="new-prod-wholesale-error" data-error-for="wholesale_price" class="field-error hidden"></p>
                         </div>
-                        <div class="field sm:col-span-2 sm:max-w-[calc(50%-0.625rem)]">
+                        <div class="field">
                             <label class="field-label" for="new-prod-min-stock">Stok Minimum</label>
                             <input type="number" id="new-prod-min-stock" name="minimum_stock" min="0" step="1" value="0" aria-describedby="new-prod-min-stock-hint" data-base-describedby="new-prod-min-stock-hint" class="field-input text-end tabular-nums">
                             <p id="new-prod-min-stock-hint" class="field-hint">Sistem memberi peringatan saat stok mencapai angka ini.</p>
@@ -122,7 +122,7 @@
                         <p class="text-xs text-fg-subtle">Opsional. JPG, PNG, atau WebP. Foto besar dikecilkan otomatis.</p>
                     </div>
                     <div class="space-y-4" role="group" aria-labelledby="new-prod-image-label">
-                        <div class="aspect-square w-full max-w-56 mx-auto rounded-xl bg-canvas overflow-hidden flex items-center justify-center text-fg-subtle media-outline">
+                        <div class="aspect-square w-full sm:max-w-sm lg:max-w-none mx-auto rounded-xl bg-cream overflow-hidden flex items-center justify-center text-zinc-400 media-outline">
                             <img id="new-prod-image-preview" alt="Pratinjau gambar produk" class="w-full h-full object-contain bg-white" hidden>
                             <span id="new-prod-image-placeholder" class="flex flex-col items-center gap-2">
                                 <i data-lucide="image" class="w-8 h-8"></i>

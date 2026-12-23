@@ -399,7 +399,7 @@
                                     <td class="py-2.5 px-3 font-mono font-bold">${escRep(p.invoice_number)}</td>
                                     <td class="py-2.5 px-3 font-semibold">${escRep(p.supplier?.name || '-')}</td>
                                     <td class="py-2.5 px-3">${escRep((p.purchase_date || '-').slice(0, 10))}</td>
-                                    <td class="py-2.5 px-3">${escRep(p.status)}</td>
+                                    <td class="py-2.5 px-3">${escRep(window.purchaseStatusLabel(p.status))}</td>
                                     <td class="py-2.5 px-3 text-right font-bold">Rp ${Number(p.total || 0).toLocaleString('id-ID')}</td>
                                 </tr>
                             `).join('')}

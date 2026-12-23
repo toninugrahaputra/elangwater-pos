@@ -8,8 +8,8 @@
             <h2 class="text-2xl font-extrabold tracking-tight">Manajemen Supplier / Vendor</h2>
             <p class="text-fg-subtle text-sm mt-0.5">Daftar pabrik kemasan, distributor galon kosong, atau vendor operasional.</p>
         </div>
-        <button type="button" onclick="openAddSupplierModal()" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="suppliers.create">
-            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Supplier
+        <button type="button" onclick="openAddSupplierModal()" class="btn btn-primary btn-icon-start shrink-0" data-permission="suppliers.create">
+            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Tambah Supplier
         </button>
     </div>
     <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">

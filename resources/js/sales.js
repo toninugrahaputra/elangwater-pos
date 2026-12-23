@@ -26,52 +26,90 @@ export function saleTotals(lines, discountPercent) {
 }
 
 // --- Struk ---
+const amount = (value) => rupiah(value).slice(3); // tanpa "Rp", untuk kolom tabel
+
 export function showReceipt(sale) {
+  const discounted = Number(sale.discount) > 0;
   el('rec-no').textContent = sale.invoice_number;
   el('rec-date').textContent = dateTime(sale.created_at);
   el('rec-cashier').textContent = sale.cashier ?? '-';
   el('rec-customer').textContent = sale.customer?.name ?? 'Pelanggan Umum';
-  el('rec-method').textContent = METHOD_LABEL[sale.payment_method] ?? sale.payment_method;
   el('rec-delivery').hidden = !sale.delivery;
   el('rec-delivery').textContent = sale.delivery ? `Kirim: ${sale.delivery.number}, ${sale.delivery.recipient_name}, ${sale.delivery.address}` : '';
   el('rec-cancelled').hidden = sale.status !== 'cancelled';
   el('rec-items').innerHTML = sale.items.map((i) => `
-    <div>
-      <p>${esc(i.name)}</p>
-      <div class="flex justify-between"><span>${esc(i.qty)} ${esc(i.unit ?? '')} x ${rupiah(i.unit_price)}${i.promo_name ? ` (${esc(i.promo_name)})` : ''}</span><span>${rupiah(i.total)}</span></div>
-    </div>`).join('');
+    <div class="rcp-item"><span>${esc(i.name)}${i.promo_name ? ` (${esc(i.promo_name)})` : ''}</span><span>${esc(i.qty)} ${esc(i.unit ?? '')}</span><span>${amount(i.unit_price)}</span><span>${amount(i.total)}</span></div>`).join('');
   el('rec-subtotal').textContent = rupiah(sale.subtotal);
-  el('rec-discount').textContent = Number(sale.discount) > 0 ? `-${rupiah(sale.discount)} (${Number(sale.discount_percent)}%)` : rupiah(0);
+  el('rec-discount-row').hidden = !discounted;
+  el('rec-discount-percent').textContent = `(${Number(sale.discount_percent)}%)`;
+  el('rec-discount').textContent = `-${rupiah(sale.discount)}`;
   el('rec-total').textContent = rupiah(sale.total);
+  el('rec-method').textContent = (METHOD_LABEL[sale.payment_method] ?? sale.payment_method).toUpperCase();
   el('rec-paid').textContent = rupiah(sale.paid_amount);
+  el('rec-change-row').hidden = sale.payment_method !== 'cash';
   el('rec-change').textContent = rupiah(sale.change_amount);
   el('receipt-modal').classList.remove('hidden');
+  fitPreview();
+}
+
+/*
+ * Satu gaya untuk pratinjau dan cetak, supaya yang terlihat sama dengan yang keluar dari printer.
+ * Kertas 58 mm: nama barang di baris sendiri. Kertas 80 mm: semua kolom dalam satu baris.
+ */
+const RECEIPT_CSS = `
+  .rcp { color: #000; font: 10px/1.4 Consolas, Menlo, 'DejaVu Sans Mono', 'Courier New', monospace; overflow-wrap: anywhere; }
+  .rcp * { box-sizing: border-box; margin: 0; padding: 0; }
+  .rcp [hidden] { display: none; }
+  .rcp > div { padding: 1.5mm 0; }
+  .rcp > div + div { border-top: 1px dashed #000; }
+  .rcp > .rcp-info { border-top: 0; padding-top: 0; }
+  .rcp-head, .rcp-foot { text-align: center; }
+  .rcp-head img { display: block; width: 100%; max-width: 34mm; height: auto; margin: 0 auto 1.5mm; }
+  .rcp-bold { font-weight: 700; }
+  .rcp-row { display: flex; justify-content: space-between; gap: 2mm; }
+  .rcp-row > :last-child { text-align: right; }
+  .rcp-total { font-size: 1.5em; font-weight: 700; }
+  .rcp-total > :last-child { white-space: nowrap; }
+  .rcp-item { display: grid; grid-template-columns: 1fr 1fr 1.1fr; column-gap: 1.5mm; }
+  .rcp-item > :first-child { grid-column: 1 / -1; }
+  .rcp-item > :nth-child(n + 3) { text-align: right; }
+  #rec-items > .rcp-item { margin-top: 0.8mm; }
+  .rcp-wide .rcp-item { grid-template-columns: minmax(0, 1fr) 8ch 8ch 9ch; }
+  .rcp-wide .rcp-item > :first-child { grid-column: auto; }`;
+
+const RECEIPT_MARGIN = 5; // mm, kiri dan kanan
+const paperWidth = () => Number(el('receipt-paper').dataset.widthMm) || 80;
+const isWide = () => paperWidth() >= 70;
+
+/** Pratinjau memakai lebar isi yang sama dengan kertasnya, lalu diperbesar agar mudah dibaca. */
+function fitPreview() {
+  if (!el('receipt-style')) {
+    const style = document.createElement('style');
+    style.id = 'receipt-style';
+    style.textContent = RECEIPT_CSS;
+    document.head.append(style);
+  }
+  const paper = el('receipt-paper');
+  const content = paper.querySelector('.rcp');
+  const mm = paperWidth() - RECEIPT_MARGIN * 2;
+  const room = paper.clientWidth - 32; // padding p-4
+  paper.classList.toggle('rcp-wide', isWide());
+  content.style.width = `${mm}mm`;
+  content.style.flexShrink = '0';
+  content.style.zoom = room > 0 ? String(Math.min(room / (mm * 96 / 25.4), 1.6)) : '1';
 }
 
 /*
  * Struk dicetak dari iframe berisi kertas struk saja, supaya ukuran halamannya bukan A4.
  * @page tidak mengenal tinggi otomatis bila lebarnya ditentukan, jadi tinggi isi diukur dulu.
  */
-const RECEIPT_CSS = `
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { padding: 3mm 5mm; color: #000; background: #fff; font: 10px/1.35 'Courier New', Courier, monospace; overflow-wrap: anywhere; }
-  [hidden] { display: none; }
-  body > div { padding: 1.5mm 0; }
-  body > div + div { border-top: 1px dashed #000; }
-  .text-center { text-align: center; }
-  .text-end { text-align: right; }
-  .font-bold { font-weight: 700; }
-  .uppercase { text-transform: uppercase; font-size: 12px; }
-  .flex { display: flex; justify-content: space-between; gap: 2mm; }
-  .flex > :last-child { white-space: nowrap; }`;
-
 window.printReceipt = () => {
   const paper = el('receipt-paper');
-  const width = Number(paper.dataset.widthMm) || 58;
+  const width = paperWidth();
   printDocument({
     title: el('rec-no').textContent,
-    css: RECEIPT_CSS,
-    html: paper.innerHTML,
+    css: `body { margin: 0; padding: 3mm ${RECEIPT_MARGIN}mm; background: #fff; }${RECEIPT_CSS}`,
+    html: `<div class="${isWide() ? 'rcp-wide' : ''}"><div class="rcp">${paper.querySelector('.rcp').innerHTML}</div></div>`,
     width: `${width}mm`,
     // Tinggi minimal sedikit di atas lebar: halaman yang lebih pendek dari lebarnya dianggap lanskap.
     pageRule: (px) => `@page { size: ${width}mm ${Math.max(Math.ceil(px * 25.4 / 96) + 2, width + 1)}mm; margin: 0; }`,
