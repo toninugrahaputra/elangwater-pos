@@ -20,13 +20,13 @@ export const isCashReport = (report) => report in REPORTS;
 
 const table = (heads, body, foot = '') => `
   <table class="w-full min-w-[480px] text-left border-collapse text-xs">
-    <thead><tr class="border-b border-cream-dark font-bold text-zinc-500 bg-cream/40">${heads.map((h, i) => `<th class="py-2.5 px-3 ${i ? 'text-right' : ''}">${h}</th>`).join('')}</tr></thead>
+    <thead><tr class="border-b border-line font-bold text-fg-subtle bg-canvas/40">${heads.map((h, i) => `<th class="py-2.5 px-3 ${i ? 'text-right' : ''}">${h}</th>`).join('')}</tr></thead>
     <tbody>${body}</tbody>${foot}
   </table>`;
-const line = (cells, strong = false) => `<tr class="border-b border-cream/50 ${strong ? 'bg-cream/40 font-bold' : ''}">${cells.map((c, i) => `<td class="py-2.5 px-3 ${i ? 'text-right tabular-nums whitespace-nowrap' : 'font-bold'}">${c}</td>`).join('')}</tr>`;
+const line = (cells, strong = false) => `<tr class="border-b border-canvas/50 ${strong ? 'bg-canvas/40 font-bold' : ''}">${cells.map((c, i) => `<td class="py-2.5 px-3 ${i ? 'text-right tabular-nums whitespace-nowrap' : 'font-bold'}">${c}</td>`).join('')}</tr>`;
 // Di tfoot supaya tetap tampil di setiap halaman pagination.
 const total = (cells) => `<tfoot>${line(cells, true)}</tfoot>`;
-const note = (text) => `<p class="text-xs text-zinc-500 mt-3">${text}</p>`;
+const note = (text) => `<p class="text-xs text-fg-subtle mt-3">${text}</p>`;
 const sum = (rows, key) => rows.reduce((cents, r) => cents + Math.round(Number(r[key]) * 100), 0) / 100;
 
 export async function cashReportHtml(report, from, to) {
@@ -55,23 +55,23 @@ function renderBalances(balances) {
   Object.entries(balances).forEach(([account, b]) => {
     const closing = el(`cash-${account}-closing`);
     closing.textContent = rupiah(b.closing);
-    closing.classList.toggle('text-red-600', Number(b.closing) < 0);
+    closing.classList.toggle('text-danger-text', Number(b.closing) < 0);
     el(`cash-${account}-detail`).textContent = `Awal ${rupiah(b.opening)}, masuk ${rupiah(b.in)}, keluar ${rupiah(b.out)}`;
   });
 }
 
 function rowHtml(r) {
   const incoming = r.type === 'in';
-  const color = r.cancelled ? 'text-zinc-400 line-through' : incoming ? 'text-green-700' : 'text-red-600';
+  const color = r.cancelled ? 'text-fg-subtle line-through' : incoming ? 'text-success-text' : 'text-danger-text';
   return `
     <tr>
       <td class="py-3 px-4 whitespace-nowrap">${esc(dateLabel(r.date))}</td>
       <td class="py-3 px-4 font-mono font-bold whitespace-nowrap">${esc(r.number)}</td>
-      <td class="py-3 px-4"><span class="font-bold">${esc(r.category)}</span>${r.description ? `<p class="text-zinc-600">${esc(r.description)}</p>` : ''}${r.cancelled ? `<p class="text-red-600">Dibatalkan: ${esc(r.cancel_reason)}</p>` : ''}</td>
+      <td class="py-3 px-4"><span class="font-bold">${esc(r.category)}</span>${r.description ? `<p class="text-fg-muted">${esc(r.description)}</p>` : ''}${r.cancelled ? `<p class="text-danger-text">Dibatalkan: ${esc(r.cancel_reason)}</p>` : ''}</td>
       <td class="py-3 px-4">${ACCOUNTS[r.account]}</td>
-      <td class="py-3 px-4 text-zinc-600">${esc(r.user)}</td>
+      <td class="py-3 px-4 text-fg-muted">${esc(r.user)}</td>
       <td class="py-3 px-4 text-right font-bold tabular-nums whitespace-nowrap ${color}">${incoming ? '+' : '-'}${rupiah(r.amount)}</td>
-      <td class="py-3 px-4 text-right">${r.manual_id && !r.cancelled && can('cash-transactions.delete') ? `<button type="button" data-cancel="${r.manual_id}" data-number="${esc(r.number)}" class="text-red-600 hover:underline font-bold text-xs">Batalkan</button>` : ''}</td>
+      <td class="py-3 px-4 text-right">${r.manual_id && !r.cancelled && can('cash-transactions.delete') ? `<button type="button" data-cancel="${r.manual_id}" data-number="${esc(r.number)}" class="text-danger-text hover:underline font-bold text-xs">Batalkan</button>` : ''}</td>
     </tr>`;
 }
 
@@ -84,11 +84,11 @@ async function load() {
     const json = await apiRequest(`/cash-transactions?${params}`);
     if (request !== state.request) return;
     renderBalances(json.balances);
-    body.innerHTML = json.data.map(rowHtml).join('') || '<tr><td colspan="7" class="py-10 text-center text-sm text-zinc-500">Tidak ada transaksi pada pilihan ini.</td></tr>';
+    body.innerHTML = json.data.map(rowHtml).join('') || '<tr><td colspan="7" class="py-10 text-center text-sm text-fg-subtle">Tidak ada transaksi pada pilihan ini.</td></tr>';
     renderServerPager(el('cash-pagination'), json.meta, { noun: 'transaksi', onPage: (page) => { state.page = page; load(); } });
   } catch (error) {
     if (request !== state.request) return;
-    body.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-red-600">Gagal memuat data: ${esc(error.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-danger-text">Gagal memuat data: ${esc(error.message)}</td></tr>`;
     renderServerPager(el('cash-pagination'), null);
   }
 }

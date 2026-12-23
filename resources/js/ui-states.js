@@ -8,7 +8,7 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
 ));
 
 const BAR_WIDTHS = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-1/3'];
-const BAR = 'h-3 rounded bg-cream-dark';
+const BAR = 'h-3 rounded bg-sunken';
 const PULSE = 'animate-pulse motion-reduce:animate-none';
 const SR_LOADING = '<span class="sr-only">Memuat data...</span>';
 
@@ -31,11 +31,11 @@ function skeletonRows(cols, rows = 5) {
 
 function skeletonCards(count = 8) {
   const card = `
-    <div class="bg-white border border-cream-dark p-3 rounded-2xl space-y-3 ${PULSE}" aria-hidden="true">
-      <div class="w-full aspect-square rounded-xl bg-cream-dark"></div>
+    <div class="bg-white border border-line p-3 rounded-2xl space-y-3 ${PULSE}" aria-hidden="true">
+      <div class="w-full aspect-square rounded-xl bg-sunken"></div>
       <div class="${BAR} w-1/3"></div>
       <div class="${BAR} w-5/6"></div>
-      <div class="flex justify-between pt-2 border-t border-cream-dark/50">
+      <div class="flex justify-between pt-2 border-t border-line/50">
         <div class="${BAR} w-1/3"></div>
         <div class="${BAR} w-1/4"></div>
       </div>
@@ -44,14 +44,14 @@ function skeletonCards(count = 8) {
 }
 
 function messageBlock({ icon, title, text, tone = 'muted' }) {
-  const iconBox = tone === 'error' ? 'bg-red-50 text-red-500' : 'bg-cream-dark text-zinc-400';
+  const iconBox = tone === 'error' ? 'bg-danger-soft text-danger-text' : 'bg-sunken text-fg-subtle';
   return `
     <div class="flex flex-col items-center justify-center text-center py-10 px-4 gap-1">
       <div class="w-12 h-12 rounded-full ${iconBox} flex items-center justify-center mb-2">
         <i data-lucide="${icon}" class="w-6 h-6"></i>
       </div>
-      <p class="text-sm font-bold text-zinc-700">${esc(title)}</p>
-      ${text ? `<p class="text-xs text-zinc-500 max-w-xs">${esc(text)}</p>` : ''}
+      <p class="text-sm font-bold text-fg-secondary">${esc(title)}</p>
+      ${text ? `<p class="text-xs text-fg-subtle max-w-xs">${esc(text)}</p>` : ''}
     </div>`;
 }
 

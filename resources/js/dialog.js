@@ -286,7 +286,7 @@ function renderFieldControl(f, value) {
 
   return `
     <div class="field">
-      <label class="field-label" for="${id}">${esc(f.label)}${f.required ? ' <span class="text-red-500" aria-hidden="true">*</span>' : ''}</label>
+      <label class="field-label" for="${id}">${esc(f.label)}${f.required ? ' <span class="text-danger-text" aria-hidden="true">*</span>' : ''}</label>
       ${control}
       ${hintId ? `<p id="${hintId}" class="field-hint">${esc(f.hint)}</p>` : ''}
       <p id="${errorId}" data-error-for="${esc(f.name)}" class="field-error hidden"></p>

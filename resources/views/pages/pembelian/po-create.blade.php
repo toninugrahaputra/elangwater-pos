@@ -8,8 +8,8 @@
             <span>Kembali ke Pre-Order Pembelian</span>
         </a>
         <div class="space-y-1">
-            <h2 class="text-2xl font-extrabold tracking-tight text-zinc-900">Buat Pre-Order Pembelian</h2>
-            <p class="text-zinc-500 text-sm">Tambahkan satu atau beberapa barang ke dalam satu faktur pembelian supplier.</p>
+            <h2 class="text-2xl font-extrabold tracking-tight text-fg">Buat Pre-Order Pembelian</h2>
+            <p class="text-fg-subtle text-sm">Tambahkan satu atau beberapa barang ke dalam satu faktur pembelian supplier.</p>
         </div>
     </header>
 
@@ -19,19 +19,19 @@
         <!-- Informasi Pembelian -->
         <section class="surface-card p-6 sm:p-7 space-y-6">
             <div class="space-y-1">
-                <h3 class="text-base font-extrabold text-zinc-900">Informasi Pembelian</h3>
-                <p class="text-xs text-zinc-500">Tentukan supplier, gudang tujuan, tanggal transaksi, dan status awal.</p>
+                <h3 class="text-base font-extrabold text-fg">Informasi Pembelian</h3>
+                <p class="text-xs text-fg-subtle">Tentukan supplier, gudang tujuan, tanggal transaksi, dan status awal.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-5">
                 <div class="field">
-                    <label class="field-label" for="po-supplier">Supplier <span class="text-red-500" aria-hidden="true">*</span></label>
+                    <label class="field-label" for="po-supplier">Supplier <span class="text-danger-text" aria-hidden="true">*</span></label>
                     <select id="po-supplier" name="supplier_id" required class="field-input">
                         <option value="">Memuat supplier...</option>
                     </select>
                     <p id="po-supplier-error" data-error-for="supplier_id" class="field-error hidden"></p>
                 </div>
                 <div class="field">
-                    <label class="field-label" for="po-warehouse">Gudang Tujuan <span class="text-red-500" aria-hidden="true">*</span></label>
+                    <label class="field-label" for="po-warehouse">Gudang Tujuan <span class="text-danger-text" aria-hidden="true">*</span></label>
                     <select id="po-warehouse" name="warehouse_id" required class="field-input">
                         <option value="">Memuat gudang...</option>
                     </select>
@@ -52,7 +52,7 @@
                     <p id="po-invoice-error" data-error-for="invoice_number" class="field-error hidden"></p>
                 </div>
                 <div class="field">
-                    <label class="field-label" for="po-date">Tanggal PO <span class="text-red-500" aria-hidden="true">*</span></label>
+                    <label class="field-label" for="po-date">Tanggal PO <span class="text-danger-text" aria-hidden="true">*</span></label>
                     <input type="date" id="po-date" name="purchase_date" required class="field-input">
                     <p id="po-date-error" data-error-for="purchase_date" class="field-error hidden"></p>
                 </div>
@@ -69,8 +69,8 @@
         <section class="surface-card p-6 sm:p-7 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div class="space-y-1">
-                    <h3 class="text-base font-extrabold text-zinc-900">Daftar Barang</h3>
-                    <p class="text-xs text-zinc-500">Tambahkan setiap produk beserta jumlah dan harga beli satuannya.</p>
+                    <h3 class="text-base font-extrabold text-fg">Daftar Barang</h3>
+                    <p class="text-xs text-fg-subtle">Tambahkan setiap produk beserta jumlah dan harga beli satuannya.</p>
                 </div>
                 <button type="button" id="po-add-row" class="btn btn-secondary btn-icon-start w-full sm:w-auto shrink-0">
                     <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
@@ -80,7 +80,7 @@
             <p id="po-items-error" data-error-for="items" class="field-error hidden"></p>
 
             <div>
-                <div class="hidden md:grid md:grid-cols-12 md:gap-4 px-2 pb-2 text-xs font-bold uppercase tracking-wider text-zinc-500 border-b border-cream-dark" aria-hidden="true">
+                <div class="hidden md:grid md:grid-cols-12 md:gap-4 px-2 pb-2 text-xs font-bold uppercase tracking-wider text-fg-subtle border-b border-line" aria-hidden="true">
                     <span class="md:col-span-5">Produk</span>
                     <span class="md:col-span-2 text-end">Qty</span>
                     <span class="md:col-span-2 text-end">Harga Beli (Rp)</span>
@@ -96,8 +96,8 @@
         <!-- Ringkasan Biaya -->
         <section class="surface-card p-6 sm:p-7 space-y-6">
             <div class="space-y-1">
-                <h3 class="text-base font-extrabold text-zinc-900">Ringkasan Biaya</h3>
-                <p class="text-xs text-zinc-500">Total pasti tetap dihitung ulang oleh server saat disimpan.</p>
+                <h3 class="text-base font-extrabold text-fg">Ringkasan Biaya</h3>
+                <p class="text-xs text-fg-subtle">Total pasti tetap dihitung ulang oleh server saat disimpan.</p>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5 min-w-0">
@@ -113,21 +113,21 @@
                     </div>
                 </div>
                 <div class="lg:col-span-5 surface-inset p-5 space-y-2.5 text-sm min-w-0">
-                    <div class="flex justify-between gap-4 text-zinc-600">
+                    <div class="flex justify-between gap-4 text-fg-muted">
                         <span>Subtotal Barang</span>
                         <span id="po-subtotal" class="font-semibold tabular-nums">Rp 0</span>
                     </div>
-                    <div class="flex justify-between gap-4 text-zinc-600">
+                    <div class="flex justify-between gap-4 text-fg-muted">
                         <span>Diskon</span>
                         <span id="po-summary-discount" class="font-semibold tabular-nums">Rp 0</span>
                     </div>
-                    <div class="flex justify-between gap-4 text-zinc-600">
+                    <div class="flex justify-between gap-4 text-fg-muted">
                         <span>Pajak</span>
                         <span id="po-summary-tax" class="font-semibold tabular-nums">Rp 0</span>
                     </div>
-                    <div class="border-t border-zinc-200/80 pt-3 flex justify-between items-baseline gap-4">
-                        <span class="font-bold text-zinc-900">Perkiraan Total</span>
-                        <span id="po-grand-total" class="text-xl font-black text-zinc-900 tabular-nums">Rp 0</span>
+                    <div class="border-t border-line/80 pt-3 flex justify-between items-baseline gap-4">
+                        <span class="font-bold text-fg">Perkiraan Total</span>
+                        <span id="po-grand-total" class="text-xl font-black text-fg tabular-nums">Rp 0</span>
                     </div>
                 </div>
             </div>
@@ -135,7 +135,7 @@
 
         <!-- Action Bar -->
         <div class="surface-card form-actions-bar px-6 py-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p class="text-xs text-zinc-500 text-center sm:text-start">Kolom bertanda <span class="text-red-500 font-bold" aria-hidden="true">*</span> wajib diisi.</p>
+            <p class="text-xs text-fg-subtle text-center sm:text-start">Kolom bertanda <span class="text-danger-text font-bold" aria-hidden="true">*</span> wajib diisi.</p>
             <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-3">
                 <a href="{{ route('pembelian.po') }}" class="btn btn-secondary">Batal</a>
                 <button type="submit" id="po-submit" class="btn btn-primary btn-icon-start">

@@ -6,14 +6,14 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Multi Gudang / Cabang Depo</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Pantau dan kelola multi gudang fisik penyimpanan air minum Anda.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Pantau dan kelola multi gudang fisik penyimpanan air minum Anda.</p>
         </div>
         <button type="button" onclick="masterOpenCreate()" class="btn btn-primary btn-icon-start shrink-0" data-permission="warehouses.create">
             <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Tambah Gudang Baru
         </button>
     </div>
-    <div class="bg-white border border-cream-dark rounded-xl p-4 flex items-center gap-3">
-        <i data-lucide="search" class="w-4 h-4 text-zinc-400"></i>
+    <div class="bg-white border border-line rounded-xl p-4 flex items-center gap-3">
+        <i data-lucide="search" class="w-4 h-4 text-fg-faint"></i>
         <input id="master-search" type="search" placeholder="Cari nama, kode, atau PIC..." class="w-full bg-transparent text-sm focus:outline-none" autocomplete="off">
     </div>
 

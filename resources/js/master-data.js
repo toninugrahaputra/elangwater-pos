@@ -9,8 +9,8 @@ import { renderServerPager, tablePageSize } from './pagination.js';
 const can = (permission) => Array.isArray(window.userPermissions) && window.userPermissions.includes(permission);
 
 const actionButtons = (cfg, row) => `
-  ${can(`${cfg.perm}.edit`) ? `<button type="button" onclick="masterEdit(${row.id})" class="text-primary-dark hover:underline font-bold text-xs">Ubah</button>` : ''}
-  ${can(`${cfg.perm}.delete`) ? `<button type="button" onclick="masterDelete(${row.id})" class="text-red-500 hover:text-red-700 font-bold text-xs ml-2">Hapus</button>` : ''}
+  ${can(`${cfg.perm}.edit`) ? `<button type="button" onclick="masterEdit(${row.id})" class="text-accent-text hover:underline font-bold text-xs">Ubah</button>` : ''}
+  ${can(`${cfg.perm}.delete`) ? `<button type="button" onclick="masterDelete(${row.id})" class="text-danger-text hover:text-danger-text font-bold text-xs ml-2">Hapus</button>` : ''}
 `;
 
 const ENTITIES = {
@@ -23,7 +23,7 @@ const ENTITIES = {
     row: (cfg, r) => `
       <tr>
         <td class="py-3 px-4 font-semibold">${esc(r.name)}</td>
-        <td class="py-3 px-4 text-zinc-500">${esc(r.description || '-')}</td>
+        <td class="py-3 px-4 text-fg-subtle">${esc(r.description || '-')}</td>
         <td class="py-3 px-4">${esc(r.products_count ?? 0)}</td>
         <td class="py-3 px-4 text-right">${actionButtons(cfg, r)}</td>
       </tr>`,
@@ -37,7 +37,7 @@ const ENTITIES = {
     row: (cfg, r) => `
       <tr>
         <td class="py-3 px-4 font-semibold">${esc(r.name)}</td>
-        <td class="py-3 px-4 text-zinc-500">${esc(r.description || '-')}</td>
+        <td class="py-3 px-4 text-fg-subtle">${esc(r.description || '-')}</td>
         <td class="py-3 px-4">${esc(r.products_count ?? 0)}</td>
         <td class="py-3 px-4 text-right">${actionButtons(cfg, r)}</td>
       </tr>`,
@@ -51,7 +51,7 @@ const ENTITIES = {
     row: (cfg, r) => `
       <tr>
         <td class="py-3 px-4 font-semibold">${esc(r.name)}</td>
-        <td class="py-3 px-4 text-zinc-500">${esc(r.symbol)}</td>
+        <td class="py-3 px-4 text-fg-subtle">${esc(r.symbol)}</td>
         <td class="py-3 px-4 text-right">${actionButtons(cfg, r)}</td>
       </tr>`,
   },
@@ -65,16 +65,16 @@ const ENTITIES = {
       { name: 'phone', label: 'Telepon', type: 'text', max: 20 },
     ],
     row: (cfg, r) => `
-      <div class="bg-white border border-cream-dark p-5 rounded-2xl shadow-sm space-y-3">
+      <div class="bg-white border border-line p-5 rounded-2xl shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-zinc-400 font-mono">${esc(r.code)}</span>
-          <i data-lucide="home" class="w-5 h-5 text-primary-dark"></i>
+          <span class="text-xs font-bold text-fg-subtle font-mono">${esc(r.code)}</span>
+          <i data-lucide="home" class="w-5 h-5 text-accent-text"></i>
         </div>
         <h3 class="font-extrabold text-base">${esc(r.name)}</h3>
-        <p class="text-xs text-zinc-500">${esc(r.address || '-')}</p>
-        <div class="border-t border-cream-dark pt-3 text-xs space-y-1 text-zinc-500 font-semibold">
-          <div class="flex justify-between"><span>PIC</span><span class="text-zinc-700">${esc(r.pic || '-')}</span></div>
-          <div class="flex justify-between"><span>Telepon</span><span class="text-zinc-700">${esc(r.phone || '-')}</span></div>
+        <p class="text-xs text-fg-subtle">${esc(r.address || '-')}</p>
+        <div class="border-t border-line pt-3 text-xs space-y-1 text-fg-subtle font-semibold">
+          <div class="flex justify-between"><span>PIC</span><span class="text-fg-secondary">${esc(r.pic || '-')}</span></div>
+          <div class="flex justify-between"><span>Telepon</span><span class="text-fg-secondary">${esc(r.phone || '-')}</span></div>
         </div>
         <div class="text-right">${actionButtons(cfg, r)}</div>
       </div>`,

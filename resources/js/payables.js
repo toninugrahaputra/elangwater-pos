@@ -27,13 +27,13 @@ const formatDate = (iso) => {
 const state = { page: 1, meta: null, rows: [], supplierId: '', status: '', search: '', payingId: null };
 
 function statusBadge(row) {
-  if (row.is_overdue) return '<span class="px-2 py-0.5 bg-red-100 text-red-700 rounded font-bold text-[10px]">Terlambat</span>';
-  if (row.payment_status === 'partial') return '<span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded font-bold text-[10px]">Dicicil</span>';
-  return '<span class="px-2 py-0.5 bg-zinc-100 text-zinc-700 rounded font-bold text-[10px]">Belum dibayar</span>';
+  if (row.is_overdue) return '<span class="px-2 py-0.5 bg-danger-soft text-danger-text rounded font-bold text-[10px]">Terlambat</span>';
+  if (row.payment_status === 'partial') return '<span class="px-2 py-0.5 bg-warning-soft text-warning-text rounded font-bold text-[10px]">Dicicil</span>';
+  return '<span class="px-2 py-0.5 bg-sunken text-fg-secondary rounded font-bold text-[10px]">Belum dibayar</span>';
 }
 
 function message(container, text, columns) {
-  container.innerHTML = `<tr><td colspan="${columns}" class="py-8 text-center text-sm text-zinc-500">${text}</td></tr>`;
+  container.innerHTML = `<tr><td colspan="${columns}" class="py-8 text-center text-sm text-fg-subtle">${text}</td></tr>`;
 }
 
 async function loadSummary() {
@@ -56,11 +56,11 @@ async function loadSummary() {
     }
     body.innerHTML = data.suppliers.map((s) => `
       <tr>
-        <td class="py-3 px-4 font-semibold">${esc(s.supplier_name)} <span class="text-zinc-400 font-mono text-[10px]">${esc(s.supplier_code)}</span></td>
+        <td class="py-3 px-4 font-semibold">${esc(s.supplier_name)} <span class="text-fg-subtle font-mono text-[10px]">${esc(s.supplier_code)}</span></td>
         <td class="py-3 px-4">${esc(s.open_purchases)}</td>
-        <td class="py-3 px-4 font-black text-red-500">${rupiah(s.total_outstanding)}</td>
+        <td class="py-3 px-4 font-black text-danger-text">${rupiah(s.total_outstanding)}</td>
         <td class="py-3 px-4">${rupiah(s.due_outstanding)}</td>
-        <td class="py-3 px-4 ${Number(s.overdue_outstanding) > 0 ? 'text-red-600 font-bold' : ''}">${rupiah(s.overdue_outstanding)}</td>
+        <td class="py-3 px-4 ${Number(s.overdue_outstanding) > 0 ? 'text-danger-text font-bold' : ''}">${rupiah(s.overdue_outstanding)}</td>
       </tr>`).join('');
   } catch (error) {
     message(body, error.status === 403 ? 'Anda tidak memiliki izin untuk melihat data ini.' : `Gagal memuat ringkasan: ${esc(error.message)}`, 5);
@@ -88,12 +88,12 @@ async function loadList() {
           <td class="py-3 px-4 font-semibold">${esc(r.supplier?.name ?? '-')}</td>
           <td class="py-3 px-4">${rupiah(r.total)}</td>
           <td class="py-3 px-4">${rupiah(r.paid_total)}</td>
-          <td class="py-3 px-4 font-black text-red-500">${rupiah(r.outstanding)}</td>
-          <td class="py-3 px-4 ${r.is_overdue ? 'text-red-600 font-bold' : 'text-zinc-500'}">${esc(formatDate(r.due_date))}</td>
+          <td class="py-3 px-4 font-black text-danger-text">${rupiah(r.outstanding)}</td>
+          <td class="py-3 px-4 ${r.is_overdue ? 'text-danger-text font-bold' : 'text-fg-subtle'}">${esc(formatDate(r.due_date))}</td>
           <td class="py-3 px-4">${statusBadge(r)}</td>
           <td class="py-3 px-4 text-right whitespace-nowrap">
-            <button type="button" onclick="hutangHistory(${r.id})" class="text-zinc-600 hover:underline font-bold text-xs">Riwayat</button>
-            ${can('payables.pay') ? `<button type="button" onclick="hutangPay(${r.id})" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold text-xs px-3 py-1.5 rounded-lg ml-2">Bayar</button>` : ''}
+            <button type="button" onclick="hutangHistory(${r.id})" class="text-fg-muted hover:underline font-bold text-xs">Riwayat</button>
+            ${can('payables.pay') ? `<button type="button" onclick="hutangPay(${r.id})" class="bg-accent hover:bg-accent-hover text-fg font-bold text-xs px-3 py-1.5 rounded-lg ml-2">Bayar</button>` : ''}
           </td>
         </tr>`).join('');
     }
@@ -186,28 +186,28 @@ async function openHistory(id) {
   el('hutang-history-modal').classList.remove('hidden');
   el('hutang-history-title').textContent = 'Riwayat Pembayaran';
   el('hutang-history-summary').innerHTML = '';
-  body.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-sm text-zinc-500">Memuat data...</td></tr>';
+  body.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-sm text-fg-subtle">Memuat data...</td></tr>';
   try {
     const { data } = await apiRequest(`/purchases/${id}/payments`);
     const p = data.purchase;
     el('hutang-history-title').textContent = `Riwayat Pembayaran ${p.invoice_number}`;
     el('hutang-history-summary').innerHTML = `
-      <div><span class="text-zinc-500">Total</span><br><b>${rupiah(p.total)}</b></div>
-      <div><span class="text-zinc-500">Dibayar</span><br><b>${rupiah(p.paid_total)}</b></div>
-      <div><span class="text-zinc-500">Retur</span><br><b>${rupiah(p.returned_total)}</b></div>
-      <div><span class="text-zinc-500">Sisa hutang</span><br><b class="text-red-500">${rupiah(p.outstanding)}</b></div>`;
+      <div><span class="text-fg-subtle">Total</span><br><b>${rupiah(p.total)}</b></div>
+      <div><span class="text-fg-subtle">Dibayar</span><br><b>${rupiah(p.paid_total)}</b></div>
+      <div><span class="text-fg-subtle">Retur</span><br><b>${rupiah(p.returned_total)}</b></div>
+      <div><span class="text-fg-subtle">Sisa hutang</span><br><b class="text-danger-text">${rupiah(p.outstanding)}</b></div>`;
     body.innerHTML = data.payments.length === 0
-      ? '<tr><td colspan="5" class="py-6 text-center text-sm text-zinc-500">Belum ada pembayaran.</td></tr>'
+      ? '<tr><td colspan="5" class="py-6 text-center text-sm text-fg-subtle">Belum ada pembayaran.</td></tr>'
       : data.payments.map((x) => `
         <tr>
           <td class="py-2 px-3">${esc(formatDate(x.paid_at))}</td>
           <td class="py-2 px-3 font-bold">${rupiah(x.amount)}</td>
           <td class="py-2 px-3">${esc(x.method)}</td>
-          <td class="py-2 px-3 text-zinc-500">${esc(x.reference || x.notes || '-')}</td>
-          <td class="py-2 px-3 text-zinc-500">${esc(x.created_by?.name ?? '-')}</td>
+          <td class="py-2 px-3 text-fg-subtle">${esc(x.reference || x.notes || '-')}</td>
+          <td class="py-2 px-3 text-fg-subtle">${esc(x.created_by?.name ?? '-')}</td>
         </tr>`).join('');
   } catch (error) {
-    body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-sm text-red-600">${esc(error.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-sm text-danger-text">${esc(error.message)}</td></tr>`;
   }
 }
 

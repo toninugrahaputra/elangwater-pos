@@ -1,0 +1,97 @@
+/* ============================================================
+   COLOR SYSTEM  (lihat docs/COLORS.md)
+
+   Dua tingkat:
+   1. Primitif  : nama hue + langkah (sand-400, neutral-600). Tidak dipakai
+                  langsung di komponen atau Blade.
+   2. Semantik  : nama peran (accent, fg-muted, danger-soft). Satu-satunya
+                  tingkat yang dipakai komponen, Blade, dan JS.
+
+   Notasi hex, mengikuti proyek. Ramp dibuat di OKLCH: hue tetap
+   (sand 83, neutral 84), chroma puncak di tengah ramp, langkah terang rapat.
+   Semua rasio kontras di komentar diukur dari nilai hex ini.
+   ============================================================ */
+
+/* ── Tingkat 1: primitif ─────────────────────────────────── */
+@theme static {
+    /* sand: aksen emas pasir, hue 83 */
+    --color-sand-50: #fff9f0;
+    --color-sand-100: #fef3de;
+    --color-sand-200: #f5e1bd;
+    --color-sand-300: #f1d39b;
+    --color-sand-400: #ebc67d;
+    --color-sand-500: #d4b16d;
+    --color-sand-600: #a98640;
+    --color-sand-700: #7a5f26;
+    --color-sand-800: #58441b;
+    --color-sand-900: #392c10;
+    --color-sand-950: #221908;
+
+    /* neutral: krem hangat, hue 84, chroma <= 0.014. Menggantikan palet
+       neutral bawaan Tailwind. Lightness tiap langkah dekat dengan zinc yang
+       dipakai sebelumnya, jadi rasio kontras teks tidak turun. */
+    --color-neutral-50: #fcfaf7;
+    --color-neutral-100: #f4efe6;
+    --color-neutral-200: #e6e2db;
+    --color-neutral-300: #d7d4cd;
+    --color-neutral-400: #a39f99;
+    --color-neutral-500: #706d66;
+    --color-neutral-600: #56534c;
+    --color-neutral-700: #433f39;
+    --color-neutral-800: #2a2722;
+    --color-neutral-900: #1a1814;
+    --color-neutral-950: #0a0907;
+}
+
+/* ── Tingkat 2: semantik ─────────────────────────────────── */
+@theme static {
+    /* Aksen (brand). Isian tombol utama memakai accent; teks di atasnya fg (10.9:1). */
+    --color-accent: var(--color-sand-400);         /* isian: tombol utama, halaman aktif */
+    --color-accent-hover: var(--color-sand-500);   /* isian saat hover */
+    --color-accent-soft: var(--color-sand-200);    /* latar menu aktif, avatar, chip */
+    --color-accent-tint: var(--color-sand-50);     /* latar sangat halus */
+    --color-accent-text: var(--color-sand-700);    /* teks aksen: 6.0:1 di putih, 4.7:1 di accent-soft */
+    --color-accent-ring: var(--color-sand-600);    /* cincin fokus: 3.4:1 di putih */
+
+    /* Permukaan dan garis */
+    --color-surface: #ffffff;                      /* kartu, dialog, input */
+    --color-canvas: var(--color-neutral-50);       /* latar halaman, hover baris */
+    --color-sunken: var(--color-neutral-100);      /* chip, hover tombol, area cekung */
+    --color-sunken-hover: var(--color-neutral-200);
+    --color-line: var(--color-neutral-100);        /* pemisah dekoratif */
+    --color-line-strong: var(--color-neutral-500); /* batas kontrol form: 5.2:1 di putih */
+    --color-inverse: var(--color-neutral-900);     /* permukaan gelap: tooltip, chip aktif */
+
+    /* Teks */
+    --color-fg: var(--color-neutral-900);           /* judul dan isi utama */
+    --color-fg-secondary: var(--color-neutral-700); /* label, item menu */
+    --color-fg-muted: var(--color-neutral-600);     /* deskripsi, ikon aksi: 6.7:1 di sunken */
+    --color-fg-subtle: var(--color-neutral-500);    /* petunjuk, placeholder: 4.5:1 di sunken */
+    --color-fg-faint: var(--color-neutral-400);     /* dekoratif saja (ikon kosong). BUKAN untuk teks */
+    --color-fg-inverse: #ffffff;                    /* teks di atas inverse dan danger */
+
+    /* Status. Tiap status: solid (ikon, isian), soft (latar), line, text.
+       Hue status berjarak > 15 derajat dari aksen (83): merah 27, jingga 55,
+       hijau 149, biru 263. Kuning dan amber sengaja tidak dipakai karena
+       hue-nya menempel dengan aksen. */
+    --color-danger: #dc2626;          /* 4.8:1 dengan teks putih */
+    --color-danger-hover: #b91c1c;
+    --color-danger-soft: #fef2f2;
+    --color-danger-line: #fecaca;
+    --color-danger-text: #b91c1c;     /* 5.9:1 di danger-soft */
+
+    --color-success: #16a34a;
+    --color-success-soft: #f0fdf4;
+    --color-success-line: #bbf7d0;
+    --color-success-text: #15803d;    /* 4.8:1 di success-soft */
+
+    --color-warning: #d97706;
+    --color-warning-soft: #ffebde;
+    --color-warning-line: #fed7be;
+    --color-warning-text: #9a3412;    /* 6.3:1 di warning-soft */
+
+    --color-info: #2563eb;
+    --color-info-soft: #eff6ff;
+    --color-info-line: #bfdbfe;
+    --color-info-text: #1d4ed8;       /* 6.2:1 di info-soft */
+}

@@ -1,22 +1,22 @@
 <!-- MODAL 1: CHECKOUT POS PAYMENT -->
 <x-dialog id="payment-modal" title="Selesaikan Transaksi Penjualan" size="form" onclose="closePaymentModal()">
     <div class="dlg-body">
-        <div class="text-center bg-cream/60 p-4 rounded-xl border border-cream-dark">
-            <span class="text-xs text-zinc-500 font-bold block uppercase">Total Tagihan Pembayaran</span>
-            <h3 class="text-3xl font-black text-zinc-950 mt-1" id="payment-modal-total">Rp 0</h3>
+        <div class="text-center bg-canvas/60 p-4 rounded-xl border border-line">
+            <span class="text-xs text-fg-subtle font-bold block uppercase">Total Tagihan Pembayaran</span>
+            <h3 class="text-3xl font-black text-fg mt-1" id="payment-modal-total">Rp 0</h3>
         </div>
 
         <!-- Payment Method Select -->
         <div class="field">
             <span class="field-label">Metode Pembayaran</span>
             <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="selectPaymentMethod('Tunai')" id="pay-btn-Tunai" class="pay-method-btn py-3 border border-primary bg-primary-light text-zinc-900 rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
+                <button type="button" onclick="selectPaymentMethod('Tunai')" id="pay-btn-Tunai" class="pay-method-btn py-3 border border-accent-ring bg-accent-soft text-fg rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
                     <i data-lucide="banknote" class="w-5 h-5"></i> Tunai / Cash
                 </button>
-                <button type="button" onclick="selectPaymentMethod('Transfer')" id="pay-btn-Transfer" class="pay-method-btn py-3 border border-cream-dark hover:bg-cream rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
+                <button type="button" onclick="selectPaymentMethod('Transfer')" id="pay-btn-Transfer" class="pay-method-btn py-3 border border-line hover:bg-canvas rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
                     <i data-lucide="send" class="w-5 h-5"></i> Bank Transfer
                 </button>
-                <button type="button" onclick="selectPaymentMethod('QRIS')" id="pay-btn-QRIS" class="pay-method-btn py-3 border border-cream-dark hover:bg-cream rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
+                <button type="button" onclick="selectPaymentMethod('QRIS')" id="pay-btn-QRIS" class="pay-method-btn py-3 border border-line hover:bg-canvas rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all">
                     <i data-lucide="qr-code" class="w-5 h-5"></i> QRIS GPN
                 </button>
             </div>
@@ -33,16 +33,16 @@
                 <label class="field-label" for="cash-received-input">Nominal Uang Diterima</label>
                 <input type="number" id="cash-received-input" min="0" oninput="calculateChange()" class="field-input text-lg font-black text-end" placeholder="0">
             </div>
-            <div class="flex justify-between items-center text-sm font-semibold text-zinc-600 bg-red-50/60 px-4 py-3 rounded-xl border border-red-100">
+            <div class="flex justify-between items-center text-sm font-semibold text-fg-muted bg-danger-soft/60 px-4 py-3 rounded-xl border border-danger-line">
                 <span>Kembalian Uang Tunai</span>
-                <span class="font-extrabold text-red-600 text-base" id="cash-change-display">Rp 0</span>
+                <span class="font-extrabold text-danger-text text-base" id="cash-change-display">Rp 0</span>
             </div>
         </div>
 
         <!-- Pengiriman: membuat Delivery Order bersama penjualan -->
-        <div class="border-t border-cream-dark pt-4 flex flex-col gap-y-4">
+        <div class="border-t border-line pt-4 flex flex-col gap-y-4">
             <label class="flex items-center gap-3 text-sm font-bold cursor-pointer">
-                <input type="checkbox" id="delivery-toggle" onchange="toggleDelivery()" class="h-5 w-5 accent-primary">
+                <input type="checkbox" id="delivery-toggle" onchange="toggleDelivery()" class="h-5 w-5 accent-accent">
                 Kirim ke alamat pelanggan
             </label>
             <div id="delivery-fields" class="flex flex-col gap-y-4" hidden>
@@ -132,20 +132,20 @@
     <form id="transfer-form" onsubmit="saveTransfer(event)" class="flex flex-col flex-1 min-h-0">
         <div class="dlg-body">
             <div class="field">
-                <label class="field-label" for="tf-warehouse">Gudang <span class="text-red-500">*</span></label>
+                <label class="field-label" for="tf-warehouse">Gudang <span class="text-danger-text">*</span></label>
                 <select id="tf-warehouse" name="warehouse_id" data-warehouse-select required class="field-input">
                     <option value="">Pilih Gudang</option>
                 </select>
             </div>
             <div class="field">
-                <label class="field-label" for="tf-product">Pilih Produk <span class="text-red-500">*</span></label>
+                <label class="field-label" for="tf-product">Pilih Produk <span class="text-danger-text">*</span></label>
                 <select id="tf-product" name="product_id" required class="field-input">
                     <option value="">Pilih Produk</option>
                 </select>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
                 <div class="field">
-                    <label class="field-label" for="tf-qty">Jumlah Qty <span class="text-red-500">*</span></label>
+                    <label class="field-label" for="tf-qty">Jumlah Qty <span class="text-danger-text">*</span></label>
                     <input type="number" id="tf-qty" name="quantity" required step="1" class="field-input" placeholder="Positif masuk, negatif keluar">
                 </div>
                 <div class="field">
