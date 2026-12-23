@@ -58,7 +58,7 @@ function highlight(index) {
   active = index;
   el('pos-customer-list').querySelectorAll('[role="option"]').forEach((item, i) => {
     item.setAttribute('aria-selected', String(i === index));
-    item.classList.toggle('bg-cream', i === index);
+    item.classList.toggle('bg-canvas', i === index);
     if (i === index) item.scrollIntoView?.({ block: 'nearest' });
   });
   el('pos-customer-search').setAttribute('aria-activedescendant', `pos-customer-option-${index}`);
@@ -75,14 +75,14 @@ async function searchCustomers() {
     if (request !== pickerRequest) return;
     options = data;
     list.innerHTML = data.map((c, i) => `
-      <li id="pos-customer-option-${i}" role="option" aria-selected="false" data-index="${i}" class="px-4 py-2.5 cursor-pointer hover:bg-cream">
+      <li id="pos-customer-option-${i}" role="option" aria-selected="false" data-index="${i}" class="px-4 py-2.5 cursor-pointer hover:bg-canvas">
         <p class="text-sm font-bold">${esc(c.name)}</p>
-        <p class="text-xs text-zinc-500 truncate">${esc([c.phone, c.address].filter(Boolean).join(', ') || '-')}</p>
-      </li>`).join('') || `<li class="px-4 py-3 text-xs text-zinc-500">${search ? 'Pelanggan tidak ditemukan.' : 'Belum ada pelanggan terdaftar.'}</li>`;
+        <p class="text-xs text-fg-subtle truncate">${esc([c.phone, c.address].filter(Boolean).join(', ') || '-')}</p>
+      </li>`).join('') || `<li class="px-4 py-3 text-xs text-fg-subtle">${search ? 'Pelanggan tidak ditemukan.' : 'Belum ada pelanggan terdaftar.'}</li>`;
   } catch (error) {
     if (request !== pickerRequest) return;
     options = [];
-    list.innerHTML = `<li class="px-4 py-3 text-xs text-red-600">Gagal mencari: ${esc(error.message)}</li>`;
+    list.innerHTML = `<li class="px-4 py-3 text-xs text-danger-text">Gagal mencari: ${esc(error.message)}</li>`;
   }
   active = -1;
   list.hidden = false;
@@ -138,24 +138,24 @@ window.customerReport = {
     const type = REPORTS[report];
     const box = el('table-rep-cust-container');
     const request = ++reportRequest;
-    const notice = (text) => `<div class="py-10 text-center text-sm text-zinc-500">${esc(text)}</div>`;
+    const notice = (text) => `<div class="py-10 text-center text-sm text-fg-subtle">${esc(text)}</div>`;
     box.innerHTML = notice('Memuat data...');
     try {
       const rows = (await apiRequest(`/customers/report?type=${type}`)).data;
       if (request !== reportRequest) return;
       box.innerHTML = !rows.length ? notice(EMPTY[type]) : `
         <table class="w-full min-w-[560px] text-left border-collapse text-xs">
-          <thead><tr class="border-b border-cream-dark font-bold text-zinc-500 bg-cream/40">
+          <thead><tr class="border-b border-line font-bold text-fg-subtle bg-canvas/40">
             <th class="py-2.5 px-3">Pelanggan</th><th class="py-2.5 px-3">No. HP</th><th class="py-2.5 px-3">Terakhir beli</th>
             <th class="py-2.5 px-3 text-right">Transaksi</th><th class="py-2.5 px-3 text-right">Total belanja</th>
           </tr></thead>
-          <tbody>${rows.map((r) => `<tr class="border-b border-cream/50">
+          <tbody>${rows.map((r) => `<tr class="border-b border-canvas/50">
             <td class="py-2.5 px-3 font-bold">${esc(r.name)}</td><td class="py-2.5 px-3 font-mono">${esc(r.phone ?? '-')}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${r.last_date ? esc(dateLabel(r.last_date)) : 'Belum pernah'}</td>
             <td class="py-2.5 px-3 text-right tabular-nums">${esc(r.count)}</td><td class="py-2.5 px-3 text-right tabular-nums font-bold whitespace-nowrap">${rupiah(r.total)}</td>
           </tr>`).join('')}</tbody>
         </table>
-        <p class="text-xs text-zinc-500 mt-3">Total belanja sejak awal. ${type === 'top' ? 'Paling banyak 20 pelanggan.' : 'Batas aktif 30 hari terakhir, paling banyak 100 pelanggan.'}</p>`;
+        <p class="text-xs text-fg-subtle mt-3">Total belanja sejak awal. ${type === 'top' ? 'Paling banyak 20 pelanggan.' : 'Batas aktif 30 hari terakhir, paling banyak 100 pelanggan.'}</p>`;
     } catch (error) {
       if (request === reportRequest) box.innerHTML = notice(`Gagal memuat laporan: ${error.message}`);
     }
@@ -168,12 +168,12 @@ const page = { number: 1, search: '', rows: [], request: 0 };
 
 const rowHtml = (c) => `
   <tr>
-    <td class="py-3 px-4"><span class="font-bold">${esc(c.name)}</span>${c.is_active ? '' : ' <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-200 text-zinc-600">Nonaktif</span>'}</td>
+    <td class="py-3 px-4"><span class="font-bold">${esc(c.name)}</span>${c.is_active ? '' : ' <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sunken-hover text-fg-muted">Nonaktif</span>'}</td>
     <td class="py-3 px-4 font-mono whitespace-nowrap">${esc(c.phone ?? '-')}</td>
-    <td class="py-3 px-4 text-zinc-600">${esc(c.address ?? '-')}</td>
-    <td class="py-3 px-4 text-zinc-600">${esc(c.notes ?? '-')}</td>
+    <td class="py-3 px-4 text-fg-muted">${esc(c.address ?? '-')}</td>
+    <td class="py-3 px-4 text-fg-muted">${esc(c.notes ?? '-')}</td>
     <td class="py-3 px-4 text-right whitespace-nowrap">
-      ${can('sales.index') ? `<button type="button" data-history="${c.id}" class="text-primary-dark hover:underline font-bold text-xs">Riwayat</button>` : ''}
+      ${can('sales.index') ? `<button type="button" data-history="${c.id}" class="text-accent-text hover:underline font-bold text-xs">Riwayat</button>` : ''}
       ${actionMenu(`customer-menu-${c.id}`, c.name, [
     can('customers.edit') && { text: 'Ubah', attr: `data-edit="${c.id}"` },
     can('customers.delete') && { text: 'Hapus', attr: `data-delete="${c.id}"`, danger: true },
@@ -186,7 +186,7 @@ async function load() {
   const params = new URLSearchParams({ page: page.number, per_page: tablePageSize() });
   if (page.search) params.set('search', page.search);
   const body = el('customers-body');
-  const message = (text) => { body.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-sm text-zinc-500">${esc(text)}</td></tr>`; };
+  const message = (text) => { body.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-sm text-fg-subtle">${esc(text)}</td></tr>`; };
   try {
     const json = await apiRequest(`/customers?${params}`);
     if (request !== page.request) return;
@@ -241,12 +241,12 @@ async function history(customer) {
       html: `
         <p class="text-sm mb-3"><strong>${esc(data.count)} transaksi</strong>, total ${rupiah(data.total)}</p>
         ${data.sales.map((s) => `
-          <div class="py-3 border-t border-cream-dark text-xs">
-            <div class="flex justify-between gap-3"><span class="font-mono font-bold">${esc(s.invoice_number)}</span><span class="font-bold whitespace-nowrap ${s.status === 'cancelled' ? 'line-through text-zinc-400' : ''}">${rupiah(s.total)}</span></div>
-            <p class="text-zinc-500">${esc(dateLabel(s.date))}${s.status === 'cancelled' ? ', dibatalkan' : ''}</p>
-            <p class="text-zinc-600">${esc(s.items)}</p>
-          </div>`).join('') || '<p class="text-sm text-zinc-500">Belum pernah belanja.</p>'}
-        ${data.sales.length === 20 ? '<p class="text-xs text-zinc-500 pt-3 border-t border-cream-dark">Menampilkan 20 transaksi terakhir.</p>' : ''}`,
+          <div class="py-3 border-t border-line text-xs">
+            <div class="flex justify-between gap-3"><span class="font-mono font-bold">${esc(s.invoice_number)}</span><span class="font-bold whitespace-nowrap ${s.status === 'cancelled' ? 'line-through text-fg-subtle' : ''}">${rupiah(s.total)}</span></div>
+            <p class="text-fg-subtle">${esc(dateLabel(s.date))}${s.status === 'cancelled' ? ', dibatalkan' : ''}</p>
+            <p class="text-fg-muted">${esc(s.items)}</p>
+          </div>`).join('') || '<p class="text-sm text-fg-subtle">Belum pernah belanja.</p>'}
+        ${data.sales.length === 20 ? '<p class="text-xs text-fg-subtle pt-3 border-t border-line">Menampilkan 20 transaksi terakhir.</p>' : ''}`,
     });
   } catch (error) {
     toast.error(error.message, 'Gagal Memuat Riwayat');

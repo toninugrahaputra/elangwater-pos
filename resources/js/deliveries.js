@@ -14,11 +14,11 @@ const dateTime = (iso) => new Date(iso).toLocaleString('id-ID', { timeZone: TIME
 const dateOnly = (date) => new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const STATUS = {
-  waiting: ['Menunggu', 'bg-amber-100 text-amber-800'],
-  shipping: ['Dikirim', 'bg-blue-100 text-blue-700'],
-  delivered: ['Terkirim', 'bg-green-100 text-green-700'],
-  failed: ['Gagal', 'bg-red-100 text-red-700'],
-  cancelled: ['Dibatalkan', 'bg-zinc-200 text-zinc-600'],
+  waiting: ['Menunggu', 'bg-warning-soft text-warning-text'],
+  shipping: ['Dikirim', 'bg-info-soft text-info-text'],
+  delivered: ['Terkirim', 'bg-success-soft text-success-text'],
+  failed: ['Gagal', 'bg-danger-soft text-danger-text'],
+  cancelled: ['Dibatalkan', 'bg-sunken-hover text-fg-muted'],
 };
 export const deliveryLabel = (status) => STATUS[status]?.[0] ?? status;
 const badge = (status) => `<span class="px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${STATUS[status]?.[1] ?? ''}">${esc(deliveryLabel(status))}</span>`;
@@ -49,7 +49,7 @@ export async function createDeliveryFor(sale) {
 const state = { page: 1, search: '', status: '', rows: [], request: 0 };
 
 const message = (text) => {
-  el('delivery-table-body').innerHTML = `<tr><td colspan="6" class="py-10 text-center text-sm text-zinc-500">${esc(text)}</td></tr>`;
+  el('delivery-table-body').innerHTML = `<tr><td colspan="6" class="py-10 text-center text-sm text-fg-subtle">${esc(text)}</td></tr>`;
 };
 
 const NEXT = { waiting: ['ship', 'Berangkatkan'], shipping: ['deliver', 'Selesaikan'], failed: ['reschedule', 'Jadwalkan Ulang'] };
@@ -59,14 +59,14 @@ function renderRows() {
     const next = can('sales.create') ? NEXT[d.status] : null;
     return `
       <tr>
-        <td class="py-3 px-4 font-mono font-bold whitespace-nowrap">${esc(d.delivery_number)}<br><span class="font-medium text-zinc-500">${esc(d.invoice_number)}</span></td>
-        <td class="py-3 px-4"><span class="font-bold">${esc(d.recipient_name)}</span> <span class="text-zinc-500 whitespace-nowrap">${esc(d.phone)}</span><p class="text-zinc-600 mt-0.5">${esc(d.address)}</p></td>
-        <td class="py-3 px-4 text-zinc-600">${d.items.map((i) => `${esc(i.name)} (${esc(i.qty)})`).join(', ')}</td>
-        <td class="py-3 px-4 whitespace-nowrap">${esc(dateOnly(d.scheduled_date))}${isLate(d) ? '<p class="text-red-600 font-bold">Terlambat</p>' : ''}<p class="text-zinc-500">${esc(d.driver_name ?? 'Belum ada driver')}</p></td>
+        <td class="py-3 px-4 font-mono font-bold whitespace-nowrap">${esc(d.delivery_number)}<br><span class="font-medium text-fg-subtle">${esc(d.invoice_number)}</span></td>
+        <td class="py-3 px-4"><span class="font-bold">${esc(d.recipient_name)}</span> <span class="text-fg-subtle whitespace-nowrap">${esc(d.phone)}</span><p class="text-fg-muted mt-0.5">${esc(d.address)}</p></td>
+        <td class="py-3 px-4 text-fg-muted">${d.items.map((i) => `${esc(i.name)} (${esc(i.qty)})`).join(', ')}</td>
+        <td class="py-3 px-4 whitespace-nowrap">${esc(dateOnly(d.scheduled_date))}${isLate(d) ? '<p class="text-danger-text font-bold">Terlambat</p>' : ''}<p class="text-fg-subtle">${esc(d.driver_name ?? 'Belum ada driver')}</p></td>
         <td class="py-3 px-4">${badge(d.status)}</td>
         <td class="py-3 px-4 text-right whitespace-nowrap">
-          <button type="button" data-action="detail" data-id="${d.id}" class="text-primary-dark hover:underline font-bold text-xs">Detail</button>
-          ${next ? `<button type="button" data-action="${next[0]}" data-id="${d.id}" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold text-xs px-3 py-1.5 rounded-lg ml-2">${next[1]}</button>` : ''}
+          <button type="button" data-action="detail" data-id="${d.id}" class="text-accent-text hover:underline font-bold text-xs">Detail</button>
+          ${next ? `<button type="button" data-action="${next[0]}" data-id="${d.id}" class="bg-accent hover:bg-accent-hover text-fg font-bold text-xs px-3 py-1.5 rounded-lg ml-2">${next[1]}</button>` : ''}
         </td>
       </tr>`;
   }).join('');
@@ -191,7 +191,7 @@ async function detail(d) {
   if (editable && d.status === 'delivered') actions.push({ label: d.proof_url ? 'Ganti Foto' : 'Unggah Foto', value: 'proof' });
   if (d.status !== 'cancelled') actions.push({ label: 'Cetak Surat Jalan', tone: 'primary', keepOpen: true, onClick: () => { printDeliveryNote(d); } });
 
-  const line = (label, value) => `<div class="flex gap-3"><dt class="w-28 shrink-0 text-zinc-500">${label}</dt><dd class="font-semibold min-w-0 break-words">${value}</dd></div>`;
+  const line = (label, value) => `<div class="flex gap-3"><dt class="w-28 shrink-0 text-fg-subtle">${label}</dt><dd class="font-semibold min-w-0 break-words">${value}</dd></div>`;
   const chosen = await Dialog.show({
     title: d.delivery_number,
     description: `Penjualan ${d.invoice_number}`,
@@ -209,12 +209,12 @@ async function detail(d) {
         </dl>
         <div>
           <p class="font-bold mb-2">Barang</p>
-          <ul class="divide-y divide-cream-dark border-y border-cream-dark">${d.items.map((i) => `<li class="flex justify-between gap-3 py-2"><span>${esc(i.name)}</span><span class="font-bold whitespace-nowrap">${esc(i.qty)} ${esc(i.unit ?? '')}</span></li>`).join('')}</ul>
+          <ul class="divide-y divide-line border-y border-line">${d.items.map((i) => `<li class="flex justify-between gap-3 py-2"><span>${esc(i.name)}</span><span class="font-bold whitespace-nowrap">${esc(i.qty)} ${esc(i.unit ?? '')}</span></li>`).join('')}</ul>
         </div>
-        ${d.proof_url ? `<div><p class="font-bold mb-2">Foto bukti</p><a href="${esc(d.proof_url)}" target="_blank" rel="noopener"><img src="${esc(d.proof_url)}" alt="Foto bukti pengiriman ${esc(d.delivery_number)}" class="w-full max-h-72 object-contain rounded-xl bg-cream"></a></div>` : ''}
+        ${d.proof_url ? `<div><p class="font-bold mb-2">Foto bukti</p><a href="${esc(d.proof_url)}" target="_blank" rel="noopener"><img src="${esc(d.proof_url)}" alt="Foto bukti pengiriman ${esc(d.delivery_number)}" class="w-full max-h-72 object-contain rounded-xl bg-canvas"></a></div>` : ''}
         <div>
           <p class="font-bold mb-2">Riwayat</p>
-          <ol class="space-y-2 text-xs">${d.logs.map((l) => `<li><span class="font-bold">${esc(deliveryLabel(l.status))}</span> <span class="text-zinc-500">${esc(dateTime(l.at))}, ${esc(l.user ?? '-')}</span>${l.note ? `<p class="text-zinc-600">${esc(l.note)}</p>` : ''}</li>`).join('')}</ol>
+          <ol class="space-y-2 text-xs">${d.logs.map((l) => `<li><span class="font-bold">${esc(deliveryLabel(l.status))}</span> <span class="text-fg-subtle">${esc(dateTime(l.at))}, ${esc(l.user ?? '-')}</span>${l.note ? `<p class="text-fg-muted">${esc(l.note)}</p>` : ''}</li>`).join('')}</ol>
         </div>
       </div>`,
   });

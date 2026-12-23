@@ -6,25 +6,25 @@
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Laporan Analitis & Performance</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Analisis tren data komprehensif, ekspor laporan penjualan, barang, & laba rugi.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Analisis tren data komprehensif, ekspor laporan penjualan, barang, & laba rugi.</p>
         </div>
     </div>
 
     <!-- Report Submodules tab-bar -->
-    <div class="bg-white p-2 rounded-xl border border-cream-dark flex flex-wrap gap-1">
-        <button onclick="switchLaporanSubTab('laporan-penjualan', 'riwayat')" id="btn-rep-sales" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm">Penjualan</button>
-        <button onclick="switchLaporanSubTab('laporan-inventori', 'stok-tanggal')" id="btn-rep-inv" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Inventori / Stok</button>
-        <button onclick="switchLaporanSubTab('laporan-pembelian', 'pembelian-supplier')" id="btn-rep-buy" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Pembelian Supplier</button>
-        <button onclick="switchLaporanSubTab('laporan-pelanggan', 'top-customer')" id="btn-rep-cust" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Top Pelanggan</button>
-        <button onclick="switchLaporanSubTab('laporan-keuangan', 'pendapatan')" id="btn-rep-fin" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream">Laba Rugi & Kas</button>
+    <div class="bg-white p-2 rounded-xl border border-line flex flex-wrap gap-1">
+        <button onclick="switchLaporanSubTab('laporan-penjualan', 'riwayat')" id="btn-rep-sales" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all bg-accent text-fg shadow-sm">Penjualan</button>
+        <button onclick="switchLaporanSubTab('laporan-inventori', 'stok-tanggal')" id="btn-rep-inv" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-fg-muted hover:bg-canvas">Inventori / Stok</button>
+        <button onclick="switchLaporanSubTab('laporan-pembelian', 'pembelian-supplier')" id="btn-rep-buy" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-fg-muted hover:bg-canvas">Pembelian Supplier</button>
+        <button onclick="switchLaporanSubTab('laporan-pelanggan', 'top-customer')" id="btn-rep-cust" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-fg-muted hover:bg-canvas">Top Pelanggan</button>
+        <button onclick="switchLaporanSubTab('laporan-keuangan', 'pendapatan')" id="btn-rep-fin" data-permission="sales.index" class="laporan-subtab-btn flex-1 min-w-[120px] py-2 text-xs font-bold rounded-lg transition-all text-fg-muted hover:bg-canvas">Laba Rugi & Kas</button>
     </div>
 
     <!-- SUB-REPORT: PENJUALAN -->
     <div id="laporan-penjualan" data-permission="sales.index" class="space-y-4 laporan-sub-pane">
-        <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
+        <div class="bg-white p-4 rounded-xl border border-line flex flex-wrap gap-4 items-center justify-between">
             <div class="flex flex-wrap items-center gap-3">
-                <label class="text-xs font-bold text-zinc-500">Jenis Laporan Penjualan:</label>
-                <select id="sel-rep-sales" onchange="loadReport('penjualan', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+                <label class="text-xs font-bold text-fg-subtle">Jenis Laporan Penjualan:</label>
+                <select id="sel-rep-sales" onchange="loadReport('penjualan', this.value)" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-accent-ring focus:bg-white transition-all">
                     <option value="riwayat">Riwayat Transaksi</option>
                     <option value="penjualan-harian">Penjualan Harian</option>
                     <option value="penjualan-bulanan">Penjualan Bulanan</option>
@@ -36,48 +36,48 @@
                     <option value="produk-terlaris">Produk Terlaris</option>
                     <option value="produk-kurang-laku">Produk Kurang Laku</option>
                 </select>
-                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Dari
-                    <input id="sales-from" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                <label class="text-xs font-bold text-fg-subtle flex items-center gap-2">Dari
+                    <input id="sales-from" type="date" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2">
                 </label>
-                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Sampai
-                    <input id="sales-to" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                <label class="text-xs font-bold text-fg-subtle flex items-center gap-2">Sampai
+                    <input id="sales-to" type="date" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2">
                 </label>
             </div>
-            <button type="button" onclick="exportOpen('penjualan')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+            <button type="button" onclick="exportOpen('penjualan')" data-permission="reports.export" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
                 <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white border border-cream-dark p-5 rounded-2xl">
-                <p class="text-xs font-bold text-zinc-500">Total Penjualan</p>
+            <div class="bg-white border border-line p-5 rounded-2xl">
+                <p class="text-xs font-bold text-fg-subtle">Total Penjualan</p>
                 <p class="text-2xl font-extrabold mt-2 tabular-nums" id="recap-total">-</p>
-                <p class="text-xs text-zinc-500 mt-1" id="recap-count">&nbsp;</p>
+                <p class="text-xs text-fg-subtle mt-1" id="recap-count">&nbsp;</p>
             </div>
             @foreach (['cash' => 'Tunai', 'qris' => 'QRIS', 'transfer' => 'Transfer'] as $method => $label)
-            <div class="bg-white border border-cream-dark p-5 rounded-2xl">
-                <p class="text-xs font-bold text-zinc-500">{{ $label }}</p>
+            <div class="bg-white border border-line p-5 rounded-2xl">
+                <p class="text-xs font-bold text-fg-subtle">{{ $label }}</p>
                 <p class="text-2xl font-extrabold mt-2 tabular-nums" id="recap-{{ $method }}">-</p>
-                <p class="text-xs text-zinc-500 mt-1" id="recap-{{ $method }}-count">&nbsp;</p>
+                <p class="text-xs text-fg-subtle mt-1" id="recap-{{ $method }}-count">&nbsp;</p>
             </div>
             @endforeach
         </div>
-        <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-zinc-600 px-1">
-            <p>Total diskon: <span class="font-bold text-zinc-900" id="recap-discount">-</span></p>
-            <p>Dibatalkan: <span class="font-bold text-zinc-900" id="recap-cancelled">-</span></p>
+        <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm text-fg-muted px-1">
+            <p>Total diskon: <span class="font-bold text-fg" id="recap-discount">-</span></p>
+            <p>Dibatalkan: <span class="font-bold text-fg" id="recap-cancelled">-</span></p>
         </div>
 
 
-        <div class="bg-white border border-cream-dark rounded-2xl p-6 space-y-4" id="sales-history">
+        <div class="bg-white border border-line rounded-2xl p-6 space-y-4" id="sales-history">
             <div class="flex flex-wrap gap-3">
-                <input id="sales-search" type="search" aria-label="Cari transaksi" placeholder="Cari no. struk, kasir, atau produk" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 text-sm w-full sm:w-80 focus:outline-none focus:ring-1 focus:ring-primary">
-                <select id="sales-method" aria-label="Metode pembayaran" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 text-sm">
+                <input id="sales-search" type="search" aria-label="Cari transaksi" placeholder="Cari no. struk, kasir, atau produk" class="bg-canvas border border-line rounded-xl px-3 py-2 text-sm w-full sm:w-80 focus:outline-none focus:ring-1 focus:ring-accent-ring">
+                <select id="sales-method" aria-label="Metode pembayaran" class="bg-canvas border border-line rounded-xl px-3 py-2 text-sm">
                     <option value="">Semua pembayaran</option>
                     <option value="cash">Tunai</option>
                     <option value="qris">QRIS</option>
                     <option value="transfer">Transfer</option>
                 </select>
-                <select id="sales-status" aria-label="Status transaksi" class="bg-cream border border-cream-dark rounded-xl px-3 py-2 text-sm">
+                <select id="sales-status" aria-label="Status transaksi" class="bg-canvas border border-line rounded-xl px-3 py-2 text-sm">
                     <option value="">Semua status</option>
                     <option value="completed">Selesai</option>
                     <option value="cancelled">Dibatalkan</option>
@@ -86,7 +86,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[860px] text-left">
                     <thead>
-                        <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                        <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                             <th class="py-3 px-4">No. Struk</th>
                             <th class="py-3 px-4">Kasir</th>
                             <th class="py-3 px-4">Barang</th>
@@ -96,13 +96,13 @@
                             <th class="py-3 px-4"></th>
                         </tr>
                     </thead>
-                    <tbody class="text-xs divide-y divide-cream-dark" id="sales-table-body"></tbody>
+                    <tbody class="text-xs divide-y divide-line" id="sales-table-body"></tbody>
                 </table>
             </div>
             <div id="sales-pagination" hidden></div>
         </div>
 
-        <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm" id="sales-report" hidden>
+        <div class="bg-white border border-line rounded-2xl p-6 shadow-sm" id="sales-report" hidden>
             <div class="relative h-64 mb-4" id="sales-chart-box">
                 <canvas id="reportSalesChart"></canvas>
             </div>
@@ -114,10 +114,10 @@
 
     <!-- SUB-REPORT: INVENTORI -->
     <div id="laporan-inventori" class="hidden space-y-4 laporan-sub-pane">
-        <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
+        <div class="bg-white p-4 rounded-xl border border-line flex flex-wrap gap-4 items-center justify-between">
             <div class="flex items-center gap-3">
-                <label class="text-xs font-bold text-zinc-500">Jenis Laporan Inventori:</label>
-                <select id="sel-rep-inv" onchange="loadReport('inventori', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+                <label class="text-xs font-bold text-fg-subtle">Jenis Laporan Inventori:</label>
+                <select id="sel-rep-inv" onchange="loadReport('inventori', this.value)" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-accent-ring focus:bg-white transition-all">
                     <option value="stok-tanggal">Stok Saat Ini</option>
                     <option value="stok-masuk">Stok Masuk</option>
                     <option value="stok-keluar">Stok Keluar</option>
@@ -132,12 +132,12 @@
                     <option value="perubahan-harga">Perubahan Harga</option>
                 </select>
             </div>
-            <button type="button" onclick="exportOpen('inventori')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+            <button type="button" onclick="exportOpen('inventori')" data-permission="reports.export" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
                 <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
         </div>
 
-        <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+        <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
             <div class="overflow-x-auto" id="table-rep-inv-container">
                 <!-- Filled dynamically -->
             </div>
@@ -146,20 +146,20 @@
 
     <!-- SUB-REPORT: PEMBELIAN -->
     <div id="laporan-pembelian" class="hidden space-y-4 laporan-sub-pane">
-        <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
+        <div class="bg-white p-4 rounded-xl border border-line flex flex-wrap gap-4 items-center justify-between">
             <div class="flex items-center gap-3">
-                <label class="text-xs font-bold text-zinc-500">Jenis Laporan Pembelian:</label>
-                <select id="sel-rep-buy" onchange="loadReport('pembelian', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+                <label class="text-xs font-bold text-fg-subtle">Jenis Laporan Pembelian:</label>
+                <select id="sel-rep-buy" onchange="loadReport('pembelian', this.value)" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-accent-ring focus:bg-white transition-all">
                     <option value="pembelian-supplier">Pembelian Per Supplier</option>
                     <option value="pembelian-produk">Pembelian Per Produk</option>
                 </select>
             </div>
-            <button type="button" onclick="exportOpen('pembelian')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+            <button type="button" onclick="exportOpen('pembelian')" data-permission="reports.export" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
                 <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
         </div>
 
-        <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+        <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
             <div class="relative h-48 mb-4">
                 <canvas id="reportPurchaseChart"></canvas>
             </div>
@@ -171,10 +171,10 @@
 
     <!-- SUB-REPORT: PELANGGAN -->
     <div id="laporan-pelanggan" data-permission="sales.index" class="hidden space-y-4 laporan-sub-pane">
-        <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
+        <div class="bg-white p-4 rounded-xl border border-line flex flex-wrap gap-4 items-center justify-between">
             <div class="flex items-center gap-3">
-                <label class="text-xs font-bold text-zinc-500">Jenis Laporan Pelanggan:</label>
-                <select id="sel-rep-cust" onchange="loadReport('pelanggan', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+                <label class="text-xs font-bold text-fg-subtle">Jenis Laporan Pelanggan:</label>
+                <select id="sel-rep-cust" onchange="loadReport('pelanggan', this.value)" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-accent-ring focus:bg-white transition-all">
                     <option value="top-customer">Top Customer</option>
                     <option value="customer-aktif">Customer Aktif</option>
                     <option value="customer-tidak-aktif">Customer Tidak Aktif</option>
@@ -182,7 +182,7 @@
             </div>
         </div>
 
-        <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+        <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
             <div class="overflow-x-auto" id="table-rep-cust-container">
                 <!-- Filled dynamically -->
             </div>
@@ -191,29 +191,29 @@
 
     <!-- SUB-REPORT: KEUANGAN -->
     <div id="laporan-keuangan" data-permission="sales.index" class="hidden space-y-4 laporan-sub-pane">
-        <div class="bg-white p-4 rounded-xl border border-cream-dark flex flex-wrap gap-4 items-center justify-between">
+        <div class="bg-white p-4 rounded-xl border border-line flex flex-wrap gap-4 items-center justify-between">
             <div class="flex flex-wrap items-center gap-3">
-                <label class="text-xs font-bold text-zinc-500">Jenis Laporan Keuangan:</label>
-                <select id="sel-rep-fin" onchange="loadReport('keuangan', this.value)" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-primary focus:bg-white transition-all">
+                <label class="text-xs font-bold text-fg-subtle">Jenis Laporan Keuangan:</label>
+                <select id="sel-rep-fin" onchange="loadReport('keuangan', this.value)" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2 w-64 font-bold focus:outline-none focus:ring-1 focus:ring-accent-ring focus:bg-white transition-all">
                     <option value="pendapatan">Pendapatan</option>
                     <option value="laba-kotor">Laba Kotor</option>
                     <option value="laba-bersih">Laba Bersih</option>
                     <option value="arus-kas">Arus Kas</option>
                     <option value="pengeluaran">Pengeluaran</option>
                 </select>
-                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Dari
-                    <input id="fin-from" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                <label class="text-xs font-bold text-fg-subtle flex items-center gap-2">Dari
+                    <input id="fin-from" type="date" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2">
                 </label>
-                <label class="text-xs font-bold text-zinc-500 flex items-center gap-2">Sampai
-                    <input id="fin-to" type="date" class="bg-cream border border-cream-dark text-xs rounded-xl px-3 py-2">
+                <label class="text-xs font-bold text-fg-subtle flex items-center gap-2">Sampai
+                    <input id="fin-to" type="date" class="bg-canvas border border-line text-xs rounded-xl px-3 py-2">
                 </label>
             </div>
-            <button type="button" onclick="exportOpen('penjualan')" data-permission="reports.export" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
+            <button type="button" onclick="exportOpen('penjualan')" data-permission="reports.export" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2">
                 <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
         </div>
 
-        <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+        <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
             <div class="overflow-x-auto" id="table-rep-fin-container">
                 <!-- Filled dynamically -->
             </div>
@@ -231,7 +231,7 @@
         document.getElementById(paneId).classList.remove('hidden');
 
         document.querySelectorAll('.laporan-subtab-btn').forEach(btn => {
-            btn.className = "laporan-subtab-btn flex-1 py-2 text-xs font-bold rounded-lg transition-all text-zinc-600 hover:bg-cream";
+            btn.className = "laporan-subtab-btn flex-1 py-2 text-xs font-bold rounded-lg transition-all text-fg-muted hover:bg-canvas";
         });
         
         const btnMap = {
@@ -244,7 +244,7 @@
         const targetBtn = document.getElementById(btnMap[paneId]);
 
         if (targetBtn) {
-            targetBtn.className = "laporan-subtab-btn flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-primary text-zinc-900 shadow-sm";
+            targetBtn.className = "laporan-subtab-btn flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-accent text-fg shadow-sm";
         }
 
         let category = paneId.replace('laporan-', '');
@@ -272,7 +272,7 @@
     }
 
     function emptyNotice(text) {
-        return `<div class="py-10 text-center text-sm text-zinc-500">${escRep(text)}</div>`;
+        return `<div class="py-10 text-center text-sm text-fg-subtle">${escRep(text)}</div>`;
     }
 
     // DYNAMIC REPORT GENERATOR (tanpa data dummy)
@@ -313,7 +313,7 @@
                 container.innerHTML = `
                     <table class="w-full min-w-[640px] text-left border-collapse text-xs">
                         <thead>
-                            <tr class="border-b border-cream-dark font-bold text-zinc-500 bg-cream/40">
+                            <tr class="border-b border-line font-bold text-fg-subtle bg-canvas/40">
                                 <th class="py-2.5 px-3">SKU</th>
                                 <th class="py-2.5 px-3">Nama Produk</th>
                                 <th class="py-2.5 px-3">Gudang</th>
@@ -323,7 +323,7 @@
                         </thead>
                         <tbody>
                             ${stocks.map(s => `
-                                <tr class="border-b border-cream/50">
+                                <tr class="border-b border-canvas/50">
                                     <td class="py-2 px-3 font-mono">${escRep(s.product?.sku || '-')}</td>
                                     <td class="py-2 px-3 font-bold">${escRep(s.product?.name || s.product_id)}</td>
                                     <td class="py-2 px-3">${escRep(s.warehouse?.name || s.warehouse_id)}</td>
@@ -350,7 +350,7 @@
                 container.innerHTML = `
                     <table class="w-full min-w-[640px] text-left border-collapse text-xs">
                         <thead>
-                            <tr class="border-b border-cream-dark font-bold text-zinc-500 bg-cream/40">
+                            <tr class="border-b border-line font-bold text-fg-subtle bg-canvas/40">
                                 <th class="py-2.5 px-3">Waktu</th>
                                 <th class="py-2.5 px-3">Referensi</th>
                                 <th class="py-2.5 px-3 text-center">Qty</th>
@@ -359,7 +359,7 @@
                         </thead>
                         <tbody>
                             ${mutations.map(m => `
-                                <tr class="border-b border-cream/50">
+                                <tr class="border-b border-canvas/50">
                                     <td class="py-2 px-3">${escRep((m.created_at || '-').slice(0, 16).replace('T', ' '))}</td>
                                     <td class="py-2 px-3 font-mono">${escRep(m.reference_number || m.reference_type || '-')}</td>
                                     <td class="py-2 px-3 text-center font-bold">${escRep(m.quantity ?? 0)}</td>
@@ -385,7 +385,7 @@
                 container.innerHTML = `
                     <table class="w-full min-w-[640px] text-left border-collapse text-xs">
                         <thead>
-                            <tr class="border-b border-cream-dark font-bold text-zinc-500 bg-cream/40">
+                            <tr class="border-b border-line font-bold text-fg-subtle bg-canvas/40">
                                 <th class="py-2.5 px-3">No. Faktur</th>
                                 <th class="py-2.5 px-3">Supplier</th>
                                 <th class="py-2.5 px-3">Tanggal</th>
@@ -395,7 +395,7 @@
                         </thead>
                         <tbody>
                             ${purchases.map(p => `
-                                <tr class="border-b border-cream/50">
+                                <tr class="border-b border-canvas/50">
                                     <td class="py-2.5 px-3 font-mono font-bold">${escRep(p.invoice_number)}</td>
                                     <td class="py-2.5 px-3 font-semibold">${escRep(p.supplier?.name || '-')}</td>
                                     <td class="py-2.5 px-3">${escRep((p.purchase_date || '-').slice(0, 10))}</td>

@@ -82,7 +82,7 @@ window.printReceipt = () => {
 const state = { page: 1, search: '', status: '', method: '', from: '', to: '', rows: [], request: 0 };
 
 const message = (text) => {
-  el('sales-table-body').innerHTML = `<tr><td colspan="7" class="py-8 text-center text-sm text-zinc-500">${esc(text)}</td></tr>`;
+  el('sales-table-body').innerHTML = `<tr><td colspan="7" class="py-8 text-center text-sm text-fg-subtle">${esc(text)}</td></tr>`;
 };
 
 function renderSummary(s) {
@@ -102,16 +102,16 @@ function renderRows() {
     const cancelled = s.status === 'cancelled';
     return `
       <tr>
-        <td class="py-3 px-4 font-mono font-bold">${esc(s.invoice_number)}<br><span class="font-sans font-medium text-zinc-500">${esc(dateTime(s.created_at))}</span></td>
+        <td class="py-3 px-4 font-mono font-bold">${esc(s.invoice_number)}<br><span class="font-sans font-medium text-fg-subtle">${esc(dateTime(s.created_at))}</span></td>
         <td class="py-3 px-4">${esc(s.cashier ?? '-')}</td>
-        <td class="py-3 px-4 text-zinc-600">${s.customer ? `<p class="font-bold text-zinc-900">${esc(s.customer.name)}</p>` : ''}${s.items.map((i) => `${esc(i.name)} (${esc(i.qty)})`).join(', ')}</td>
+        <td class="py-3 px-4 text-fg-muted">${s.customer ? `<p class="font-bold text-fg">${esc(s.customer.name)}</p>` : ''}${s.items.map((i) => `${esc(i.name)} (${esc(i.qty)})`).join(', ')}</td>
         <td class="py-3 px-4">${esc(METHOD_LABEL[s.payment_method] ?? s.payment_method)}</td>
-        <td class="py-3 px-4 font-bold whitespace-nowrap ${cancelled ? 'line-through text-zinc-400' : ''}">${rupiah(s.total)}</td>
+        <td class="py-3 px-4 font-bold whitespace-nowrap ${cancelled ? 'line-through text-fg-subtle' : ''}">${rupiah(s.total)}</td>
         <td class="py-3 px-4">${cancelled
-    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">Dibatalkan</span><p class="text-zinc-500 mt-1">${esc(s.cancel_reason ?? '')} (${esc(s.cancelled_by ?? '-')})</p>`
-    : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700">Selesai</span>'}${s.delivery ? `<p class="mt-1"><a href="/distribusi/do?search=${encodeURIComponent(s.delivery.number)}" class="text-primary-dark hover:underline font-bold">DO: ${esc(deliveryLabel(s.delivery.status))}</a></p>` : ''}</td>
+    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-danger-soft text-danger-text">Dibatalkan</span><p class="text-fg-subtle mt-1">${esc(s.cancel_reason ?? '')} (${esc(s.cancelled_by ?? '-')})</p>`
+    : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-success-soft text-success-text">Selesai</span>'}${s.delivery ? `<p class="mt-1"><a href="/distribusi/do?search=${encodeURIComponent(s.delivery.number)}" class="text-accent-text hover:underline font-bold">DO: ${esc(deliveryLabel(s.delivery.status))}</a></p>` : ''}</td>
         <td class="py-3 px-4 text-right whitespace-nowrap">
-          <button type="button" data-receipt="${s.id}" class="text-primary-dark hover:underline font-bold text-xs">Struk</button>
+          <button type="button" data-receipt="${s.id}" class="text-accent-text hover:underline font-bold text-xs">Struk</button>
           ${actionMenu(`sale-menu-${s.id}`, s.invoice_number, [
     !s.delivery && !cancelled && can('sales.create') && { text: 'Buat DO', attr: `data-delivery="${s.id}"` },
     !cancelled && can('sales.delete') && { text: 'Batalkan', attr: `data-cancel="${s.id}"`, danger: true },
@@ -194,7 +194,7 @@ const periodLabel = (label) => {
   return date.toLocaleDateString('id-ID', label.length === 7 ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
 };
 const rowLabel = (type, r) => (PERIODS.includes(type) ? periodLabel(r.label) : r.label);
-const notice = (text) => `<div class="py-10 text-center text-sm text-zinc-500">${esc(text)}</div>`;
+const notice = (text) => `<div class="py-10 text-center text-sm text-fg-subtle">${esc(text)}</div>`;
 const count = (n) => Number(n).toLocaleString('id-ID');
 
 const COLUMNS = {
@@ -209,13 +209,13 @@ function reportTable(type, rows, columns, limited) {
   const cell = (key, value, strong = '') => `<td class="py-2.5 px-3 text-right tabular-nums whitespace-nowrap ${strong}">${COLUMNS[key][1](value)}</td>`;
   return `
     <table class="w-full min-w-[560px] text-left border-collapse text-xs">
-      <thead><tr class="border-b border-cream-dark font-bold text-zinc-500 bg-cream/40">
+      <thead><tr class="border-b border-line font-bold text-fg-subtle bg-canvas/40">
         <th class="py-2.5 px-3">${first}</th>${columns.map((c) => `<th class="py-2.5 px-3 text-right">${COLUMNS[c][0]}</th>`).join('')}
       </tr></thead>
-      <tbody>${rows.map((r) => `<tr class="border-b border-cream/50">
-        <td class="py-2.5 px-3 font-bold">${esc(rowLabel(type, r))}${product ? `<p class="font-mono font-medium text-zinc-500">${esc(r.sku ?? '')}</p>` : ''}</td>${columns.map((c) => cell(c, r[c])).join('')}
+      <tbody>${rows.map((r) => `<tr class="border-b border-canvas/50">
+        <td class="py-2.5 px-3 font-bold">${esc(rowLabel(type, r))}${product ? `<p class="font-mono font-medium text-fg-subtle">${esc(r.sku ?? '')}</p>` : ''}</td>${columns.map((c) => cell(c, r[c])).join('')}
       </tr>`).join('')}</tbody>
-      ${limited ? '' : `<tfoot><tr class="border-t border-cream-dark bg-cream/40"><td class="py-2.5 px-3 font-bold">Total</td>${columns.map((c) => cell(c, sum(c), 'font-bold')).join('')}</tr></tfoot>`}
+      ${limited ? '' : `<tfoot><tr class="border-t border-line bg-canvas/40"><td class="py-2.5 px-3 font-bold">Total</td>${columns.map((c) => cell(c, sum(c), 'font-bold')).join('')}</tr></tfoot>`}
     </table>`;
 }
 
@@ -238,7 +238,7 @@ function renderChart(type, rows) {
     type: 'bar',
     data: {
       labels: shown.map((r) => rowLabel(type, r)),
-      datasets: [{ data: shown.map((r) => Number(byQty ? r.qty : r.revenue)), backgroundColor: css.getPropertyValue('--color-primary').trim() || '#eab308', borderRadius: 4, maxBarThickness: 36 }],
+      datasets: [{ data: shown.map((r) => Number(byQty ? r.qty : r.revenue)), backgroundColor: css.getPropertyValue('--color-accent').trim() || '#ebc67d', borderRadius: 4, maxBarThickness: 36 }],
     },
     options: {
       indexAxis: horizontal ? 'y' : 'x',
@@ -296,7 +296,7 @@ async function loadFinance() {
     const profit = finance.report === 'laba-kotor';
     box.innerHTML = !rows.some((r) => r.qty > 0) ? notice('Belum ada penjualan di rentang tanggal ini.')
       : reportTable(type, rows, profit ? ['revenue', 'cost', 'profit'] : ['count', 'discount', 'revenue'], false)
-        + (profit ? '<p class="text-xs text-zinc-500 mt-3">Laba kotor = omzet setelah diskon dikurangi harga beli saat barang terjual. Biaya operasional dihitung di laporan Laba Bersih.</p>' : '');
+        + (profit ? '<p class="text-xs text-fg-subtle mt-3">Laba kotor = omzet setelah diskon dikurangi harga beli saat barang terjual. Biaya operasional dihitung di laporan Laba Bersih.</p>' : '');
   } catch (error) {
     if (request === finance.request) box.innerHTML = notice(`Gagal memuat laporan: ${error.message}`);
   }

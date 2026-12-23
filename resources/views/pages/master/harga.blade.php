@@ -10,16 +10,16 @@
 <div id="section-master-harga" class="mx-auto w-full max-w-3xl space-y-6" data-permission="products.index">
     <div>
         <h2 class="text-2xl font-extrabold tracking-tight">Skema Harga</h2>
-        <p class="text-zinc-500 text-sm mt-0.5">Atur kapan kasir memakai harga grosir. Harga retail dan grosir tiap barang diisi di Data Produk.</p>
+        <p class="text-fg-subtle text-sm mt-0.5">Atur kapan kasir memakai harga grosir. Harga retail dan grosir tiap barang diisi di Data Produk.</p>
     </div>
 
-    <form id="wholesale-form" class="bg-white border border-cream-dark rounded-2xl p-6 sm:p-7" novalidate>
+    <form id="wholesale-form" class="bg-white border border-line rounded-2xl p-6 sm:p-7" novalidate>
         <fieldset class="space-y-6" @disabled(! $editable)>
             <label class="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" name="enabled" class="mt-0.5 h-5 w-5 accent-primary" @checked($rule['enabled'])>
+                <input type="checkbox" name="enabled" class="mt-0.5 h-5 w-5 accent-accent" @checked($rule['enabled'])>
                 <span>
                     <span class="block text-sm font-bold">Pakai harga grosir otomatis</span>
-                    <span class="block text-xs text-zinc-500 mt-0.5">Kalau dimatikan, semua penjualan memakai harga retail.</span>
+                    <span class="block text-xs text-fg-subtle mt-0.5">Kalau dimatikan, semua penjualan memakai harga retail.</span>
                 </span>
             </label>
 
@@ -31,7 +31,7 @@
                 </div>
                 @endforeach
             </div>
-            <p class="text-xs text-zinc-500">Merek dan ukuran boleh campur. Galon dan karton dihitung terpisah, dan hanya kelompok yang mencapai minimal yang mendapat harga grosir.</p>
+            <p class="text-xs text-fg-subtle">Merek dan ukuran boleh campur. Galon dan karton dihitung terpisah, dan hanya kelompok yang mencapai minimal yang mendapat harga grosir.</p>
 
             <div class="space-y-3">
                 <h3 class="text-sm font-bold">Satuan yang dihitung</h3>
@@ -47,11 +47,11 @@
                 @endforeach
             </div>
 
-            <p id="wholesale-error" class="text-sm text-red-600" role="alert" hidden></p>
+            <p id="wholesale-error" class="text-sm text-danger-text" role="alert" hidden></p>
             @if ($editable)
             <div class="flex justify-end"><button type="submit" class="btn btn-primary">Simpan Aturan</button></div>
             @else
-            <p class="text-xs text-zinc-500">Hanya akun yang boleh mengubah produk yang bisa mengubah aturan ini.</p>
+            <p class="text-xs text-fg-subtle">Hanya akun yang boleh mengubah produk yang bisa mengubah aturan ini.</p>
             @endif
         </fieldset>
     </form>

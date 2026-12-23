@@ -3,9 +3,9 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Multi Gudang / Cabang Depo</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Pantau dan kelola multi gudang fisik penyimpanan air minum Anda.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Pantau dan kelola multi gudang fisik penyimpanan air minum Anda.</p>
         </div>
-        <button onclick="addNewWarehouse()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="warehouses.create">
+        <button onclick="addNewWarehouse()" class="bg-accent hover:bg-accent-hover text-fg font-bold px-5 py-3 rounded-2xl flex items-center gap-3" data-permission="warehouses.create">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Gudang Baru
         </button>
     </div>
@@ -20,15 +20,15 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Informasi Stok Real-Time</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Status persediaan aktual di setiap gudang dengan Safety Stock & Reorder Point.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Status persediaan aktual di setiap gudang dengan Safety Stock & Reorder Point.</p>
         </div>
     </div>
 
-    <div class="bg-white border border-cream-dark rounded-2xl p-6">
+    <div class="bg-white border border-line rounded-2xl p-6">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">Nama Produk</th>
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">Stok Aktual</th>
@@ -38,7 +38,7 @@
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="realtime-stock-table-body">
+                <tbody class="text-xs divide-y divide-line" id="realtime-stock-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>
@@ -51,14 +51,14 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Barang Masuk</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Catatan barang masuk baik dari Pembelian Supplier maupun dari Transfer Antar Gudang.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Catatan barang masuk baik dari Pembelian Supplier maupun dari Transfer Antar Gudang.</p>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Referensi</th>
                         <th class="py-3 px-4">Tanggal Masuk</th>
                         <th class="py-3 px-4">Gudang Penerima</th>
@@ -67,7 +67,7 @@
                         <th class="py-3 px-4 text-right">Status</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="incoming-stock-table-body">
+                <tbody class="text-xs divide-y divide-line" id="incoming-stock-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>
@@ -80,14 +80,14 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Barang Keluar</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Catatan barang keluar karena transaksi Penjualan POS maupun Mutasi Gudang.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Catatan barang keluar karena transaksi Penjualan POS maupun Mutasi Gudang.</p>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Transaksi / DO</th>
                         <th class="py-3 px-4">Tanggal Keluar</th>
                         <th class="py-3 px-4">Gudang Asal</th>
@@ -96,7 +96,7 @@
                         <th class="py-3 px-4 text-right">Status</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="outgoing-stock-table-body">
+                <tbody class="text-xs divide-y divide-line" id="outgoing-stock-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>
@@ -109,17 +109,17 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Transfer & Mutasi Antar Gudang</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Kirim persediaan dari satu gudang ke gudang cabang/depo lainnya.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Kirim persediaan dari satu gudang ke gudang cabang/depo lainnya.</p>
         </div>
-        <button onclick="openTransferModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="transfers.create">
+        <button onclick="openTransferModal()" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="transfers.create">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i> Buat Transfer Baru
         </button>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Mutasi</th>
                         <th class="py-3 px-4">Gudang Asal</th>
                         <th class="py-3 px-4">Gudang Tujuan</th>
@@ -129,7 +129,7 @@
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="transfer-stock-table-body">
+                <tbody class="text-xs divide-y divide-line" id="transfer-stock-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>
@@ -142,17 +142,17 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Stock Opname</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Penyesuaian stok berkala antara stok fisik di gudang dengan catatan di sistem.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Penyesuaian stok berkala antara stok fisik di gudang dengan catatan di sistem.</p>
         </div>
-        <button onclick="openOpnameModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="stock-mutations.create">
+        <button onclick="openOpnameModal()" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="stock-mutations.create">
             <i data-lucide="clipboard-list" class="w-4 h-4"></i> Buat Stock Opname
         </button>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">No. Opname</th>
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">Item</th>
@@ -163,7 +163,7 @@
                         <th class="py-3 px-4 text-right">Status Approval</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="opname-table-body">
+                <tbody class="text-xs divide-y divide-line" id="opname-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>
@@ -176,24 +176,24 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Kartu Stok & Riwayat Mutasi</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Log pergerakan keluar-masuk setiap SKU di gudang secara FIFO.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Log pergerakan keluar-masuk setiap SKU di gudang secara FIFO.</p>
         </div>
         <div class="flex gap-2">
-            <select id="kartu-stok-sku-filter" onchange="filterKartuStok()" class="bg-white border border-cream-dark px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <select id="kartu-stok-sku-filter" onchange="filterKartuStok()" class="bg-white border border-line px-3 py-1.5 rounded-lg text-xs font-semibold">
                 <!-- populated by JS -->
             </select>
-            <select id="kartu-stok-gudang-filter" onchange="filterKartuStok()" class="bg-white border border-cream-dark px-3 py-1.5 rounded-lg text-xs font-semibold">
+            <select id="kartu-stok-gudang-filter" onchange="filterKartuStok()" class="bg-white border border-line px-3 py-1.5 rounded-lg text-xs font-semibold">
                 <option value="">Semua Gudang</option>
                 <option value="Gudang Utama">Gudang Utama</option>
                 <option value="Depo Elang Utara">Depo Elang Utara</option>
             </select>
         </div>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">Tanggal & Jam</th>
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">SKU / Nama Produk</th>
@@ -203,7 +203,7 @@
                         <th class="py-3 px-4 text-right">Saldo Akhir</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="kartu-stok-table-body">
+                <tbody class="text-xs divide-y divide-line" id="kartu-stok-table-body">
                     <!-- filled dynamically -->
                 </tbody>
             </table>

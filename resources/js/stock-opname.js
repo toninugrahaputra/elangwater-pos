@@ -11,10 +11,10 @@ const rupiah = (n) => `${n < 0 ? '-' : ''}Rp ${Math.abs(n).toLocaleString('id-ID
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
 
 const STATUS = {
-  counting: ['Dihitung', 'bg-amber-100 text-amber-800'],
-  submitted: ['Menunggu Persetujuan', 'bg-blue-100 text-blue-700'],
-  approved: ['Disetujui', 'bg-green-100 text-green-700'],
-  cancelled: ['Dibatalkan', 'bg-zinc-200 text-zinc-600'],
+  counting: ['Dihitung', 'bg-warning-soft text-warning-text'],
+  submitted: ['Menunggu Persetujuan', 'bg-info-soft text-info-text'],
+  approved: ['Disetujui', 'bg-success-soft text-success-text'],
+  cancelled: ['Dibatalkan', 'bg-sunken-hover text-fg-muted'],
 };
 const REASONS = { rusak: 'Rusak', hilang: 'Hilang', salah_catat: 'Salah catat', lainnya: 'Lainnya' };
 const badge = (status) => `<span class="px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${STATUS[status]?.[1] ?? ''}">${esc(STATUS[status]?.[0] ?? status)}</span>`;
@@ -35,15 +35,15 @@ async function loadList() {
     body.innerHTML = json.data.map((o) => `
       <tr>
         <td class="py-3 px-4 font-mono font-bold whitespace-nowrap">${esc(o.opname_number)}</td>
-        <td class="py-3 px-4 whitespace-nowrap">${esc(when(o.created_at))}<p class="text-zinc-500">${esc(o.created_by ?? '-')}</p></td>
-        <td class="py-3 px-4"><span class="font-bold">${esc(o.warehouse)}</span><p class="text-zinc-500">${esc(o.scope)}</p></td>
-        <td class="py-3 px-4 whitespace-nowrap">${o.counted_items} / ${o.total_items}<p class="text-zinc-500">${o.different_items} selisih</p></td>
+        <td class="py-3 px-4 whitespace-nowrap">${esc(when(o.created_at))}<p class="text-fg-subtle">${esc(o.created_by ?? '-')}</p></td>
+        <td class="py-3 px-4"><span class="font-bold">${esc(o.warehouse)}</span><p class="text-fg-subtle">${esc(o.scope)}</p></td>
+        <td class="py-3 px-4 whitespace-nowrap">${o.counted_items} / ${o.total_items}<p class="text-fg-subtle">${o.different_items} selisih</p></td>
         <td class="py-3 px-4">${badge(o.status)}</td>
-        <td class="py-3 px-4 text-right"><button type="button" data-open="${o.id}" class="text-primary-dark hover:underline font-bold text-xs">${o.status === 'counting' ? 'Lanjutkan' : 'Buka'}</button></td>
-      </tr>`).join('') || '<tr><td colspan="6" class="py-10 text-center text-sm text-zinc-500">Belum ada stock opname.</td></tr>';
+        <td class="py-3 px-4 text-right"><button type="button" data-open="${o.id}" class="text-accent-text hover:underline font-bold text-xs">${o.status === 'counting' ? 'Lanjutkan' : 'Buka'}</button></td>
+      </tr>`).join('') || '<tr><td colspan="6" class="py-10 text-center text-sm text-fg-subtle">Belum ada stock opname.</td></tr>';
     renderServerPager(el('opname-pagination'), json.meta, { noun: 'opname', onPage: (page) => { state.page = page; loadList(); } });
   } catch (error) {
-    body.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-sm text-red-600">Gagal memuat data: ${esc(error.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-sm text-danger-text">Gagal memuat data: ${esc(error.message)}</td></tr>`;
     renderServerPager(el('opname-pagination'), null);
   }
 }
@@ -108,10 +108,10 @@ function openOpname(opname) {
 }
 
 const resultText = (i) => {
-  if (i.difference === null) return '<span class="text-zinc-400">Belum dihitung</span>';
-  const value = i.difference_value ? ` <span class="text-zinc-500 font-medium">(${esc(rupiah(i.difference_value))})</span>` : '';
-  if (i.difference === 0) return `<span class="text-green-700 font-bold">Cocok</span> <span class="text-zinc-500">sistem ${i.system_qty}</span>`;
-  return `<span class="text-red-600 font-bold">Selisih ${signed(i.difference)}</span>${value} <span class="text-zinc-500">sistem ${i.system_qty}</span>`;
+  if (i.difference === null) return '<span class="text-fg-subtle">Belum dihitung</span>';
+  const value = i.difference_value ? ` <span class="text-fg-subtle font-medium">(${esc(rupiah(i.difference_value))})</span>` : '';
+  if (i.difference === 0) return `<span class="text-success-text font-bold">Cocok</span> <span class="text-fg-subtle">sistem ${i.system_qty}</span>`;
+  return `<span class="text-danger-text font-bold">Selisih ${signed(i.difference)}</span>${value} <span class="text-fg-subtle">sistem ${i.system_qty}</span>`;
 };
 
 function rowHtml(i) {
@@ -124,20 +124,20 @@ function rowHtml(i) {
             ${Object.entries(REASONS).map(([value, label]) => `<option value="${value}" ${i.reason === value ? 'selected' : ''}>${label}</option>`).join('')}
           </select>
           <input data-note class="field-input flex-1" maxlength="255" value="${esc(i.note ?? '')}" placeholder="${i.reason === 'lainnya' ? 'Keterangan wajib diisi' : 'Keterangan (opsional)'}" aria-label="Keterangan ${esc(i.name)}">
-        </div>` : `<p class="text-xs text-zinc-600 sm:col-span-2">${esc(REASONS[i.reason] ?? '-')}${i.note ? `, ${esc(i.note)}` : ''}</p>`)
+        </div>` : `<p class="text-xs text-fg-muted sm:col-span-2">${esc(REASONS[i.reason] ?? '-')}${i.note ? `, ${esc(i.note)}` : ''}</p>`)
     : '';
   return `
     <div class="min-w-0">
       <p class="font-bold text-sm">${esc(i.name)}</p>
-      <p class="text-xs text-zinc-500 font-mono">${esc(i.sku)}</p>
+      <p class="text-xs text-fg-subtle font-mono">${esc(i.sku)}</p>
       <p class="text-xs mt-1" data-result role="status">${resultText(i)}</p>
     </div>
     <div class="flex items-center gap-2 sm:justify-end">
       ${editing
     ? `<input data-qty type="number" inputmode="numeric" min="0" step="1" value="${i.physical_qty ?? ''}" placeholder="Fisik" class="field-input w-28 text-end tabular-nums" aria-label="Jumlah fisik ${esc(i.name)}">`
     : `<span class="font-bold text-sm tabular-nums">${i.physical_qty ?? '-'}</span>`}
-      <span class="text-xs text-zinc-500 w-12">${esc(i.unit)}</span>
-      ${editing && i.physical_qty !== null ? '<button type="button" data-clear class="text-xs font-bold text-primary-dark hover:underline">Hitung ulang</button>' : ''}
+      <span class="text-xs text-fg-subtle w-12">${esc(i.unit)}</span>
+      ${editing && i.physical_qty !== null ? '<button type="button" data-clear class="text-xs font-bold text-accent-text hover:underline">Hitung ulang</button>' : ''}
     </div>
     ${explain}`;
 }
@@ -163,7 +163,7 @@ function renderSummary() {
 function renderRows() {
   const rows = state.opname.items.filter(visible);
   el('opname-items').innerHTML = rows.map((i) => `<li data-item="${i.id}" class="py-4 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 items-center">${rowHtml(i)}</li>`).join('')
-    || '<li class="py-10 text-center text-sm text-zinc-500">Tidak ada barang pada pilihan ini.</li>';
+    || '<li class="py-10 text-center text-sm text-fg-subtle">Tidak ada barang pada pilihan ini.</li>';
 }
 
 function renderDetail() {
@@ -208,7 +208,7 @@ function saveItem(id, path, body, focus) {
   }).catch((error) => {
     toast.error(firstError(error), 'Belum Tersimpan');
     const row = document.querySelector(`[data-item="${id}"] [data-result]`);
-    if (row) row.innerHTML = '<span class="text-red-600 font-bold">Belum tersimpan. Isi ulang jumlahnya.</span>';
+    if (row) row.innerHTML = '<span class="text-danger-text font-bold">Belum tersimpan. Isi ulang jumlahnya.</span>';
     throw error;
   });
   saving.set(id, job);

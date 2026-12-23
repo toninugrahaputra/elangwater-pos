@@ -6,17 +6,17 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="text-2xl font-extrabold tracking-tight">Manajemen Supplier / Vendor</h2>
-            <p class="text-zinc-500 text-sm mt-0.5">Daftar pabrik kemasan, distributor galon kosong, atau vendor operasional.</p>
+            <p class="text-fg-subtle text-sm mt-0.5">Daftar pabrik kemasan, distributor galon kosong, atau vendor operasional.</p>
         </div>
-        <button type="button" onclick="openAddSupplierModal()" class="bg-primary hover:bg-primary-dark text-zinc-900 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="suppliers.create">
+        <button type="button" onclick="openAddSupplierModal()" class="bg-accent hover:bg-accent-hover text-fg font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2" data-permission="suppliers.create">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Supplier
         </button>
     </div>
-    <div class="bg-white border border-cream-dark rounded-2xl p-6 shadow-sm">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead>
-                    <tr class="border-b border-cream-dark text-xs text-zinc-500 uppercase font-bold bg-cream/50">
+                    <tr class="border-b border-line text-xs text-fg-subtle uppercase font-bold bg-canvas/50">
                         <th class="py-3 px-4">Nama Supplier</th>
                         <th class="py-3 px-4">Kode</th>
                         <th class="py-3 px-4">No. Telp</th>
@@ -26,7 +26,7 @@
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="text-xs divide-y divide-cream-dark" id="supplier-table-body">
+                <tbody class="text-xs divide-y divide-line" id="supplier-table-body">
                     <!-- filled from /api/suppliers by app.js -->
                 </tbody>
             </table>

@@ -152,26 +152,26 @@ async function renderProducts() {
       table.innerHTML += `
         <tr>
           <td class="py-4 px-6 font-bold flex items-center gap-3">
-            <img src="${escHtml(p.image_path || '')}" alt="" onerror="this.style.display='none'" class="w-10 h-10 shrink-0 object-contain rounded-lg border border-cream-dark bg-white">
+            <img src="${escHtml(p.image_path || '')}" alt="" onerror="this.style.display='none'" class="w-10 h-10 shrink-0 object-contain rounded-lg border border-line bg-white">
             <div>
-              <p class="text-sm font-bold text-zinc-900">${escHtml(p.name)}</p>
-              <p class="text-[10px] text-zinc-400">Brand: ${escHtml(p.brand?.name || '-')}</p>
+              <p class="text-sm font-bold text-fg">${escHtml(p.name)}</p>
+              <p class="text-[10px] text-fg-subtle">Brand: ${escHtml(p.brand?.name || '-')}</p>
             </div>
           </td>
-          <td class="py-4 px-6 text-zinc-600 font-mono">${escHtml(p.sku)}<p class="text-[10px] text-zinc-400">${escHtml(p.barcode || '-')}</p></td>
-          <td class="py-4 px-6"><span class="px-2 py-0.5 bg-cream-dark text-zinc-700 rounded-full font-semibold text-[10px]">${escHtml(p.category?.name || '-')}</span></td>
-          <td class="py-4 px-6 text-zinc-600">${escHtml(p.volume ?? '-')} / <span class="font-bold">${escHtml(p.unit || '-')}</span></td>
+          <td class="py-4 px-6 text-fg-muted font-mono">${escHtml(p.sku)}<p class="text-[10px] text-fg-subtle">${escHtml(p.barcode || '-')}</p></td>
+          <td class="py-4 px-6"><span class="px-2 py-0.5 bg-sunken text-fg-secondary rounded-full font-semibold text-[10px]">${escHtml(p.category?.name || '-')}</span></td>
+          <td class="py-4 px-6 text-fg-muted">${escHtml(p.volume ?? '-')} / <span class="font-bold">${escHtml(p.unit || '-')}</span></td>
           <td class="py-4 px-6 font-semibold">Rp ${Number(p.purchase_price || 0).toLocaleString('id-ID')}</td>
-          <td class="py-4 px-6 font-bold text-zinc-900">
+          <td class="py-4 px-6 font-bold text-fg">
             Rp ${Number(p.retail_price || 0).toLocaleString('id-ID')}
-            <p class="text-[10px] text-zinc-400 font-medium">Grosir: Rp ${Number(p.wholesale_price || 0).toLocaleString('id-ID')}</p>
+            <p class="text-[10px] text-fg-subtle font-medium">Grosir: Rp ${Number(p.wholesale_price || 0).toLocaleString('id-ID')}</p>
           </td>
           <td class="py-4 px-6">
-            <span class="px-2 py-0.5 ${p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-zinc-200 text-zinc-600'} rounded-full font-bold text-[10px]">${p.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</span>
+            <span class="px-2 py-0.5 ${p.status === 'active' ? 'bg-success-soft text-success-text' : 'bg-sunken-hover text-fg-muted'} rounded-full font-bold text-[10px]">${p.status === 'active' ? 'Aktif' : 'Tidak Aktif'}</span>
           </td>
           <td class="py-4 px-6 text-right whitespace-nowrap">
-            ${canEdit ? `<a href="/master/produk/${p.id}/edit" class="text-primary-dark hover:underline font-bold mr-3">Ubah</a>` : ''}
-            ${canDelete ? `<button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 font-bold">Hapus</button>` : ''}
+            ${canEdit ? `<a href="/master/produk/${p.id}/edit" class="text-accent-text hover:underline font-bold mr-3">Ubah</a>` : ''}
+            ${canDelete ? `<button onclick="deleteProduct(${p.id})" class="text-danger-text hover:text-danger-text font-bold">Hapus</button>` : ''}
           </td>
         </tr>
       `;
@@ -208,22 +208,22 @@ async function renderStockTable() {
 
       let status;
       if (ps.quantity <= 0) {
-        status = '<span class="text-red-600 font-bold">Habis</span>';
+        status = '<span class="text-danger-text font-bold">Habis</span>';
       } else if (ps.quantity <= minimum) {
-        status = '<span class="text-yellow-700 font-bold">Menipis</span>';
+        status = '<span class="text-warning-text font-bold">Menipis</span>';
       } else {
-        status = '<span class="text-green-700">Cukup</span>';
+        status = '<span class="text-success-text">Cukup</span>';
       }
 
       table.innerHTML += `
-        <tr class="hover:bg-cream/10">
-          <td class="py-3 px-4 font-bold text-zinc-900">${escHtml(product.name)}<p class="text-[10px] text-zinc-400">${escHtml(product.sku)}</p></td>
-          <td class="py-3 px-4 text-zinc-600">${escHtml(warehouse.name)}</td>
+        <tr class="hover:bg-canvas/10">
+          <td class="py-3 px-4 font-bold text-fg">${escHtml(product.name)}<p class="text-[10px] text-fg-subtle">${escHtml(product.sku)}</p></td>
+          <td class="py-3 px-4 text-fg-muted">${escHtml(warehouse.name)}</td>
           <td class="py-3 px-4 font-black">${ps.quantity} ${escHtml(unitName)}</td>
-          <td class="py-3 px-4 text-zinc-500">${minimum} ${escHtml(unitName)}</td>
+          <td class="py-3 px-4 text-fg-subtle">${minimum} ${escHtml(unitName)}</td>
           <td class="py-3 px-4">${status}</td>
           ${canAdjust ? `<td class="py-3 px-4 text-right">
-            <button onclick="adjustStock(${ps.product_id}, ${ps.warehouse_id}, '${sku}', '${warehouseName}', ${ps.quantity})" class="text-primary-dark hover:underline font-bold">Sesuaikan</button>
+            <button onclick="adjustStock(${ps.product_id}, ${ps.warehouse_id}, '${sku}', '${warehouseName}', ${ps.quantity})" class="text-accent-text hover:underline font-bold">Sesuaikan</button>
           </td>` : ''}
         </tr>
       `;
@@ -252,8 +252,8 @@ async function renderTransfers() {
       const fromWarehouse = state.warehouses.find(w => w.id === tf.from_warehouse_id) || { name: '-' };
       const toWarehouse = state.warehouses.find(w => w.id === tf.to_warehouse_id) || { name: '-' };
 
-      const statusBadge = tf.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                         (tf.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-gray-100');
+      const statusBadge = tf.status === 'pending' ? 'bg-warning-soft text-warning-text' :
+                         (tf.status === 'completed' ? 'bg-success-soft text-success-text' : 'bg-sunken');
 
       table.innerHTML += `
         <tr>
@@ -261,10 +261,10 @@ async function renderTransfers() {
           <td class="py-3 px-4">${fromWarehouse.name}</td>
           <td class="py-3 px-4">${toWarehouse.name}</td>
           <td class="py-3 px-4 font-semibold">${product.name} (x${tf.quantity})</td>
-          <td class="py-3 px-4 text-zinc-500">${tf.created_at?.split('T')[0] || '-'}</td>
+          <td class="py-3 px-4 text-fg-subtle">${tf.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusBadge}">${tf.status}</span></td>
           <td class="py-3 px-4 text-right">
-            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-primary px-3 py-1 rounded font-bold text-[10px] text-zinc-900">Setujui</button>` : '<span class="text-zinc-400">Selesai</span>'}
+            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-accent px-3 py-1 rounded font-bold text-[10px] text-fg">Setujui</button>` : '<span class="text-fg-subtle">Selesai</span>'}
           </td>
         </tr>
       `;
@@ -298,7 +298,7 @@ async function renderIncomingStock() {
           <td class="py-3 px-4">${warehouse.name}</td>
           <td class="py-3 px-4">${mutationLabel(item.reference_type)}</td>
           <td class="py-3 px-4">${product.name} (${item.quantity} ${escHtml(product.unit || '')})</td>
-          <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-bold text-[10px]">Diterima</span></td>
+          <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-success-soft text-success-text rounded-full font-bold text-[10px]">Diterima</span></td>
         </tr>
       `;
     });
@@ -331,7 +331,7 @@ async function renderOutgoingStock() {
           <td class="py-3 px-4">${warehouse.name}</td>
           <td class="py-3 px-4">${mutationLabel(item.reference_type)}</td>
           <td class="py-3 px-4">${product.name} (${Math.abs(item.quantity)} ${escHtml(product.unit || '')})</td>
-          <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-bold text-[10px]">Dikirim</span></td>
+          <td class="py-3 px-4 text-right"><span class="px-2 py-0.5 bg-info-soft text-info-text rounded-full font-bold text-[10px]">Dikirim</span></td>
         </tr>
       `;
     });
@@ -384,7 +384,7 @@ async function renderKartuStok() {
 
       table.innerHTML += `
         <tr>
-          <td class="py-3 px-4 text-zinc-500">${m.created_at?.substring(0, 16).replace('T', ' ') || '-'}</td>
+          <td class="py-3 px-4 text-fg-subtle">${m.created_at?.substring(0, 16).replace('T', ' ') || '-'}</td>
           <td class="py-3 px-4">${warehouse.name}</td>
           <td class="py-3 px-4 font-bold">${product.name} (${product.sku})</td>
           <td class="py-3 px-4">${mutationLabel(m.reference_type)}</td>
@@ -418,13 +418,13 @@ async function renderSuppliers() {
       table.innerHTML += `
         <tr>
           <td class="py-3 px-4 font-bold">${escHtml(s.name)}</td>
-          <td class="py-3 px-4 font-semibold text-zinc-600">${escHtml(s.code || '-')}</td>
+          <td class="py-3 px-4 font-semibold text-fg-muted">${escHtml(s.code || '-')}</td>
           <td class="py-3 px-4 font-mono">${escHtml(s.phone || '-')}</td>
-          <td class="py-3 px-4 text-zinc-500">${escHtml(s.address || '-')}</td>
-          <td class="py-3 px-4 text-zinc-500">${escHtml(s.email || '-')}</td>
-          <td class="py-3 px-4 text-zinc-500">${escHtml(s.notes || '-')}</td>
+          <td class="py-3 px-4 text-fg-subtle">${escHtml(s.address || '-')}</td>
+          <td class="py-3 px-4 text-fg-subtle">${escHtml(s.email || '-')}</td>
+          <td class="py-3 px-4 text-fg-subtle">${escHtml(s.notes || '-')}</td>
           <td class="py-3 px-4 text-right">
-            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-zinc-600&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-primary-dark hover:underline font-bold text-xs">Transaksi</button>
+            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-neutral-600&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-accent-text hover:underline font-bold text-xs">Transaksi</button>
           </td>
         </tr>
       `;
@@ -449,19 +449,19 @@ async function renderPembelian() {
       return;
     }
     purchases.forEach(p => {
-      const statusBadge = p.status === 'completed' ? 'bg-green-100 text-green-800' :
-                         (p.status === 'pending' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100');
+      const statusBadge = p.status === 'completed' ? 'bg-success-soft text-success-text' :
+                         (p.status === 'pending' ? 'bg-info-soft text-info-text' : 'bg-sunken');
 
       table.innerHTML += `
         <tr>
           <td class="py-3 px-4 font-mono font-bold">${p.invoice_number}</td>
           <td class="py-3 px-3 px-4 font-semibold">${p.supplier?.name || '-'}</td>
-          <td class="py-3 px-4 text-zinc-500">${p.purchase_date?.split('T')[0] || '-'}</td>
-          <td class="py-3 px-4 text-zinc-600">${p.items?.length > 0 ? p.items.map(i => `${i.product?.name} (${i.qty})`).join(', ') : '-'}</td>
+          <td class="py-3 px-4 text-fg-subtle">${p.purchase_date?.split('T')[0] || '-'}</td>
+          <td class="py-3 px-4 text-fg-muted">${p.items?.length > 0 ? p.items.map(i => `${i.product?.name} (${i.qty})`).join(', ') : '-'}</td>
           <td class="py-3 px-4 font-extrabold">Rp ${Number(p.total || 0).toLocaleString('id-ID')}</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${statusBadge}">${p.status}</span></td>
           <td class="py-3 px-4 text-right">
-            ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-primary text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : `<span class="text-zinc-400">${p.status === 'completed' ? 'Diterima' : 'Dibatalkan'}</span>`}
+            ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-accent text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : `<span class="text-fg-subtle">${p.status === 'completed' ? 'Diterima' : 'Dibatalkan'}</span>`}
           </td>
         </tr>
       `;
@@ -512,21 +512,21 @@ function renderPOSCatalog() {
       else if (p.category?.name?.toLowerCase().startsWith('gelas')) iconName = 'cup-soda';
 
       grid.innerHTML += `
-        <div data-product-id="${p.id}" onclick="addToPOSCart(${p.id})" class="bg-white border border-cream-dark p-3 rounded-2xl cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all flex flex-col justify-between h-full">
-          <div class="w-full aspect-square bg-white border border-cream-dark/30 rounded-xl mb-2 relative overflow-hidden flex items-center justify-center shrink-0">
+        <div data-product-id="${p.id}" onclick="addToPOSCart(${p.id})" class="bg-white border border-line p-3 rounded-2xl cursor-pointer hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all flex flex-col justify-between h-full">
+          <div class="w-full aspect-square bg-white border border-line/30 rounded-xl mb-2 relative overflow-hidden flex items-center justify-center shrink-0">
             <img src="${escHtml(p.image_path || '')}" alt="" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');" class="w-full h-full object-contain p-2">
-            <div class="hidden absolute inset-0 bg-primary-light/30 flex flex-col items-center justify-center text-primary-dark/80">
-              <i data-lucide="${iconName}" class="w-8 h-8 fill-primary/10"></i>
+            <div class="hidden absolute inset-0 bg-accent-soft/30 flex flex-col items-center justify-center text-accent-text/80">
+              <i data-lucide="${iconName}" class="w-8 h-8 fill-accent/10"></i>
             </div>
           </div>
           <div class="flex-1 flex flex-col justify-between min-h-0">
             <div class="space-y-0.5">
-              <span class="text-[9px] uppercase font-bold text-zinc-400 block">${escHtml(p.category?.name || '')}</span>
-              <h4 class="font-bold text-xs leading-tight text-zinc-950 truncate" title="${escHtml(p.name)}">${escHtml(p.name)}</h4>
+              <span class="text-[9px] uppercase font-bold text-fg-subtle block">${escHtml(p.category?.name || '')}</span>
+              <h4 class="font-bold text-xs leading-tight text-fg truncate" title="${escHtml(p.name)}">${escHtml(p.name)}</h4>
             </div>
-            <div class="flex items-end justify-between mt-2 pt-2 border-t border-cream-dark/50">
-              <span class="font-black text-sm text-zinc-900">Rp ${Number(p.retail_price || 0).toLocaleString('id-ID')}</span>
-              <span class="text-[10px] font-bold ${totalStock <= 15 ? 'text-red-500 bg-red-50 px-1.5 py-0.5 rounded' : 'text-zinc-500'}">${totalStock > 0 ? `Stok: ${totalStock}` : 'Habis'}</span>
+            <div class="flex items-end justify-between mt-2 pt-2 border-t border-line/50">
+              <span class="font-black text-sm text-fg">Rp ${Number(p.retail_price || 0).toLocaleString('id-ID')}</span>
+              <span class="text-[10px] font-bold ${totalStock <= 15 ? 'text-danger-text bg-danger-soft px-1.5 py-0.5 rounded' : 'text-fg-subtle'}">${totalStock > 0 ? `Stok: ${totalStock}` : 'Habis'}</span>
             </div>
           </div>
         </div>
@@ -622,7 +622,7 @@ function renderPOSCart() {
 
   if (posCart.length === 0) {
     container.innerHTML = `
-      <div class="h-full flex flex-col items-center justify-center text-zinc-400 py-12">
+      <div class="h-full flex flex-col items-center justify-center text-fg-subtle py-12">
         <i data-lucide="shopping-cart" class="w-8 h-8 mb-2 opacity-50"></i>
         <p class="text-xs">Keranjang Belanja Kosong</p>
       </div>
@@ -633,18 +633,18 @@ function renderPOSCart() {
 
   const { lines, hints } = posPricing();
   container.innerHTML = posCart.map((item, idx) => `
-      <div class="bg-white border border-cream-dark p-3 rounded-xl flex items-center justify-between shadow-sm">
+      <div class="bg-white border border-line p-3 rounded-xl flex items-center justify-between shadow-sm">
         <div>
           <h5 class="font-bold text-xs">${escHtml(item.product.name)}</h5>
-          <p class="text-[10px] text-zinc-500">${lines[idx].wholesale ? `<s>Rp ${Number(item.product.retail_price).toLocaleString('id-ID')}</s> ` : ''}Rp ${lines[idx].price.toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}${lines[idx].wholesale ? ' <span class="px-1.5 py-0.5 rounded bg-green-100 text-green-700 font-bold">Grosir</span>' : ''}</p>
+          <p class="text-[10px] text-fg-subtle">${lines[idx].wholesale ? `<s>Rp ${Number(item.product.retail_price).toLocaleString('id-ID')}</s> ` : ''}Rp ${lines[idx].price.toLocaleString('id-ID')} / ${escHtml(item.product.unit || '')}${lines[idx].wholesale ? ' <span class="px-1.5 py-0.5 rounded bg-success-soft text-success-text font-bold">Grosir</span>' : ''}</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" aria-label="Kurangi" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">-</button>
+          <button type="button" aria-label="Kurangi" onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 bg-canvas hover:bg-sunken text-fg-secondary rounded flex items-center justify-center font-bold text-xs">-</button>
           <span class="text-xs font-bold w-6 text-center">${item.qty}</span>
-          <button type="button" aria-label="Tambah" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 bg-cream hover:bg-cream-dark text-zinc-800 rounded flex items-center justify-center font-bold text-xs">+</button>
+          <button type="button" aria-label="Tambah" onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 bg-canvas hover:bg-sunken text-fg-secondary rounded flex items-center justify-center font-bold text-xs">+</button>
         </div>
       </div>
-    `).join('') + hints.map(text => `<p role="status" class="text-xs font-semibold text-green-800 bg-green-50 rounded-xl px-3 py-2">${escHtml(text)}</p>`).join('');
+    `).join('') + hints.map(text => `<p role="status" class="text-xs font-semibold text-success-text bg-success-soft rounded-xl px-3 py-2">${escHtml(text)}</p>`).join('');
 }
 
 function clearPOSCart() {
@@ -1014,9 +1014,9 @@ function closePaymentModal() {
 function selectPaymentMethod(method) {
   activePaymentMethod = method;
   document.querySelectorAll('.pay-method-btn').forEach(btn => {
-    btn.className = "pay-method-btn py-3 border border-cream-dark hover:bg-cream rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all";
+    btn.className = "pay-method-btn py-3 border border-line hover:bg-canvas rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all";
   });
-  document.getElementById('pay-btn-' + method).className = "pay-method-btn py-3 border border-primary bg-primary-light text-zinc-900 rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all";
+  document.getElementById('pay-btn-' + method).className = "pay-method-btn py-3 border border-accent-ring bg-accent-soft text-fg rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 transition-all";
 
   if (method === 'Tunai') {
     document.getElementById('cash-input-group').classList.remove('hidden');
@@ -1038,11 +1038,11 @@ function calculateChange() {
   display.innerText = (change < 0 ? 'Kurang Rp ' : 'Rp ') + Math.abs(change).toLocaleString('id-ID');
   // Merah bila uang kurang, hijau bila pas atau ada kembalian.
   const enough = change >= 0;
-  display.classList.toggle('text-red-600', !enough);
-  display.classList.toggle('text-green-700', enough);
+  display.classList.toggle('text-danger-text', !enough);
+  display.classList.toggle('text-success-text', enough);
   const box = display.parentElement;
-  ['bg-red-50/60', 'border-red-100'].forEach(c => box.classList.toggle(c, !enough));
-  ['bg-green-50', 'border-green-200'].forEach(c => box.classList.toggle(c, enough));
+  ['bg-danger-soft/60', 'border-danger-line'].forEach(c => box.classList.toggle(c, !enough));
+  ['bg-success-soft', 'border-success-line'].forEach(c => box.classList.toggle(c, enough));
 }
 
 // Kunci transaksi: tetap sama selama isi keranjang sama, sehingga klik ganda atau kirim ulang
@@ -1183,13 +1183,13 @@ window.switchTab = function(tabId) {
 
   // Remove active classes from navigation items
   document.querySelectorAll('#main-navigation button').forEach(btn => {
-    btn.className = btn.className.replace('bg-primary text-zinc-900 shadow-sm border border-primary/20', 'text-zinc-700 hover:text-zinc-900');
+    btn.className = btn.className.replace('bg-accent text-fg shadow-sm border border-accent-ring/20', 'text-fg-secondary hover:text-fg');
   });
 
   // Set active class on main menu buttons if applicable
   let mainNavBtn = document.getElementById('nav-' + tabId.split('-')[0]);
   if (mainNavBtn) {
-    mainNavBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-cream bg-primary text-zinc-900 shadow-sm border border-primary/20";
+    mainNavBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-canvas bg-accent text-fg shadow-sm border border-accent-ring/20";
   }
 
   activeTab = tabId;
@@ -1381,13 +1381,13 @@ window.switchTab = window.switchTab || function(tabId) {
 
   // Remove active classes from navigation items
   document.querySelectorAll('#main-navigation button').forEach(btn => {
-    btn.className = btn.className.replace('bg-primary text-zinc-900 shadow-sm border border-primary/20', 'text-zinc-700 hover:text-zinc-900');
+    btn.className = btn.className.replace('bg-accent text-fg shadow-sm border border-accent-ring/20', 'text-fg-secondary hover:text-fg');
   });
 
   // Set active class on main menu buttons if applicable
   let mainNavBtn = document.getElementById('nav-' + tabId.split('-')[0]);
   if (mainNavBtn) {
-    mainNavBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-cream bg-primary text-zinc-900 shadow-sm border border-primary/20";
+    mainNavBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-canvas bg-accent text-fg shadow-sm border border-accent-ring/20";
   }
 
   activeTab = tabId;

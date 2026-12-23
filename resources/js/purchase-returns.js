@@ -17,7 +17,7 @@ const formatDate = (iso) => (iso
 const state = { page: 1, meta: null, search: '', lines: [], purchaseId: null, redirect: null };
 
 function message(text) {
-  el('po-retur-table-body').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-zinc-500">${text}</td></tr>`;
+  el('po-retur-table-body').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-sm text-fg-subtle">${text}</td></tr>`;
 }
 
 async function load() {
@@ -33,11 +33,11 @@ async function load() {
       el('po-retur-table-body').innerHTML = json.data.map((r) => `
         <tr>
           <td class="py-3 px-4 font-mono font-bold">${esc(r.return_number)}</td>
-          <td class="py-3 px-4"><span class="font-semibold">${esc(r.purchase?.supplier?.name ?? '-')}</span><br><span class="text-zinc-400 font-mono text-[10px]">${esc(r.purchase?.invoice_number ?? '')}</span></td>
-          <td class="py-3 px-4 text-zinc-500">${esc(formatDate(r.return_date))}</td>
-          <td class="py-3 px-4 text-zinc-600">${(r.items ?? []).map((i) => `${esc(i.product?.name ?? '-')} (${esc(i.qty)})`).join(', ')}</td>
+          <td class="py-3 px-4"><span class="font-semibold">${esc(r.purchase?.supplier?.name ?? '-')}</span><br><span class="text-fg-subtle font-mono text-[10px]">${esc(r.purchase?.invoice_number ?? '')}</span></td>
+          <td class="py-3 px-4 text-fg-subtle">${esc(formatDate(r.return_date))}</td>
+          <td class="py-3 px-4 text-fg-muted">${(r.items ?? []).map((i) => `${esc(i.product?.name ?? '-')} (${esc(i.qty)})`).join(', ')}</td>
           <td class="py-3 px-4 font-bold">${rupiah(r.total_amount)}</td>
-          <td class="py-3 px-4 text-zinc-500">${esc(r.notes || '-')}</td>
+          <td class="py-3 px-4 text-fg-subtle">${esc(r.notes || '-')}</td>
         </tr>`).join('');
     }
     renderPagination();
@@ -121,27 +121,27 @@ function renderLines() {
   const box = el('retur-lines');
   if (!box) return;
   if (!state.purchaseId) {
-    box.innerHTML = '<p class="surface-inset text-sm text-zinc-500 py-8 px-4 text-center">Pilih faktur pembelian di atas untuk menampilkan daftar barang.</p>';
+    box.innerHTML = '<p class="surface-inset text-sm text-fg-subtle py-8 px-4 text-center">Pilih faktur pembelian di atas untuk menampilkan daftar barang.</p>';
     updateEstimate();
     return;
   }
   if (state.lines.length === 0) {
-    box.innerHTML = '<p class="surface-inset text-sm text-zinc-500 py-8 px-4 text-center">Tidak ada barang yang dapat diretur pada faktur ini.</p>';
+    box.innerHTML = '<p class="surface-inset text-sm text-fg-subtle py-8 px-4 text-center">Tidak ada barang yang dapat diretur pada faktur ini.</p>';
     updateEstimate();
     return;
   }
   box.innerHTML = `
     <table class="w-full min-w-[560px] text-start text-xs">
-      <thead><tr class="border-b border-cream-dark text-zinc-500 uppercase font-bold">
+      <thead><tr class="border-b border-line text-fg-subtle uppercase font-bold">
         <th class="py-3 px-3 text-start">Barang</th>
         <th class="py-3 px-3 text-end">Dibeli</th>
         <th class="py-3 px-3 text-end">Sudah diretur</th>
         <th class="py-3 px-3 text-start">Qty retur</th>
       </tr></thead>
-      <tbody class="divide-y divide-cream-dark">
+      <tbody class="divide-y divide-line">
         ${state.lines.map((l, i) => `
           <tr>
-            <td class="py-3 px-3"><span class="font-semibold text-sm text-zinc-900">${esc(l.name)}</span><br><span class="text-zinc-500 font-mono text-[11px]">${esc(l.sku ?? '')}</span>
+            <td class="py-3 px-3"><span class="font-semibold text-sm text-fg">${esc(l.name)}</span><br><span class="text-fg-subtle font-mono text-[11px]">${esc(l.sku ?? '')}</span>
               <p id="retur-item-prod-err-${i}" data-error-for="items.${i}.product_id" class="field-error mt-1 hidden"></p></td>
             <td class="py-3 px-3 text-end text-sm tabular-nums">${esc(l.qty)}</td>
             <td class="py-3 px-3 text-end text-sm tabular-nums">${esc(l.returned_qty)}</td>
@@ -149,7 +149,7 @@ function renderLines() {
               <div class="flex items-center gap-3">
                 <input id="retur-qty-${i}" type="number" min="0" max="${esc(l.returnable_qty)}" step="1" value="0" data-line="${i}" data-field="items.${i}.qty" aria-label="Qty retur ${esc(l.name)}" aria-describedby="retur-qty-hint-${i}" data-base-describedby="retur-qty-hint-${i}" ${l.returnable_qty === 0 ? 'disabled' : ''}
                   class="retur-qty field-input w-24 text-end tabular-nums">
-                <span id="retur-qty-hint-${i}" class="text-xs text-zinc-500 whitespace-nowrap">maks ${esc(l.returnable_qty)}</span>
+                <span id="retur-qty-hint-${i}" class="text-xs text-fg-subtle whitespace-nowrap">maks ${esc(l.returnable_qty)}</span>
               </div>
               <p id="retur-item-qty-err-${i}" data-error-for="items.${i}.qty" class="field-error mt-1 hidden"></p>
             </td>
