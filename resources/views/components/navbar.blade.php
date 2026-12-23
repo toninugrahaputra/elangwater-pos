@@ -44,7 +44,7 @@
             <div class="w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center font-bold text-accent-text text-sm border border-accent-ring shrink-0">
                 {{ $initials }}
             </div>
-            <i data-lucide="chevron-down" class="hidden md:block w-4 h-4 text-fg-faint shrink-0 transition-transform duration-150" id="profile-menu-chevron"></i>
+            <i data-lucide="chevron-down" class="hidden md:block w-4 h-4 text-fg-subtle shrink-0 transition-transform duration-150" id="profile-menu-chevron"></i>
         </button>
 
         <!-- Popover Menu -->

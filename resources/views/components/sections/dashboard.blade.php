@@ -114,7 +114,7 @@
                 <div>
                     <p class="text-xs font-bold text-fg-subtle uppercase tracking-wider mb-3">Kurang Laku ⚠️</p>
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between bg-warning-soft/50 p-3 rounded-xl border border-warning-line">
+                        <div class="flex items-center justify-between bg-warning-soft/50 p-3 rounded-xl border border-orange-100">
                             <div class="flex items-center gap-3">
                                 <span class="w-7 h-7 bg-warning-soft text-warning-text text-xs font-bold rounded-lg flex items-center justify-center">1</span>
                                 <div>
