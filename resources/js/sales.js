@@ -67,7 +67,7 @@ const RECEIPT_CSS = `
   .rcp [hidden] { display: none !important; }
   .rcp > div { padding: 1.5mm 0; }
   .rcp > div + div { border-top: 1px dashed #000; }
-  .rcp > .rcp-info { border-top: 0; padding-top: 0; }
+  .rcp > .rcp-info { border-top: 0; padding-top: 2mm; }
   .rcp-head, .rcp-foot { text-align: center; }
   .rcp-head img { display: block; width: 100%; max-width: 34mm; height: auto; margin: 0 auto 1.5mm; }
   .rcp-bold { font-weight: 700; }

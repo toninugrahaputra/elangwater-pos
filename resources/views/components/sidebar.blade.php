@@ -35,6 +35,7 @@
         <p data-nav-section class="text-[10px] font-bold text-fg-subtle uppercase tracking-wider px-3 pt-4 mb-2">Manajemen Data</p>
 
         <!-- Master Data Menu -->
+        {{-- Data acuan (harga, kategori, brand, satuan) hanya untuk role yang bisa mengubahnya; "a|b" = salah satu izin cukup. --}}
         <div data-nav-group>
             <button data-nav-item data-nav-group-btn onclick="toggleSubmenu('submenu-master')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all relative active:scale-95 {{ request()->routeIs('master.*') ? 'bg-canvas text-fg font-bold' : 'text-fg-secondary hover:bg-canvas hover:text-fg' }}" data-permission="master-data.view">
                 <span class="flex items-center gap-3">
@@ -45,10 +46,10 @@
             </button>
             <div id="submenu-master" data-nav-submenu class="{{ request()->routeIs('master.*') ? '' : 'hidden' }} pl-8 pr-2 py-1 space-y-1">
                 <a href="{{ route('master.produk') }}" {!! request()->routeIs('master.produk*') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.produk*') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="master-data.view">Produk (SKU/Barcode)</a>
-                <a href="{{ route('master.harga') }}" {!! request()->routeIs('master.harga') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.harga') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="master-data.view">Skema Harga</a>
-                <a href="{{ route('master.kategori') }}" {!! request()->routeIs('master.kategori') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.kategori') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="master-data.view">Kategori</a>
-                <a href="{{ route('master.brand') }}" {!! request()->routeIs('master.brand') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.brand') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="master-data.view">Brand</a>
-                <a href="{{ route('master.satuan') }}" {!! request()->routeIs('master.satuan') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.satuan') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="master-data.view">Satuan</a>
+                <a href="{{ route('master.harga') }}" {!! request()->routeIs('master.harga') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.harga') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="products.edit">Skema Harga</a>
+                <a href="{{ route('master.kategori') }}" {!! request()->routeIs('master.kategori') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.kategori') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="categories.create|categories.edit|categories.delete">Kategori</a>
+                <a href="{{ route('master.brand') }}" {!! request()->routeIs('master.brand') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.brand') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="brands.create|brands.edit|brands.delete">Brand</a>
+                <a href="{{ route('master.satuan') }}" {!! request()->routeIs('master.satuan') ? 'aria-current="page"' : '' !!} class="block px-2.5 py-1 text-xs font-medium rounded-lg {{ request()->routeIs('master.satuan') ? 'text-fg font-bold bg-accent-soft' : 'text-fg-muted hover:text-fg hover:bg-canvas/40' }}" data-permission="units.create|units.edit|units.delete">Satuan</a>
             </div>
         </div>
 

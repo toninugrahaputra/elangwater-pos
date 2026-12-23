@@ -104,7 +104,7 @@
 
         // Access Control Functions
         function hasPermission(permission) {
-            return window.userPermissions && window.userPermissions.includes(permission);
+            return Boolean(window.userPermissions) && permission.split('|').some(name => window.userPermissions.includes(name));
         }
 
         function hasRole(role) {
