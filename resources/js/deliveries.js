@@ -191,13 +191,15 @@ async function detail(d) {
   if (editable && d.status === 'delivered') actions.push({ label: d.proof_url ? 'Ganti Foto' : 'Unggah Foto', value: 'proof' });
   if (d.status !== 'cancelled') actions.push({ label: 'Cetak Surat Jalan', tone: 'primary', keepOpen: true, onClick: () => { printDeliveryNote(d); } });
 
-  const line = (label, value) => `<div class="flex gap-3"><dt class="w-28 shrink-0 text-fg-subtle">${label}</dt><dd class="font-semibold min-w-0 break-words">${value}</dd></div>`;
+  const line = (label, value) => `<div class="flex gap-3"><dt class="w-24 shrink-0 text-fg-subtle">${label}</dt><dd class="font-semibold min-w-0 break-words">${value}</dd></div>`;
   const chosen = await Dialog.show({
     title: d.delivery_number,
     description: `Penjualan ${d.invoice_number}`,
+    size: 'lg',
     actions,
     html: `
-      <div class="space-y-5 text-sm">
+      <div class="grid gap-x-8 gap-y-5 md:grid-cols-2 items-start text-sm">
+        <div class="space-y-5 min-w-0">
         <dl class="space-y-2">
           ${line('Status', badge(d.status))}
           ${line('Penerima', `${esc(d.recipient_name)}, <a class="underline" href="tel:${esc(d.phone.replace(/[^0-9+]/g, ''))}">${esc(d.phone)}</a>`)}
@@ -211,10 +213,13 @@ async function detail(d) {
           <p class="font-bold mb-2">Barang</p>
           <ul class="divide-y divide-line border-y border-line">${d.items.map((i) => `<li class="flex justify-between gap-3 py-2"><span>${esc(i.name)}</span><span class="font-bold whitespace-nowrap">${esc(i.qty)} ${esc(i.unit ?? '')}</span></li>`).join('')}</ul>
         </div>
+        </div>
+        <div class="space-y-5 min-w-0">
         ${d.proof_url ? `<div><p class="font-bold mb-2">Foto bukti</p><a href="${esc(d.proof_url)}" target="_blank" rel="noopener"><img src="${esc(d.proof_url)}" alt="Foto bukti pengiriman ${esc(d.delivery_number)}" class="w-full max-h-72 object-contain rounded-xl bg-canvas"></a></div>` : ''}
         <div>
           <p class="font-bold mb-2">Riwayat</p>
           <ol class="space-y-2 text-xs">${d.logs.map((l) => `<li><span class="font-bold">${esc(deliveryLabel(l.status))}</span> <span class="text-fg-subtle">${esc(dateTime(l.at))}, ${esc(l.user ?? '-')}</span>${l.note ? `<p class="text-fg-muted">${esc(l.note)}</p>` : ''}</li>`).join('')}</ol>
+        </div>
         </div>
       </div>`,
   });
@@ -225,8 +230,8 @@ const NOTE_CSS = `
   @page { margin: 14mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { color: #000; font: 12px/1.45 Arial, sans-serif; overflow-wrap: anywhere; }
-  header { display: flex; justify-content: space-between; gap: 10mm; padding-bottom: 4mm; border-bottom: 2px solid #000; }
-  h1 { font-size: 18px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 10mm; padding-bottom: 4mm; border-bottom: 2px solid #000; }
+  header img { display: block; width: 34mm; height: auto; }
   h2 { font-size: 15px; text-align: right; }
   .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin: 5mm 0; }
   .meta b { display: block; }
@@ -241,12 +246,12 @@ const NOTE_CSS = `
 
 /** Surat jalan sengaja tanpa harga. Ukuran kertas mengikuti printer. */
 function printDeliveryNote(d) {
-  const store = document.querySelector('[data-deliveries]').dataset.storeName;
+  const { storeName, storeLogo } = document.querySelector('[data-deliveries]').dataset;
   printDocument({
     title: `Surat Jalan ${d.delivery_number}`,
     css: NOTE_CSS,
     html: `
-      <header><h1>${esc(store)}</h1><div><h2>SURAT JALAN</h2>${esc(d.delivery_number)}</div></header>
+      <header><img src="${esc(storeLogo)}" width="800" height="278" alt="${esc(storeName)}"><div><h2>SURAT JALAN</h2>${esc(d.delivery_number)}</div></header>
       <div class="meta">
         <div>Kepada:<b>${esc(d.recipient_name)}</b>${esc(d.phone)}<br>${esc(d.address)}</div>
         <div>No. penjualan: ${esc(d.invoice_number)}<br>Jadwal kirim: ${esc(dateOnly(d.scheduled_date))}<br>Driver: ${esc(d.driver_name ?? '........................')}${d.notes ? `<br>Catatan: ${esc(d.notes)}` : ''}</div>

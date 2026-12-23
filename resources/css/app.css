@@ -272,6 +272,88 @@
         box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-danger) 20%, transparent);
     }
 
+    /* Input file: kotak yang terlihat ada di .field-file-box, input aslinya transparan di atasnya. */
+    .field-file {
+        position: relative;
+    }
+
+    .field-file-input {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        height: 100%;
+        padding: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .field-file-input::file-selector-button {
+        cursor: pointer;
+    }
+
+    .field-file-input:disabled {
+        opacity: 0;
+    }
+
+    .field-file-box {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        height: 2.75rem; /* sama dengan .field-input */
+        padding-inline: 0.3125rem 1rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-line-strong);
+        border-radius: 0.75rem;
+        transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+
+    .field-file-button {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        height: 2rem;
+        padding-inline: 0.75rem;
+        font-weight: 600;
+        color: var(--color-fg);
+        background-color: var(--color-line);
+        border-radius: 0.4375rem; /* radius luar dikurangi jaraknya */
+        transition: background-color 150ms ease-out;
+    }
+
+    .field-file-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--color-fg-subtle);
+    }
+
+    .field-file-name.is-filled {
+        color: var(--color-fg);
+    }
+
+    @media (hover: hover) {
+        .field-file-input:hover + .field-file-box .field-file-button {
+            background-color: var(--color-sunken-hover);
+        }
+    }
+
+    .field-file-input:focus + .field-file-box {
+        border-color: var(--color-accent-ring);
+        box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent-ring) 30%, transparent);
+    }
+
+    .field-file-input.field-invalid + .field-file-box {
+        border-color: var(--color-danger);
+    }
+
+    .field-file-input:disabled + .field-file-box {
+        background-color: var(--color-canvas);
+        opacity: 0.65;
+    }
+
     .field-hint {
         font-size: 0.75rem;
         color: var(--color-fg-subtle);

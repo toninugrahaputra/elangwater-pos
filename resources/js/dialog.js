@@ -279,6 +279,17 @@ function renderFieldControl(f, value) {
       return `<option value="${esc(optVal)}" ${selected}>${esc(optLabel)}</option>`;
     }).join('');
     control = `<select ${attrs} class="field-input">${options}</select>`;
+  } else if (f.type === 'file') {
+    // Input asli menutupi kotak (transparan), jadi klik, tarik-lepas, dan keyboard tetap bawaan browser.
+    const noun = String(f.accept || '').startsWith('image/') ? 'foto' : 'file';
+    control = `
+      <div class="field-file">
+        <input type="file" ${attrs} class="field-input field-file-input">
+        <div class="field-file-box" aria-hidden="true">
+          <span class="field-file-button">Pilih ${noun}</span>
+          <span class="field-file-name" data-noun="${noun}">Belum ada ${noun} dipilih</span>
+        </div>
+      </div>`;
   } else {
     const type = esc(f.type || 'text');
     control = `<input type="${type}" ${attrs} value="${esc(value ?? '')}" class="field-input">`;
@@ -293,6 +304,17 @@ function renderFieldControl(f, value) {
     </div>
   `;
 }
+
+document.addEventListener('change', (event) => {
+  if (!event.target.matches?.('.field-file-input')) return;
+  const box = event.target.nextElementSibling;
+  const name = box.querySelector('.field-file-name');
+  const { noun } = name.dataset;
+  const file = event.target.files[0];
+  name.textContent = file ? file.name : `Belum ada ${noun} dipilih`;
+  name.classList.toggle('is-filled', Boolean(file));
+  box.querySelector('.field-file-button').textContent = `${file ? 'Ganti' : 'Pilih'} ${noun}`;
+});
 
 function clearFormErrors(form) {
   const summary = form.querySelector('[data-dlg-summary-error]');

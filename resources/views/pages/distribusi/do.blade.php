@@ -2,7 +2,7 @@
 
 @section('content')
 <!-- DELIVERY ORDER + BUKTI KIRIM. Data dari /api/deliveries, logika di resources/js/deliveries.js -->
-<div id="section-dist-do" data-deliveries data-store-name="{{ config('pos.store_name') }}" class="space-y-6" data-permission="sales.index">
+<div id="section-dist-do" data-deliveries data-store-name="{{ config('pos.store_name') }}" data-store-logo="{{ asset('images/logo-struk.png') }}" class="space-y-6" data-permission="sales.index">
     <div>
         <h2 class="text-2xl font-extrabold tracking-tight">Delivery Order</h2>
         <p class="text-fg-subtle text-sm mt-0.5">Pengiriman pesanan ke pelanggan. DO dibuat saat pembayaran di kasir atau dari Riwayat Transaksi di Laporan Analitis.</p>
