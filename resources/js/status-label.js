@@ -5,10 +5,8 @@ const PURCHASE = {
   cancelled: ['Dibatalkan', 'bg-sunken-hover text-fg-secondary'],
 };
 const TRANSFER = {
-  pending: ['Menunggu', 'bg-warning-soft text-warning-text'],
-  approved: ['Disetujui', 'bg-info-soft text-info-text'],
-  completed: ['Selesai', 'bg-success-soft text-success-text'],
-  rejected: ['Ditolak', 'bg-danger-soft text-danger-text'],
+  sent: ['Dalam perjalanan', 'bg-warning-soft text-warning-text'],
+  received: ['Diterima', 'bg-success-soft text-success-text'],
   cancelled: ['Dibatalkan', 'bg-sunken-hover text-fg-secondary'],
 };
 const UNKNOWN = ['Tidak diketahui', 'bg-sunken-hover text-fg-secondary'];

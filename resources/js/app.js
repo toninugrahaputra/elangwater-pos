@@ -1,4 +1,4 @@
-import { purchaseStatus, transferStatus, paymentStatus } from './status-label.js';
+import { purchaseStatus, paymentStatus } from './status-label.js';
 import { apiFetch, apiFetchAll, API_BASE_URL } from './api.js';
 import { Dialog, toast } from './dialog.js';
 import './master-data.js';
@@ -11,6 +11,7 @@ import { saleTotals, showReceipt } from './sales.js';
 import { today } from './deliveries.js';
 import { priceCart } from './wholesale.js';
 import './stock-opname.js';
+import './transfers.js';
 import './cash.js';
 import './dashboard.js';
 import { fillDelivery, forgetDelivery, selectCustomer, selectedCustomer } from './customers.js';
@@ -62,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Load all initial data for the dashboard
 // Wadah yang menampilkan skeleton selama data dimuat (dilewati bila tidak ada di halaman).
 const LOADING_TARGETS = [
-  'master-produk-table-body', 'realtime-stock-table-body', 'transfer-stock-table-body',
+  'master-produk-table-body', 'realtime-stock-table-body',
   'incoming-stock-table-body', 'outgoing-stock-table-body', 'kartu-stok-table-body',
   'supplier-table-body', 'po-table-body',
   'pos-catalog-grid'
@@ -111,7 +112,6 @@ async function loadDashboardData() {
 function renderAllComponents() {
   renderProducts();
   renderStockTable();
-  renderTransfers();
   renderIncomingStock();
   renderOutgoingStock();
   renderKartuStok();
@@ -129,7 +129,7 @@ const escHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
 const MUTATION_LABELS = {
   adjustment: 'Penyesuaian', purchase: 'Pembelian', purchase_return: 'Retur pembelian',
   sale: 'Penjualan', sale_cancel: 'Pembatalan penjualan', stock_opname: 'Stock opname',
-  transfer: 'Permohonan transfer', transfer_in: 'Transfer masuk', transfer_out: 'Transfer keluar',
+  transfer_in: 'Transfer masuk', transfer_out: 'Transfer keluar', transfer_cancel: 'Pembatalan transfer',
 };
 const mutationLabel = (type) => escHtml(MUTATION_LABELS[type] ?? type ?? '-');
 
@@ -237,45 +237,6 @@ async function renderStockTable() {
 }
 
 // Stock Mutation Functions
-async function renderTransfers() {
-  try {
-    const transfers = await apiFetch('/stock-mutations?type=transfer');
-
-    let table = document.getElementById('transfer-stock-table-body');
-    if (!table) return;
-
-    clearLoading(table);
-    if (!transfers.length) {
-      showEmpty(table, { icon: 'repeat', title: 'Belum ada transfer gudang', text: 'Permohonan transfer antar gudang akan tampil di sini.' });
-      return;
-    }
-    transfers.forEach(tf => {
-      const product = state.products.find(p => p.id === tf.product_id) || { name: '-' };
-      const fromWarehouse = state.warehouses.find(w => w.id === tf.from_warehouse_id) || { name: '-' };
-      const toWarehouse = state.warehouses.find(w => w.id === tf.to_warehouse_id) || { name: '-' };
-
-      const [statusText, statusBadge] = transferStatus(tf.status);
-
-      table.innerHTML += `
-        <tr>
-          <td class="py-3 px-4 font-mono font-bold">${tf.id}</td>
-          <td class="py-3 px-4">${fromWarehouse.name}</td>
-          <td class="py-3 px-4">${toWarehouse.name}</td>
-          <td class="py-3 px-4 font-semibold">${product.name} (x${tf.quantity})</td>
-          <td class="py-3 px-4 text-fg-subtle">${tf.created_at?.split('T')[0] || '-'}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusBadge}">${statusText}</span></td>
-          <td class="py-3 px-4 text-right">
-            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-accent px-3 py-1 rounded font-bold text-[10px] text-fg">Setujui</button>` : '<span class="text-fg-subtle">-</span>'}
-          </td>
-        </tr>
-      `;
-    });
-  } catch (error) {
-    console.error('Error rendering transfers:', error);
-    showFetchError('transfer-stock-table-body', error);
-  }
-}
-
 async function renderIncomingStock() {
   try {
     const incoming = await apiFetch('/stock-mutations?type=incoming');
@@ -948,104 +909,6 @@ async function deleteProduct(id) {
 }
 
 // Stock Mutation Functions
-async function openTransferModal() {
-  try {
-    // Load products and warehouses for the form via apiFetch
-    const [products, warehouses] = await Promise.all([
-      apiFetch('/products?per_page=1000'),
-      apiFetch('/warehouses?per_page=100')
-    ]);
-
-    // Populate form selects
-    const productSelect = document.getElementById('tf-product');
-    const warehouseSelect = document.getElementById('tf-warehouse');
-
-    if (productSelect) {
-      productSelect.innerHTML = '<option value="">Pilih Produk</option>';
-      products.forEach(p => {
-        productSelect.innerHTML += `<option value="${p.id}">${escHtml(p.name)}</option>`;
-      });
-    }
-
-    if (warehouseSelect) {
-      warehouseSelect.innerHTML = '<option value="">Pilih Gudang</option>';
-      warehouses.forEach(w => {
-        warehouseSelect.innerHTML += `<option value="${w.id}">${escHtml(w.name)}</option>`;
-      });
-    }
-
-    // Show modal
-    const modal = document.getElementById('transfer-modal');
-    if (modal) {
-      modal.classList.remove('hidden');
-    }
-  } catch (error) {
-    console.error('Error opening transfer modal:', error);
-    toast.error('Gagal membuka modal transfer.');
-  }
-}
-
-function closeTransferModal() {
-  const modal = document.getElementById('transfer-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-  }
-}
-
-async function saveTransfer(e) {
-  e.preventDefault();
-
-  try {
-    const formData = new FormData(e.target);
-    const refInput = (formData.get('reference_number') || '').toString().trim();
-    const data = {
-      product_id: parseInt(formData.get('product_id'), 10),
-      warehouse_id: parseInt(formData.get('warehouse_id'), 10),
-      quantity: parseInt(formData.get('quantity'), 10),
-      reference_type: 'transfer',
-      reference_number: refInput || `TF-${Date.now()}`,
-      notes: (formData.get('notes') || '').toString().trim() || null
-    };
-
-    await apiFetch('/stock-mutations', {
-      method: 'POST',
-      body: JSON.stringify(data)
-    });
-
-    closeTransferModal();
-    e.target.reset();
-    await loadDashboardData();
-
-    toast.success('Permintaan mutasi / transfer berhasil dibuat.');
-  } catch (error) {
-    console.error('Error saving transfer:', error);
-    const firstErr = error?.errors ? Object.values(error.errors)[0]?.[0] : null;
-    toast.error(firstErr || error?.message || 'Gagal membuat permintaan transfer.');
-  }
-}
-
-async function approveTransfer(id) {
-  const confirmed = await Dialog.confirm({
-    title: 'Setujui transfer?',
-    text: 'Transfer gudang ini akan disetujui.',
-    cancelLabel: 'Tidak, kembali',
-    confirmLabel: 'Ya, Setujui!',
-  });
-  if (!confirmed) {
-    return;
-  }
-
-  try {
-    await apiFetch(`/stock-mutations/${id}/approve`, { method: 'POST' });
-
-    await loadDashboardData();
-    toast.success('Transfer berhasil disetujui.');
-  } catch (error) {
-    console.error('Error approving transfer:', error);
-    toast.error('Gagal menyetujui transfer.');
-  }
-}
-
 async function adjustStock(productId, warehouseId, sku, warehouse, currentQty) {
   const result = await Dialog.form({
     title: 'Sesuaikan Stok',
@@ -1366,15 +1229,6 @@ function populateSelects() {
     });
   }
 
-  // Add Product modal & Transfer modal Selects
-  let tfProd = document.getElementById('tf-product');
-  if (tfProd) {
-    tfProd.innerHTML = '';
-    state.products.forEach(p => {
-      tfProd.innerHTML += `<option value="${p.id}">${p.name}</option>`;
-    });
-  }
-
   // Category selects
   let categorySelects = document.querySelectorAll('select[data-category-select]');
   categorySelects.forEach(select => {
@@ -1429,10 +1283,6 @@ function populateSelects() {
 window.saveProduct = saveProduct;
 window.deleteProduct = deleteProduct;
 window.loadDashboardData = loadDashboardData;
-window.openTransferModal = openTransferModal;
-window.closeTransferModal = closeTransferModal;
-window.saveTransfer = saveTransfer;
-window.approveTransfer = approveTransfer;
 // Exported helpers updated
 window.openPaymentModal = openPaymentModal;
 window.closePaymentModal = closePaymentModal;

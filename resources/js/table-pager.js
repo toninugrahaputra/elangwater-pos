@@ -8,7 +8,6 @@ import { renderPager, saveTablePageSize, tablePageSize } from './pagination.js';
 const PAGERS = [
   { id: 'master-produk-table-body', boxClass: 'pager-inset', noun: 'produk' },
   { id: 'realtime-stock-table-body' },
-  { id: 'transfer-stock-table-body' },
   { id: 'incoming-stock-table-body' },
   { id: 'outgoing-stock-table-body' },
   { id: 'kartu-stok-table-body' },

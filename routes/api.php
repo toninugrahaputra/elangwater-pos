@@ -21,6 +21,7 @@ use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockOpnameController;
+use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\WholesaleController;
 use App\Http\Controllers\DeliveryController;
 
@@ -130,7 +131,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     // stock-mutations
     Route::get('stock-mutations', [StockMutationController::class, 'index'])->middleware('permission:stock-mutations.index');
     Route::get('stock-mutations/{id}', [StockMutationController::class, 'show'])->middleware('permission:stock-mutations.index');
-    Route::post('stock-mutations', [StockMutationController::class, 'store'])->middleware('permission:stock-mutations.create');
+    // Tanpa POST: mutasi hanya dibuat StockService bersama perubahan stoknya, supaya kartu stok selalu cocok.
     Route::put('stock-mutations/{id}', [StockMutationController::class, 'update'])->middleware('permission:stock-mutations.edit');
     Route::patch('stock-mutations/{id}', [StockMutationController::class, 'update'])->middleware('permission:stock-mutations.edit');
     Route::delete('stock-mutations/{id}', [StockMutationController::class, 'destroy'])->middleware('permission:stock-mutations.delete');
@@ -182,6 +183,17 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::middleware('permission:stock-mutations.approve')->group(function () {
             Route::post('{id}/send-back', [StockOpnameController::class, 'sendBack'])->whereNumber('id');
             Route::post('{id}/approve', [StockOpnameController::class, 'approve'])->whereNumber('id');
+        });
+    });
+
+    // Transfer gudang. Stok asal berkurang saat dikirim, stok tujuan bertambah saat diterima.
+    Route::prefix('stock-transfers')->group(function () {
+        Route::get('/', [StockTransferController::class, 'index'])->middleware('permission:transfers.index');
+        Route::get('{id}', [StockTransferController::class, 'show'])->whereNumber('id')->middleware('permission:transfers.index');
+        Route::post('/', [StockTransferController::class, 'store'])->middleware('permission:transfers.create');
+        Route::middleware('permission:transfers.approve')->group(function () {
+            Route::post('{id}/receive', [StockTransferController::class, 'receive'])->whereNumber('id');
+            Route::post('{id}/cancel', [StockTransferController::class, 'cancel'])->whereNumber('id');
         });
     });
 
