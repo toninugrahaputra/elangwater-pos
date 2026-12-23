@@ -122,7 +122,7 @@
                         <p class="text-xs text-fg-subtle">Opsional. JPG, PNG, atau WebP. Foto besar dikecilkan otomatis.</p>
                     </div>
                     <div class="space-y-4" role="group" aria-labelledby="new-prod-image-label">
-                        <div class="aspect-square w-full sm:max-w-sm lg:max-w-none mx-auto rounded-xl bg-cream overflow-hidden flex items-center justify-center text-zinc-400 media-outline">
+                        <div class="aspect-square w-full sm:max-w-sm lg:max-w-none mx-auto rounded-xl bg-canvas overflow-hidden flex items-center justify-center text-fg-subtle media-outline">
                             <img id="new-prod-image-preview" alt="Pratinjau gambar produk" class="w-full h-full object-contain bg-white" hidden>
                             <span id="new-prod-image-placeholder" class="flex flex-col items-center gap-2">
                                 <i data-lucide="image" class="w-8 h-8"></i>

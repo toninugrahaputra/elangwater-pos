@@ -262,10 +262,10 @@ async function renderTransfers() {
           <td class="py-3 px-4">${fromWarehouse.name}</td>
           <td class="py-3 px-4">${toWarehouse.name}</td>
           <td class="py-3 px-4 font-semibold">${product.name} (x${tf.quantity})</td>
-          <td class="py-3 px-4 text-zinc-500">${tf.created_at?.split('T')[0] || '-'}</td>
+          <td class="py-3 px-4 text-fg-subtle">${tf.created_at?.split('T')[0] || '-'}</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${statusBadge}">${statusText}</span></td>
           <td class="py-3 px-4 text-right">
-            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-primary px-3 py-1 rounded font-bold text-[10px] text-zinc-900">Setujui</button>` : '<span class="text-zinc-400">-</span>'}
+            ${tf.status === 'pending' ? `<button onclick="approveTransfer(${tf.id})" class="bg-accent px-3 py-1 rounded font-bold text-[10px] text-fg">Setujui</button>` : '<span class="text-fg-subtle">-</span>'}
           </td>
         </tr>
       `;
@@ -425,7 +425,7 @@ async function renderSuppliers() {
           <td class="py-3 px-4 text-fg-subtle">${escHtml(s.email || '-')}</td>
           <td class="py-3 px-4 text-fg-subtle">${escHtml(s.notes || '-')}</td>
           <td class="py-3 px-4 text-right">
-            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-neutral-600&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-accent-text hover:underline font-bold text-xs">Transaksi</button>
+            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-fg-muted&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-accent-text hover:underline font-bold text-xs">Transaksi</button>
           </td>
         </tr>
       `;
@@ -461,7 +461,7 @@ async function renderPembelian() {
           <td class="py-3 px-4 font-extrabold">Rp ${Number(p.total || 0).toLocaleString('id-ID')}</td>
           <td class="py-3 px-4"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${statusBadge}">${statusText}</span></td>
           <td class="py-3 px-4 text-right">
-            ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-primary text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : '<span class="text-zinc-400">-</span>'}
+            ${p.status === 'pending' ? `<button onclick="receivePurchase(${p.id})" class="bg-accent text-[10px] font-bold px-3 py-1 rounded">Terima Barang</button>` : '<span class="text-fg-subtle">-</span>'}
           </td>
         </tr>
       `;
