@@ -100,7 +100,6 @@ class PermissionSeeder extends Seeder
                 'pos.access', 'pos.checkout',
                 'transfers.index', 'transfers.create', 'transfers.approve',
                 'reports.view', 'reports.analytics', 'reports.export',
-                'settings.view',
             ]),
 
             // Kasir membaca produk, kategori, dan stok lewat API untuk halaman Kasir,

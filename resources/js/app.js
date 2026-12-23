@@ -425,7 +425,7 @@ async function renderSuppliers() {
           <td class="py-3 px-4 text-fg-subtle">${escHtml(s.email || '-')}</td>
           <td class="py-3 px-4 text-fg-subtle">${escHtml(s.notes || '-')}</td>
           <td class="py-3 px-4 text-right">
-            <button type="button" onclick="Dialog.show({ title: 'Riwayat Transaksi', html: '<p class=&quot;text-sm text-fg-muted&quot;>Menampilkan invoice pembelian dari supplier.</p>' })" class="text-accent-text hover:underline font-bold text-xs">Transaksi</button>
+            ${window.userPermissions?.includes('purchases.index') ? `<button type="button" onclick="openSupplierHistory(${Number(s.id)}, this)" class="text-accent-text hover:underline font-bold text-xs whitespace-nowrap">Riwayat PO</button>` : ''}
           </td>
         </tr>
       `;
@@ -435,6 +435,58 @@ async function renderSuppliers() {
     showFetchError('supplier-table-body', error);
   }
 }
+
+// Riwayat PO satu supplier. PO yang dibatalkan tetap terdaftar, tetapi tidak ikut dijumlah.
+window.openSupplierHistory = async function (id, button) {
+  const supplier = state.suppliers.find(s => s.id === id);
+  if (!supplier || button?.disabled) return;
+  if (button) button.disabled = true;
+  let purchases;
+  try {
+    purchases = await apiFetchAll(`/purchases?supplier_id=${id}`);
+  } catch (error) {
+    toast.error(error.message, 'Gagal memuat riwayat PO');
+    return;
+  } finally {
+    if (button) button.disabled = false;
+  }
+
+  const active = purchases.filter(p => p.status !== 'cancelled');
+  const sum = (rows, key) => rows.reduce((total, p) => total + Number(p[key] || 0), 0);
+  const unpaid = purchases.filter(p => p.status === 'completed' && Number(p.outstanding) > 0);
+  const stat = (label, value) => `<div class="rounded-xl bg-canvas p-3"><dt class="text-xs text-fg-subtle">${label}</dt><dd class="mt-0.5 font-bold">${value}</dd></div>`;
+  const rows = purchases.map(p => {
+    const [label, badge] = purchaseStatus(p.status);
+    return `
+      <tr>
+        <td class="py-3 px-3 font-mono font-bold whitespace-nowrap">${escHtml(p.invoice_number)}</td>
+        <td class="py-3 px-3 whitespace-nowrap">${p.purchase_date ? dateText(p.purchase_date) : '-'}</td>
+        <td class="py-3 px-3 text-right font-bold whitespace-nowrap">${rupiahText(p.total)}</td>
+        <td class="py-3 px-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full whitespace-nowrap ${badge}">${label}</span></td>
+        <td class="py-3 px-3">${purchasePaymentCell(p)}</td>
+      </tr>`;
+  }).join('');
+
+  Dialog.show({
+    title: 'Riwayat PO',
+    description: supplier.name,
+    size: 'lg',
+    html: purchases.length ? `
+      <dl class="grid gap-3 sm:grid-cols-3 text-sm">
+        ${stat('Jumlah PO', active.length)}
+        ${stat('Total pembelian', rupiahText(sum(active, 'total')))}
+        ${stat('Belum dibayar', rupiahText(sum(unpaid, 'outstanding')))}
+      </dl>
+      <div class="mt-5 overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-xs">
+          <thead><tr class="border-b border-line text-fg-subtle uppercase font-bold">
+            <th class="py-3 px-3">No. PO</th><th class="py-3 px-3">Tanggal</th><th class="py-3 px-3 text-right">Total</th><th class="py-3 px-3">Barang</th><th class="py-3 px-3">Pembayaran</th>
+          </tr></thead>
+          <tbody class="divide-y divide-line">${rows}</tbody>
+        </table>
+      </div>` : '<p class="py-6 text-center text-sm text-fg-muted">Belum ada pembelian dari supplier ini.</p>',
+  });
+};
 
 // Purchase Management Functions
 let purchasesById = new Map();
