@@ -9,7 +9,7 @@
     $rolesText = $user->getRoleNames()->implode(', ') ?: 'Tanpa role';
 @endphp
 <!-- Top Navbar -->
-<header data-app-header class="bg-white border-b border-cream-dark h-16 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-30">
+<header data-app-header class="bg-white border-b border-line h-16 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-30">
     <!-- Left: tombol sidebar (desktop: ciutkan/lebarkan, mobile: buka drawer) -->
     <div class="flex items-center gap-3 min-w-0">
         <button

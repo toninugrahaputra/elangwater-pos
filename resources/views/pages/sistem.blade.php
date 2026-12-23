@@ -19,7 +19,7 @@
     <!-- SUB-SETTING: USER & ROLE -->
     <div id="set-user" class="grid grid-cols-1 lg:grid-cols-2 gap-6 settings-sub-pane">
         <!-- User & Role CRUD -->
-        <div class="bg-white border border-cream-dark p-5 rounded-2xl shadow-sm space-y-4">
+        <div class="bg-white border border-line p-5 rounded-2xl shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-3">
                 <h3 class="font-bold text-sm">Manajemen User &amp; Hak Akses</h3>
                 <button type="button" onclick="addNewUser()" class="btn btn-primary shrink-0" data-permission="users.create">Tambah User</button>

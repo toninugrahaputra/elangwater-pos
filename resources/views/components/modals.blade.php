@@ -86,7 +86,7 @@
 <x-dialog id="receipt-modal" title="Pratinjau Struk" size="confirm" onclose="closeReceiptModal()">
     <div class="dlg-body">
         <!-- Isi struk. Gayanya RECEIPT_CSS di resources/js/sales.js, sama untuk pratinjau dan cetak. -->
-        <div id="receipt-paper" data-width-mm="{{ config('pos.receipt_width_mm') }}" class="border border-zinc-300 p-4 bg-white rounded-xl flex justify-center">
+        <div id="receipt-paper" data-width-mm="{{ config('pos.receipt_width_mm') }}" class="border border-line-strong p-4 bg-white rounded-xl flex justify-center">
             <div class="rcp">
                 <div class="rcp-head">
                     <img src="{{ asset('images/logo-struk.png') }}" width="800" height="278" alt="{{ config('pos.store_name') }}">
